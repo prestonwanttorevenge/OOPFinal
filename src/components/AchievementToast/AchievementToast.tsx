@@ -16,10 +16,11 @@ export function AchievementToastContainer() {
         <div
           key={uid}
           role="status"
-          className="animate-toast-enter pointer-events-auto flex items-start gap-3 rounded-lg border border-[var(--accent-gold)]/55 bg-[var(--bg-surface)] p-3.5 shadow-lg"
+          style={{ boxShadow: 'var(--shadow-toast)' }}
+          className="animate-toast-enter pointer-events-auto flex items-start gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3.5"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[var(--accent-gold)]/40 bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]">
-            <AchievementIcon name={achievement.iconName} className="h-5 w-5" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">
+            <AchievementIcon name={achievement.iconName} className="h-4.5 w-4.5" />
           </div>
 
           <button
@@ -30,11 +31,11 @@ export function AchievementToastContainer() {
             }}
             className="min-w-0 flex-1 text-left"
           >
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--accent-gold)]">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="font-medium text-[var(--accent-primary)]">
                 Mở khóa thành tựu
               </span>
-              <span className="font-mono text-[11px] font-semibold text-[var(--semantic-pass)]">
+              <span className="tabular-nums font-mono text-[var(--text-muted)]">
                 +{achievement.xpReward} XP
               </span>
             </div>
@@ -50,7 +51,7 @@ export function AchievementToastContainer() {
             type="button"
             onClick={() => dismissToast(uid)}
             aria-label="Đóng thông báo thành tựu"
-            className="rounded p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            className="rounded p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" />
           </button>

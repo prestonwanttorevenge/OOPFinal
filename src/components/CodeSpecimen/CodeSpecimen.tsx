@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, Copy, Terminal } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 import { useMemo, useState } from 'react';
@@ -16,9 +16,6 @@ interface CodeSpecimenProps {
   compilerCheck?: CompilerCheck;
 }
 
-/**
- * Splits highlight.js HTML into per-line fragments while balancing open <span> tags across newlines.
- */
 function splitHighlightedHtmlByLines(html: string): string[] {
   const rawLines = html.split('\n');
   const openTags: string[] = [];
@@ -44,9 +41,9 @@ function splitHighlightedHtmlByLines(html: string): string[] {
 }
 
 const FONT_SIZE_CLASSES: Record<CodeFontSize, string> = {
-  sm: 'text-[12.5px] leading-[1.6]',
-  md: 'text-[13.5px] leading-[1.65]',
-  lg: 'text-[15px] leading-[1.7]',
+  sm: 'text-[12.5px] leading-[1.65]',
+  md: 'text-[13.5px] leading-[1.7]',
+  lg: 'text-[15px] leading-[1.75]',
 };
 
 export function CodeSpecimen({
@@ -77,28 +74,27 @@ export function CodeSpecimen({
   };
 
   return (
-    <div className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-code)]">
-      {/* Editor top bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2">
+    <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-code)]">
+      {/* Quiet file header */}
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-2.5">
         <div className="flex items-center gap-2.5">
-          <Terminal className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-          <span className="font-mono text-xs font-medium text-[var(--text-primary)]">
+          <span className="font-mono text-xs font-medium text-[var(--text-secondary)]">
             {filename}
           </span>
           {compilerCheck?.verified && (
             <span
-              className="inline-flex items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]"
-              title="Đoạn mã đã được kiểm chứng bằng g++ -std=c++17"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]"
+              title="Đã kiểm chứng với g++ -std=c++17"
             >
-              <CheckCircle2 className="h-3 w-3 text-[var(--semantic-pass)]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--semantic-pass)]" />
               g++17
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <div
-            className="flex items-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
+            className="flex items-center gap-1"
             role="group"
             aria-label="Cỡ chữ code"
           >
@@ -109,7 +105,7 @@ export function CodeSpecimen({
                 onClick={() => setFontSize(sz)}
                 className={`rounded px-1.5 py-0.5 font-mono text-[11px] uppercase transition-colors ${
                   fontSize === sz
-                    ? 'bg-[var(--accent-primary-soft)] font-semibold text-[var(--accent-primary)]'
+                    ? 'text-[var(--accent-primary)] font-semibold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -121,7 +117,7 @@ export function CodeSpecimen({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            className="pressable inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
           >
             {copied ? (
               <>
@@ -131,7 +127,7 @@ export function CodeSpecimen({
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" />
-                <span>Chép code</span>
+                <span className="hidden sm:inline">Chép</span>
               </>
             )}
           </button>
@@ -139,7 +135,7 @@ export function CodeSpecimen({
       </div>
 
       {/* Code viewport */}
-      <div className={`overflow-x-auto py-3 font-mono ${FONT_SIZE_CLASSES[fontSize]}`}>
+      <div className={`overflow-x-auto py-3.5 font-mono ${FONT_SIZE_CLASSES[fontSize]}`}>
         <table className="w-full border-collapse">
           <tbody>
             {highlightedLines.map((lineHtml, idx) => {
@@ -148,22 +144,18 @@ export function CodeSpecimen({
               return (
                 <tr
                   key={lineNum}
-                  className={
-                    isHighlighted
-                      ? 'bg-[var(--code-line-highlight)]'
-                      : 'hover:bg-[var(--bg-surface)]/40'
-                  }
+                  className={isHighlighted ? 'bg-[var(--code-line-highlight)]' : undefined}
                 >
                   <td
-                    className={`w-11 select-none border-l-2 pr-3 pl-2.5 text-right align-top font-mono text-xs ${
+                    className={`w-11 select-none pr-3.5 pl-3 text-right align-top font-mono text-xs ${
                       isHighlighted
-                        ? 'border-[var(--accent-gold)] font-semibold text-[var(--accent-gold)]'
-                        : 'border-transparent text-[var(--code-line-gutter)]'
+                        ? 'font-semibold text-[var(--accent-primary)]'
+                        : 'text-[var(--code-line-gutter)]'
                     }`}
                   >
                     {lineNum}
                   </td>
-                  <td className="pr-4 align-top whitespace-pre">
+                  <td className="pr-5 align-top whitespace-pre">
                     <span
                       className="hljs"
                       // Safe: highlight.js escapes HTML entities before wrapping token spans
@@ -178,8 +170,11 @@ export function CodeSpecimen({
       </div>
 
       {revealHighlights && highlightLines.length > 0 && (
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--accent-gold-soft)] px-3.5 py-1.5 text-xs text-[var(--accent-gold)]">
-          Đang đánh dấu dòng trọng tâm: <span className="font-mono font-semibold">{highlightLines.map((n) => `L${n}`).join(', ')}</span>
+        <div className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--text-secondary)]">
+          Dòng trọng tâm:{' '}
+          <span className="font-mono font-medium text-[var(--accent-primary)]">
+            {highlightLines.map((n) => `L${n}`).join(', ')}
+          </span>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AchievementToastContainer } from './components/AchievementToast/AchievementToast';
 import { AchievementsView } from './components/Achievements/AchievementsView';
 import { DashboardView } from './components/Dashboard/DashboardView';
@@ -9,11 +10,15 @@ import { ArenaProvider, useArena } from './context/ArenaContext';
 function ArenaShell() {
   const { activeTab } = useArena();
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeTab]);
+
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <AppHeader />
       <AchievementToastContainer />
-      <main className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         {activeTab === 'dashboard' && <DashboardView />}
         {activeTab === 'practice' && <PracticeView />}
         {activeTab === 'exam' && <MockExamView />}

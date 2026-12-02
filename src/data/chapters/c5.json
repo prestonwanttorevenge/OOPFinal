@@ -1,0 +1,1912 @@
+[
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    virtual void print() const = 0;\n};\nclass DerivedOne : public Base\n{\npublic:\n    void print() const\n    {\n        cout << \"DerivedOne\\n\";\n    }\n};\nclass DerivedTwo : public Base\n{\npublic:\n    void print() const\n    {\n        cout << \"DerivedTwo\\n\";\n    }\n};\nclass Multiple : public DerivedOne, public DerivedTwo\n{\npublic:\n    void print() const\n    {\n        DerivedTwo :: print();\n    }\n};\nint main()\n{\n    int i;\n    Multiple both;\n    DerivedOne one;\n    DerivedTwo two;\n    Base *array[ 3 ];\n    array[ 0 ] = &both;\n    array[ 1 ] = &one;\n    array[ 2 ] = &two;\n    array[ i ] -> print();\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "DerivedOne và DerivedTwo đều kế thừa thường (không dùng virtual) từ Base, nên đối tượng Multiple both chứa 2 bản sao con của Base.",
+        "Tại dòng array[ 0 ] = &both;, trình biên dịch không thể ép kiểu ngầm định từ Multiple* sang Base* vì không biết chọn Base của DerivedOne hay DerivedTwo ('Base' is an ambiguous base of 'Multiple').",
+        "Ngoài ra, biến i chưa khởi tạo ở dòng array[ i ] -> print(), nhưng lỗi biên dịch đã chặn chương trình trước khi chạy."
+      ],
+      "takeaway": "Trong kế thừa hình thoi (diamond inheritance), phải dùng kế thừa ảo (virtual public Base) ở các lớp trung gian để chuyển đổi được về Base*.",
+      "verdict": "Chương trình bị lỗi biên dịch (Compile error) do nhập nhằng lớp cơ sở Base khi gán &both cho con trỏ Base*.",
+      "whyOthersWrong": [
+        "Các đáp án in ra chuỗi DerivedOne/DerivedTwo sai vì mã nguồn không vượt qua được giai đoạn biên dịch.",
+        "Lỗi runtime (Segmentation fault) không phải nguyên nhân chính vì trình biên dịch đã báo lỗi ambiguous base tại dòng 39."
+      ]
+    },
+    "highlightLines": [
+      8,
+      16,
+      24,
+      39
+    ],
+    "options": [
+      "Compile error (lỗi biên dịch do kế thừa Base không rõ ràng)",
+      "DerivedTwo\\nDerivedOne\\nDerivedTwo",
+      "DerivedOne\\nDerivedTwo",
+      "Segmentation fault (lỗi runtime)"
+    ],
+    "prompt": "Kết quả khi biên dịch và chạy đoạn chương trình C++ sau là gì?",
+    "rawNote": "→ dùng virtual để kế thừa, hoặc thêm vào chỗ Multipe là Base. → Errror",
+    "sourceId": "c5-p854",
+    "sourceOrder": 2,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "polymorphism-virtual",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c5-001",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c5\\bin\\q_1.cpp:39:18: error: 'Base' is an ambiguous base of 'Multiple'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\nusing namespace std;\nclass student\n{\npublic:\n    int rno , m1 , m2 ;\n    void get()\n    {\n        rno = 15, m1 = 10, m2 = 10;\n    }\n};\nclass sports\n{\npublic:\n    int sm;\n    void getsm()\n    {\n        sm = 10;\n    }\n};\nclass statement:public student,public sports\n{\n    int tot,avg;\npublic:\n    void display()\n    {\n        tot = (m1 + m2 + sm);\n        avg = tot / 3;\n        cout << tot;\n        cout << avg;\n    }\n};\nint main()\n{\n    statement obj;\n    obj.get();\n    obj.getsm();\n    obj.display();\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Lớp statement đa kế thừa công khai từ student và sports nên truy cập trực tiếp được các thành viên public m1, m2 và sm.",
+        "obj.get() gán m1 = 10, m2 = 10; obj.getsm() gán sm = 10.",
+        "obj.display() tính tot = 10 + 10 + 10 = 30 và avg = 30 / 3 = 10, sau đó in liền nhau không khoảng trắng thành 3010."
+      ],
+      "takeaway": "Đa kế thừa public cho phép lớp con gọi trực tiếp các phương thức và thuộc tính public của tất cả lớp cha; chú ý cout liên tiếp không tự thêm khoảng trắng.",
+      "verdict": "Đáp án là 3010 vì tổng bằng 30, trung bình bằng 10 và hai lệnh cout in liền nhau.",
+      "whyOthersWrong": [
+        "30 10 sai vì giữa cout << tot và cout << avg không có ký tự khoảng trắng hay xuống dòng.",
+        "3511 sai vì rno = 15 không tham gia vào phép tính tot = m1 + m2 + sm.",
+        "Compile error sai vì không có xung đột tên thành viên giữa student và sports."
+      ]
+    },
+    "highlightLines": [
+      21,
+      27,
+      28,
+      29,
+      30
+    ],
+    "options": [
+      "3010",
+      "30 10",
+      "3511",
+      "Compile error"
+    ],
+    "prompt": "Kết quả in ra màn hình của đoạn chương trình C++ sau là gì?",
+    "rawNote": "3010",
+    "sourceId": "c5-p856",
+    "sourceOrder": 3,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-002",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "3010",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nclass A\n{\n    float d;\npublic:\n    virtual void func(){\n        cout<<\"Hello this is class A\\n\";\n    }\n};\n\nclass B: public A\n{\n    int a = 15;\npublic:\n    void func(){\n        cout<<\"Hello this is class B\\n\";\n    }\n};\n\nint main(int argc, char const *argv[])\n{\n    A *a;\n    a->func();\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Trong main(), con trỏ A *a được khai báo nhưng chưa được khởi tạo (không trỏ đến đối tượng nào hợp lệ, mang giá trị rác).",
+        "Lệnh a->func() gọi một hàm ảo (virtual), buộc chương trình phải giải tham chiếu con trỏ a để đọc vptr và tra bảng vtable.",
+        "Truy cập vào vùng nhớ rác gây lỗi truy cập bộ nhớ (Segmentation Fault / Undefined Behavior)."
+      ],
+      "takeaway": "Luôn khởi tạo con trỏ (trỏ tới đối tượng hợp lệ hoặc new) trước khi gọi phương thức, đặc biệt là hàm ảo cần tra cứu vtable qua vptr.",
+      "verdict": "Đáp án là Segmentation Fault vì con trỏ a chưa được cấp phát hoặc gán địa chỉ đối tượng trước khi gọi hàm ảo func().",
+      "whyOthersWrong": [
+        "Hello this is class A và Hello this is class B đều sai vì a chưa từng trỏ tới đối tượng lớp A hay B nào.",
+        "Error (lỗi biên dịch) sai vì C++ cho phép khai báo con trỏ chưa khởi tạo và chỉ phát sinh lỗi khi chạy."
+      ]
+    },
+    "highlightLines": [
+      24,
+      25
+    ],
+    "options": [
+      "Hello this is class A",
+      "Hello this is class B",
+      "Error",
+      "Segmentation Fault"
+    ],
+    "prompt": "Kết quả khi chạy đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p857",
+    "sourceOrder": 4,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "polymorphism-virtual"
+    ],
+    "type": "code-output",
+    "id": "c5-003",
+    "compilerCheck": {
+      "status": "timeout",
+      "output": "Execution timed out (2s)",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nclass A\n{\n    int a;\npublic:\n    A(){\n        a = 0;\n    }\n    void show(){\n        a++;\n        cout<<\"a: \"<<a<<endl;\n    }\n};\n\nclass B: private A\n{\npublic:\n    void show(){\n        show();\n    }\n};\n\nint main(int argc, char const *argv[])\n{\n    B b;\n    b.show();\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Lớp B kế thừa private từ A và định nghĩa lại hàm show(), điều này hợp lệ và che khuất (name hiding) hàm A::show().",
+        "Bên trong B::show(), lời gọi show() không kèm toán tử phạm vi A:: sẽ tự gọi đệ quy chính B::show() (hợp lệ về mặt cú pháp biên dịch, dù sẽ tràn ngăn xếp khi chạy).",
+        "Trong main(), b.show() gọi vào B::show() đang ở vùng public của B nên trình biên dịch không báo lỗi truy cập private."
+      ],
+      "takeaway": "Hàm trùng tên ở lớp con sẽ che khuất hàm của lớp cha (không gây xung đột biên dịch), và lời gọi không chỉ rõ phạm vi trong nó là đệ quy vào chính nó.",
+      "verdict": "Đáp án là Program will compile successfully vì B::show() che khuất A::show() và lời gọi show() bên trong là đệ quy hợp lệ khi biên dịch.",
+      "whyOthersWrong": [
+        "Không có xung đột giữa hai hàm show() vì cơ chế name hiding của C++ ưu tiên hàm trong phạm vi lớp B.",
+        "Gọi đệ quy chính mình (self call) là hợp lệ về mặt biên dịch trong C++, chỉ gây stack overflow lúc runtime.",
+        "Dù B kế thừa private từ A, main() gọi B::show() ở mức public chứ không gọi trực tiếp A::show()."
+      ]
+    },
+    "highlightLines": [
+      17,
+      20,
+      21,
+      28
+    ],
+    "options": [
+      "Error because of the conflicts between two show() function in class B",
+      "Program will compile successfully",
+      "Error due to self call in show() function",
+      "Error because show() function from class A is derived privately"
+    ],
+    "prompt": "Điều gì xảy ra khi biên dịch chương trình C++ sau?",
+    "rawNote": "→ B",
+    "sourceId": "c5-p859",
+    "sourceOrder": 5,
+    "synthesizedOptions": false,
+    "topics": [
+      "inheritance",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c5-004",
+    "compilerCheck": {
+      "status": "timeout",
+      "output": "Execution timed out (2s)",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <typeinfo>\n#include <iostream>\nusing namespace std;\nclass A\n{\npublic:\n    virtual ~A();\n};\nint main()\n{\n    A* a = NULL;\n    try\n    {\n        cout << typeid(*a).name() << endl;\n    }\n    catch (bad_typeid)\n    {\n        cout << \"Object is NULL\" << endl;\n    }\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Lớp A có hàm hủy ảo (virtual ~A()) nên là một kiểu đa hình (polymorphic type).",
+        "Con trỏ a mang giá trị NULL; khi đánh giá biểu thức typeid(*a) trên con trỏ rỗng của kiểu đa hình, C++ ném ngoại lệ std::bad_typeid.",
+        "Khối catch (bad_typeid) bắt được ngoại lệ này và thực thi lệnh in ra \"Object is NULL\"."
+      ],
+      "takeaway": "Dùng typeid(*ptr) với con trỏ NULL trỏ tới lớp đa hình sẽ ném ngoại lệ std::bad_typeid thay vì crash ngay lập tức.",
+      "verdict": "Đáp án là object is NULL do typeid(*a) trên con trỏ NULL kiểu đa hình ném ngoại lệ bad_typeid và được khối catch xử lý.",
+      "whyOthersWrong": [
+        "int, float, double đều sai vì typeid(*a) không hề trả về tên kiểu dữ liệu nguyên thủy nào và đã bị ném ngoại lệ trước khi gọi .name()."
+      ]
+    },
+    "highlightLines": [
+      7,
+      11,
+      14,
+      16,
+      18
+    ],
+    "options": [
+      "int",
+      "float",
+      "double",
+      "object is NULL"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p860",
+    "sourceOrder": 6,
+    "synthesizedOptions": false,
+    "topics": [
+      "polymorphism-virtual",
+      "template-exception"
+    ],
+    "type": "code-output",
+    "id": "c5-005",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Object is NULL",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "using namespace std;\nstruct A\n{\n    virtual void f()\n    {\n        cout << \"Class A\" << endl;\n    }\n};\nstruct B : A\n{\n    virtual void f()\n    {\n        cout << \"Class B\" << endl;\n    }\n};\nstruct C : A\n{\n    virtual void f()\n    {\n        cout << \"Class C\" << endl;\n    }\n};\nvoid f(A* arg)\n{\n    B* bp = dynamic_cast<B*>(arg);\n    C* cp = dynamic_cast<C*>(arg);\n    if (bp)\n        bp -> f();\n    else if (cp)\n        cp -> f();\n    else\n        arg -> f();\n};\nint main()\n{\n    A aobj;\n    C cobj;\n    A* ap = &cobj;\n    A* ap2 = &aobj;\n    f(ap);\n    f(ap2);\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "ap trỏ tới cobj (kiểu động là C): dynamic_cast<B*>(ap) trả về nullptr, còn dynamic_cast<C*>(ap) thành công nên nhánh else if (cp) chạy cp->f(), in ra \"Class C\".",
+        "ap2 trỏ tới aobj (kiểu động là A): cả hai phép dynamic_cast sang B* và C* đều thất bại (trả về nullptr).",
+        "Nhánh else cuối cùng chạy arg->f() trên đối tượng A, in ra \"Class A\"."
+      ],
+      "takeaway": "dynamic_cast<Derived*>(basePtr) kiểm tra kiểu động lúc runtime qua RTTI và trả về nullptr nếu ép kiểu xuống không hợp lệ.",
+      "verdict": "Kết quả in ra là Class C rồi Class A nhờ dynamic_cast nhận diện đúng kiểu động của cobj và aobj.",
+      "whyOthersWrong": [
+        "Class A rồi Class C bị đảo ngược thứ tự vì f(ap) gọi với &cobj trước f(ap2) với &aobj.",
+        "Class B không thể được in ra vì không có đối tượng nào kiểu B được truyền vào hàm f().",
+        "Class A rồi Class A sai vì ap trỏ tới cobj nên dynamic_cast<C*>(ap) khác nullptr."
+      ]
+    },
+    "highlightLines": [
+      25,
+      26,
+      29,
+      32,
+      38,
+      39,
+      40,
+      41
+    ],
+    "options": [
+      "Class C\\nClass A",
+      "Class A\\nClass C",
+      "Class B\\nClass A",
+      "Class A\\nClass A"
+    ],
+    "prompt": "Kết quả in ra màn hình của đoạn mã C++ sau là gì?",
+    "rawNote": "Class A        Class C\n=>\nClass C       Class A",
+    "sourceId": "c5-p861",
+    "sourceOrder": 7,
+    "synthesizedOptions": true,
+    "topics": [
+      "polymorphism-virtual",
+      "inheritance"
+    ],
+    "type": "code-output",
+    "id": "c5-006",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c5\\bin\\q_6.cpp:6:9: error: 'cout' was not declared in this scope\nD:\\OOP Final\\.staging\\c5\\bin\\q_6.cpp:1:1: note: 'std::cout' is defined in header '<iostream>'; this is probably fixable by adding '#include <iostream>'\nD:\\OOP Final\\.staging\\c5\\bin\\q_6.cpp:6:30: error: 'endl' was not declared in this scope\nD:\\OOP Final\\.staging\\c5\\bin\\q_6.cpp:1:1: note: 'std::endl' is defined in header '<ostream>'; this is probably fixable by adding '#include <ostream>'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\nusing namespace std;\nclass X\n{\npublic:\n    int a;\n    void f(int b)\n    {\n        cout<< b << endl;\n    }\n};\nint main()\n{\n    int X :: *ptiptr = &X :: a;\n    void (X :: * ptfptr) (int) = &X :: f;\n    X xobject;\n    xobject.*ptiptr = 10;\n    cout << xobject.*ptiptr << endl;\n    (xobject.*ptfptr) (20);\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "ptiptr là con trỏ tới thành viên dữ liệu X::a, còn ptfptr là con trỏ tới hàm thành viên X::f(int).",
+        "Lệnh xobject.*ptiptr = 10 gán xobject.a = 10, sau đó cout << xobject.*ptiptr << endl in ra 10 và xuống dòng.",
+        "Lệnh (xobject.*ptfptr)(20) gọi xobject.f(20), in ra 20 và xuống dòng."
+      ],
+      "takeaway": "Cú pháp gọi qua đối tượng với con trỏ thành viên là obj.*ptrToData và (obj.*ptrToFunc)(args) (cần ngoặc quanh obj.*ptrToFunc).",
+      "verdict": "Đầu ra của chương trình là 10 rồi xuống dòng 20.",
+      "whyOthersWrong": [
+        "20 rồi 10 sai thứ tự thực thi của cout và lời gọi f(20).",
+        "Compile error sai vì cả hai khai báo và toán tử .* đều đúng chuẩn cú pháp con trỏ thành viên trong C++."
+      ]
+    },
+    "highlightLines": [
+      14,
+      15,
+      17,
+      18,
+      19
+    ],
+    "options": [
+      "10\\n20",
+      "20\\n10",
+      "10\\n10",
+      "Compile error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "—> 1020",
+    "sourceId": "c5-p865",
+    "sourceOrder": 8,
+    "synthesizedOptions": true,
+    "topics": [
+      "pointer-memory",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-007",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "10\n20",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\nusing namespace std;\nclass Testpm\n{\npublic:\n    void m_func1()\n    {\n        cout << \"func1\\n\";\n    }\n    int m_num;\n};\nvoid (Testpm :: *pmfn)() = &Testpm :: m_func1;\nint Testpm :: *pmd = &Testpm :: m_num;\nint main()\n{\n    Testpm ATestpm;\n    Testpm *pTestpm = new Testpm;\n    (ATestpm.*pmfn)();\n    (pTestpm ->* pmfn)();\n    ATestpm.*pmd = 1;\n    pTestpm ->* pmd = 2;\n    cout << ATestpm.*pmd << endl\n         << pTestpm ->* pmd << endl;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "pmfn trỏ tới hàm thành viên m_func1() và pmd trỏ tới thuộc tính m_num của lớp Testpm.",
+        "(ATestpm.*pmfn)() và (pTestpm ->* pmfn)() lần lượt gọi m_func1() qua đối tượng và qua con trỏ, in ra hai dòng \"func1\".",
+        "ATestpm.*pmd = 1 và pTestpm ->* pmd = 2 gán giá trị m_num cho từng đối tượng, rồi lệnh cout in ra 1 và 2 trên hai dòng tiếp theo."
+      ],
+      "takeaway": "Dùng .* khi thao tác với đối tượng giá trị (value/reference) và ->* khi thao tác với con trỏ tới đối tượng.",
+      "verdict": "Chương trình in ra lần lượt func1, func1, 1, 2 trên 4 dòng.",
+      "whyOthersWrong": [
+        "func1 xen kẽ với 1 và 2 sai vì hai lời gọi hàm được thực hiện xong hết trước lệnh cout.",
+        "Compile error sai vì toán tử .* và ->* được dùng chính xác với đối tượng ATestpm và con trỏ pTestpm."
+      ]
+    },
+    "highlightLines": [
+      12,
+      13,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "options": [
+      "func1\\nfunc1\\n1\\n2",
+      "func1\\n1\\nfunc1\\n2",
+      "func1\\nfunc1\\n2\\n2",
+      "Compile error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "→ func1 \\n func1 \\n 1 \\n 2",
+    "sourceId": "c5-p867",
+    "sourceOrder": 9,
+    "synthesizedOptions": true,
+    "topics": [
+      "pointer-memory",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-008",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "func1\nfunc1\n1\n2",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\nusing namespace std;\nclass bowl\n{\npublic:\n    int apples;\n    int oranges;\n};\nint count_fruit(bowl * begin, bowl * end, int bowl :: *fruit)\n{\n    int count = 0;\n    for (bowl * iterator = begin; iterator != end; ++ iterator)\n        count += iterator ->* fruit;\n    return count;\n}\nint main()\n{\n    bowl bowls[2] = {{ 1, 2 },{ 3, 5 }};\n    cout << \"I have \" << count_fruit(bowls, bowls + 2, & bowl :: apples) << \" apples\\n\";\n    cout << \"I have \" << count_fruit(bowls, bowls + 2, & bowl :: oranges) << \" oranges\\n\";\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Mảng bowls có 2 phần tử: bowls[0] = {apples: 1, oranges: 2} và bowls[1] = {apples: 3, oranges: 5}.",
+        "Hàm count_fruit nhận con trỏ thành viên int bowl::*fruit và cộng dồn iterator->*fruit trên đoạn [begin, end).",
+        "Lần gọi 1 truyền &bowl::apples tính được 1 + 3 = 4; lần gọi 2 truyền &bowl::oranges tính được 2 + 5 = 7."
+      ],
+      "takeaway": "Con trỏ tới thành viên dữ liệu (int Class::*member) cho phép tham số hóa thuộc tính cần truy cập trong một hàm dùng chung.",
+      "verdict": "Chương trình in ra \"I have 4 apples\" và \"I have 7 oranges\".",
+      "whyOthersWrong": [
+        "3 apples hay 5 oranges là kết quả nhầm khi chỉ lấy phần tử cuối thay vì cộng dồn cả mảng.",
+        "Compile error sai vì truyền &bowl::apples vào tham số kiểu int bowl::*fruit và dùng ->* hoàn toàn hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      9,
+      13,
+      18,
+      19,
+      20
+    ],
+    "options": [
+      "I have 4 apples\\nI have 7 oranges",
+      "I have 3 apples\\nI have 7 oranges",
+      "I have 4 apples\\nI have 5 oranges",
+      "Compile error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "→ I have 4 apples\n→ I have 7 oranges",
+    "sourceId": "c5-p869",
+    "sourceOrder": 10,
+    "synthesizedOptions": true,
+    "topics": [
+      "pointer-memory",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-009",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "I have 4 apples\nI have 7 oranges",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\nusing namespace std;\nclass Foo\n{\npublic:\n    Foo(int i = 0){ _i = i;}\n    void f()\n    {\n        cout << \"Executed\"<<endl;\n    }\nprivate:\n    int _i;\n};\nint main()\n{\n    Foo *p = 0;\n    p -> f();\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Con trỏ `p` được khởi tạo bằng `0` (null pointer) và gọi hàm thành viên không ảo `Foo::f()`.",
+        "Vì `f()` không phải hàm ảo (`virtual`) nên trình biên dịch liên kết tĩnh trực tiếp tới `Foo::f(p)` mà không cần tra bảng vtable.",
+        "Bên trong `f()` chỉ in chuỗi `\"Executed\"` và không truy xuất dữ liệu thành viên (`this->_i`), nên trên thực tế với g++ chương trình in ra `Executed` (dù theo chuẩn C++ việc gọi hàm thành viên qua con trỏ null là undefined behavior)."
+      ],
+      "takeaway": "Hàm thành viên không `virtual` không tra vtable; nếu không đụng tới dữ liệu đối tượng qua `this`, trình biên dịch phổ biến vẫn thực thi thân hàm, nhưng theo chuẩn C++ vẫn là undefined behavior.",
+      "verdict": "Đáp án đúng là `Executed` vì `f()` là hàm không ảo và không truy xuất thành viên qua `this`.",
+      "whyOthersWrong": [
+        "`Error`: Mã nguồn hoàn toàn hợp lệ về cú pháp nên không có lỗi biên dịch.",
+        "`Runtime error`: Do `f()` không truy cập `_i` và không dùng vtable nên thực tế không phát sinh lỗi phân đoạn khi chạy trên g++.",
+        "`10`: Chương trình không in giá trị số nguyên nào."
+      ]
+    },
+    "highlightLines": [
+      7,
+      9,
+      16,
+      17
+    ],
+    "options": [
+      "Executed",
+      "Error",
+      "Runtime error",
+      "10"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p872",
+    "sourceOrder": 11,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c5-010",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Executed",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <new>\n#include <iostream>\nusing namespace std;\nstruct A\n{\n    virtual ~A() {  };\n    void operator delete(void* p)\n    {\n        cout << \"A :: operator delete\" << endl;\n    }\n};\nstruct B : A\n{\n    void operator delete(void* p)\n    {\n        cout << \"B :: operator delete\" << endl;\n    }\n};\nint main()\n{\n    A* ap = new B;\n    delete ap;\n}",
+    "correctIndex": 1,
+    "difficulty": 3,
+    "explanation": {
+      "steps": [
+        "`ap` có kiểu tĩnh là `A*` nhưng trỏ tới đối tượng có kiểu động là `B` được cấp phát bằng `new B`.",
+        "Lớp cơ sở `A` khai báo hàm hủy ảo `virtual ~A()`, nên lệnh `delete ap` kích hoạt cơ chế hủy đa hình (gọi `B::~B()` rồi `A::~A()`).",
+        "Theo quy tắc C++, khi lớp cơ sở có hàm hủy ảo, toán tử `operator delete` được tìm kiếm và gọi theo kiểu động (`B::operator delete`), không phải kiểu tĩnh `A`."
+      ],
+      "takeaway": "Khi hủy đối tượng qua con trỏ lớp cơ sở có `virtual destructor`, C++ sẽ gọi `operator delete` của lớp dẫn xuất (kiểu động).",
+      "verdict": "Đáp án đúng là `B::operator delete` nhờ `~A()` là hàm hủy ảo giúp điều phối `operator delete` theo kiểu động `B`.",
+      "whyOthersWrong": [
+        "`A::operator delete`: Chỉ xảy ra nếu `~A()` không phải `virtual` (lúc đó tra cứu theo kiểu tĩnh `A*`).",
+        "`Both A::operator delete & B::operator delete`: Mỗi lần `delete` chỉ gọi một hàm giải phóng bộ nhớ tương ứng với đối tượng được tạo, không gọi cả hai.",
+        "`A:operator new`: Lệnh `delete ap;` gọi `operator delete`, không gọi `operator new`."
+      ]
+    },
+    "highlightLines": [
+      6,
+      14,
+      16,
+      22
+    ],
+    "options": [
+      "A::operator delete",
+      "B::operator delete",
+      "Both A::operator delete & B::operator delete",
+      "A:operator new"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p873",
+    "sourceOrder": 12,
+    "synthesizedOptions": false,
+    "topics": [
+      "polymorphism-virtual",
+      "operator-overloading",
+      "inheritance"
+    ],
+    "type": "code-output",
+    "id": "c5-011",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "B :: operator delete",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <cstdlib>\n#include <iostream>\nusing namespace std;\nclass X\n{\npublic:\n    void* operator new(size_t sz) throw (const char*)\n    {\n        void* p = malloc(sz);\n        if (p == 0)\n            throw \"malloc() failed\";\n        return p;\n    }\n    void operator delete(void* p)\n    {\n        cout << \"X :: operator delete(void*)\" << endl;\n        free(p);\n    }\n};\nclass Y\n{\n    int filler[100];\npublic:\n    void operator delete(void* p, size_t sz) throw (const char*)\n    {\n        cout << \"Freeing \" << sz << \" bytes\" << endl;\n        free(p);\n    };\n};\nint main()\n{\n    X* ptr = new X;\n    delete ptr;\n    Y* yptr = new Y;\n    delete yptr;\n}",
+    "correctIndex": 3,
+    "difficulty": 3,
+    "explanation": {
+      "steps": [
+        "`delete ptr;` gọi `X::operator delete(void*)`, luôn in ra `X :: operator delete(void*)`.",
+        "`Y` định nghĩa `operator delete(void* p, size_t sz)` với tham số thứ hai `sz` nhận kích thước `sizeof(Y)` do trình biên dịch tự truyền vào khi gọi `delete yptr;`.",
+        "Vì `Y` chứa `int filler[100]`, kích thước `sz = 100 * sizeof(int)` phụ thuộc vào kích thước kiểu `int` của trình biên dịch và kiến trúc (thường là 400 bytes trên hệ 32/64-bit phổ biến)."
+      ],
+      "takeaway": "`operator delete(void*, size_t)` được trình biên dịch tự động truyền `sizeof(T)` vào tham số `size_t`, nên giá trị byte phụ thuộc vào kích thước kiểu dữ liệu của trình biên dịch.",
+      "verdict": "Đáp án đúng là `Both X::operator delete(void*) & Depends on the compiler` vì dòng đầu cố định theo `X::operator delete`, còn số byte của `Y` phụ thuộc vào `sizeof(int)` của trình biên dịch.",
+      "whyOthersWrong": [
+        "`X::operator delete(void*)`: Thiếu phần kết quả in ra từ lệnh `delete yptr;`.",
+        "`Freeing 400 bytes`: Thiếu phần kết quả từ `delete ptr;` và `400` chỉ đúng khi `sizeof(int) == 4`.",
+        "`Depends on the compiler`: Bỏ qua dòng đầu tiên `X :: operator delete(void*)` luôn cố định."
+      ]
+    },
+    "highlightLines": [
+      16,
+      22,
+      24,
+      26,
+      33,
+      35
+    ],
+    "options": [
+      "X::operator delete(void*)",
+      "Freeing 400 bytes",
+      "Depends on the compiler",
+      "Both X::operator delete(void*) & Depends on the compiler"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p874",
+    "sourceOrder": 13,
+    "synthesizedOptions": false,
+    "topics": [
+      "operator-overloading",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c5-012",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c5\\bin\\q_12.cpp:7:35: error: ISO C++17 does not allow dynamic exception specifications\nD:\\OOP Final\\.staging\\c5\\bin\\q_12.cpp:24:46: error: ISO C++17 does not allow dynamic exception specifications",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main ()\n{\n    unsigned int i;\n    vector<int> first;\n    vector<int> second (4, 100);\n    vector<int> third (second.begin(), second.end());\n    vector<int> fourth (third);\n    int myints[] = {16, 2, 77, 29};\n    vector<int> fifth (myints, myints + sizeof(myints) / sizeof(int) );\n    for (vector<int> :: iterator it = fifth.begin(); it != fifth.end(); ++it)\n        cout << ' ' << *it;\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Mảng `myints` có 4 phần tử `{16, 2, 77, 29}`, nên `sizeof(myints) / sizeof(int)` bằng `4`.",
+        "`vector<int> fifth(myints, myints + 4)` khởi tạo `fifth` từ toàn bộ dải phần tử `[myints, myints + 4)`.",
+        "Vòng lặp `for` duyệt từ `fifth.begin()` đến `fifth.end()` và in lần lượt tất cả 4 giá trị `16 2 77 29`."
+      ],
+      "takeaway": "Constructor nhận cặp con trỏ/iterator `[first, last)` của `std::vector` sao chép toàn bộ phần tử từ `first` đến trước `last`.",
+      "verdict": "Đáp án đúng là `16 2 77 29` vì `fifth` được khởi tạo với đủ 4 phần tử từ mảng `myints`.",
+      "whyOthersWrong": [
+        "`16`, `16 2`, `16 2 77`: Đều bị thiếu phần tử do vòng lặp duyệt hết tới `fifth.end()`."
+      ]
+    },
+    "highlightLines": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "options": [
+      "16",
+      "16 2",
+      "16 2 77",
+      "16 2 77 29"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1048",
+    "sourceOrder": 15,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c5-013",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "16 2 77 29",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main ()\n{\n    vector<int> myvector;\n    int sum (0);\n    myvector.push_back (100);\n    myvector.push_back (200);\n    myvector.push_back (300);\n    while (!myvector.empty())\n    {\n        sum += myvector.back();\n        myvector.pop_back();\n    }\n    cout << sum << '\\n';\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "`myvector` được thêm lần lượt `100`, `200`, `300` bằng `push_back`.",
+        "Vòng lặp `while (!myvector.empty())` lấy phần tử cuối bằng `back()` cộng vào `sum`, rồi xóa nó bằng `pop_back()` cho đến khi rỗng.",
+        "Tổng `sum = 300 + 200 + 100 = 600` được in ra màn hình."
+      ],
+      "takeaway": "`back()` chỉ đọc phần tử cuối của `std::vector`, còn `pop_back()` xóa phần tử đó mà không trả về giá trị.",
+      "verdict": "Đáp án đúng là `600` vì vòng lặp cộng dồn cả 3 phần tử `300 + 200 + 100` trước khi `myvector` rỗng.",
+      "whyOthersWrong": [
+        "`500`, `700`: Cộng sai tổng của `100 + 200 + 300`.",
+        "`Error`: Các phương thức `push_back`, `empty`, `back`, `pop_back` đều hợp lệ trên `std::vector`."
+      ]
+    },
+    "highlightLines": [
+      11,
+      13,
+      14,
+      16
+    ],
+    "options": [
+      "500",
+      "600",
+      "700",
+      "Error"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1049",
+    "sourceOrder": 16,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-014",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "600",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main ()\n{\n    vector<int> myvector (5);\n    int* p = myvector.data();\n    *p = 10;\n    ++p;\n    *p = 20;\n    p[2] = 100;\n    for (unsigned i = 0; i < myvector.size(); ++i)\n        cout << ' ' << myvector[i];\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "`vector<int> myvector(5)` tạo 5 phần tử khởi tạo mặc định bằng `0`: `[0, 0, 0, 0, 0]`.",
+        "`p = myvector.data()` trỏ tới phần tử chỉ số `0`; `*p = 10` gán `myvector[0] = 10`.",
+        "`++p` dịch con trỏ `p` sang chỉ số `1`, nên `*p = 20` gán `myvector[1] = 20`.",
+        "Do `p` đang đứng ở chỉ số `1`, `p[2] = 100` tương đương `*(p + 2) = 100`, tức gán `myvector[3] = 100`; các phần tử ở chỉ số `2` và `4` vẫn giữ giá trị `0`."
+      ],
+      "takeaway": "Sau khi dịch con trỏ `++p`, chỉ số mảng `p[k]` được tính tương đối từ vị trí mới của `p`, không phải từ đầu `vector`.",
+      "verdict": "Đáp án đúng là `10 20 0 100 0` vì `++p` đã dịch gốc của `p` sang phần tử thứ hai trước khi gán `p[2] = 100`.",
+      "whyOthersWrong": [
+        "`10 20 0 100`, `10 20 0`, `10 20`: `myvector.size()` bằng `5` nên vòng lặp luôn in đủ cả 5 phần tử, không bỏ qua các phần tử giá trị `0`."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "options": [
+      "10 20 0 100 0",
+      "10 20 0 100",
+      "10 20 0",
+      "10 20"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1050",
+    "sourceOrder": 17,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "template-exception"
+    ],
+    "type": "code-output",
+    "id": "c5-015",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "10 20 0 100 0",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <array>\nusing namespace std;\nint main(int argc, char const *argv[])\n{\n    array<int,5> arr = {1,2,3,4,5};\n    cout<<\"Printing Using [] operator: \";\n    for(int i=0;i<5;i++){\n        cout<<arr[i]<<\" \";\n    }\n    cout<<endl;\n    cout<<\"Printing Using at() function: \";\n    for(int i=0;i<5;i++){\n        cout<<arr.at(i)<<\" \";\n    }\n    cout<<endl;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "`arr` là `std::array<int, 5>` chứa 5 phần tử `{1, 2, 3, 4, 5}`.",
+        "Vòng lặp thứ nhất dùng toán tử `arr[i]` với `i` từ `0` đến `4`, in ra `1 2 3 4 5 `.",
+        "Vòng lặp thứ hai dùng hàm `arr.at(i)` với `i` từ `0` đến `4` (đều hợp lệ trong biên `[0, 4]`), nên cũng in ra `1 2 3 4 5 `."
+      ],
+      "takeaway": "Cả `operator[]` và `at()` của `std::array` đều truy xuất cùng phần tử theo chỉ số từ `0`; `at()` chỉ khác ở chỗ kiểm tra biên và ném `std::out_of_range` nếu vượt quá kích thước.",
+      "verdict": "Đáp án đúng in ra `1 2 3 4 5` ở cả hai dòng dùng `[]` và `at()`.",
+      "whyOthersWrong": [
+        "Dòng thứ hai in ngược `5 4 3 2 1` hoặc lỗi: Vòng lặp vẫn tăng `i` từ `0` đến `4` nên thứ tự không đảo và không vượt biên.",
+        "`Compile error`: Khai báo và sử dụng `std::array` cùng `[]` và `at()` đều hợp lệ từ C++11 trở lên."
+      ]
+    },
+    "highlightLines": [
+      6,
+      9,
+      14
+    ],
+    "options": [
+      "Printing Using [] operator: 1 2 3 4 5\nPrinting Using at() function: 5 4 3 2 1",
+      "Printing Using [] operator: 1 2 3 4 5\nPrinting Using at() function: 1 2 3 4 5",
+      "Printing Using [] operator: 1 2 3 4\nPrinting Using at() function: 1 2 3 4",
+      "Compile error"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "→ b:Printing Using [] operator: 1 2 3 4 5\nPrinting Using at() function: 1 2 3 4 5",
+    "sourceId": "c5-p1051",
+    "sourceOrder": 18,
+    "synthesizedOptions": true,
+    "topics": [
+      "template-exception",
+      "operator-overloading"
+    ],
+    "type": "code-output",
+    "id": "c5-016",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Printing Using [] operator: 1 2 3 4 5 \nPrinting Using at() function: 1 2 3 4 5",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <array>\nusing namespace std;\nint main(int argc, char const *argv[])\n{\n    array<int,10> arr = {1,2,3,4,5};\n    cout<<\"size:\"<<arr.size()<<endl;\n    cout<<\"maxsize:\"<<arr.max_size()<<endl;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "`std::array<int, 10>` có kích thước cố định tại thời điểm biên dịch là `10` phần tử.",
+        "Việc khởi tạo `{1, 2, 3, 4, 5}` chỉ gán 5 phần tử đầu, 5 phần tử còn lại được khởi tạo bằng `0`, không làm thay đổi kích thước của `std::array`.",
+        "Do đó cả `arr.size()` và `arr.max_size()` đều trả về `10`."
+      ],
+      "takeaway": "Với `std::array<T, N>`, kích thước luôn cố định bằng `N` tại thời điểm biên dịch nên `size()` luôn bằng `max_size()` và bằng `N`.",
+      "verdict": "Đáp án đúng là `size:10` và `maxsize:10` vì `std::array<int, 10>` luôn có kích thước cố định là `10`.",
+      "whyOthersWrong": [
+        "`size:5` và `maxsize:10`: Bẫy nhầm lẫn với số phần tử được liệt kê trong danh sách khởi tạo; các phần tử còn lại được điền `0` để đủ `10`.",
+        "`size:5` và `maxsize:5`: `std::array` không co giãn kích thước theo số phần tử khởi tạo.",
+        "`Compile error`: Khởi tạo ít phần tử hơn kích thước `N` của `std::array` hoàn toàn hợp lệ (aggregate initialization)."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7,
+      8
+    ],
+    "options": [
+      "size:10\nmaxsize:10",
+      "size:5\nmaxsize:10",
+      "size:5\nmaxsize:5",
+      "Compile error"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1053",
+    "sourceOrder": 19,
+    "synthesizedOptions": true,
+    "topics": [
+      "template-exception",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-017",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "size:10\nmaxsize:10",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <array>\nusing namespace std;\nint main(int argc, char const *argv[])\n{\n    array<int, 5> arr1 = {1,2,3,4,5};\n    array<int, 5> arr2 = {6,7,8,9,10};\n    arr1.swap(arr2);\n    for(int i=0;i<5;i++)\n        cout<<arr1[i]<<\" \";\n    cout<<endl;\n    for(int i=0;i<5;i++)\n        cout<<arr2[i]<<\" \";\n    cout<<endl;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "`arr1` ban đầu là `{1, 2, 3, 4, 5}` và `arr2` ban đầu là `{6, 7, 8, 9, 10}`.",
+        "Lệnh `arr1.swap(arr2)` hoán đổi toàn bộ phần tử giữa hai `std::array` cùng kiểu và cùng kích thước.",
+        "Sau khi hoán đổi, vòng lặp in `arr1` xuất ra `6 7 8 9 10` và vòng lặp in `arr2` xuất ra `1 2 3 4 5`."
+      ],
+      "takeaway": "`arr1.swap(arr2)` trên `std::array` hoán đổi giá trị từng phần tử giữa hai mảng có cùng kiểu và kích thước `N`.",
+      "verdict": "Đáp án đúng là dòng đầu `6 7 8 9 10` và dòng sau `1 2 3 4 5` vì `arr1.swap(arr2)` đã đổi chỗ nội dung hai mảng.",
+      "whyOthersWrong": [
+        "Dòng đầu `1 2 3 4 5` và dòng sau `6 7 8 9 10`: Đây là thứ tự trước khi gọi `swap`.",
+        "`6 7 8 9 10` ở cả hai dòng: `swap` hoán đổi hai chiều chứ không phải sao chép một chiều từ `arr2` sang `arr1`.",
+        "`Compile error`: Hai mảng cùng kiểu `array<int, 5>` nên gọi `swap` hoàn toàn hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      8,
+      10,
+      13
+    ],
+    "options": [
+      "6 7 8 9 10\n1 2 3 4 5",
+      "1 2 3 4 5\n6 7 8 9 10",
+      "6 7 8 9 10\n6 7 8 9 10",
+      "Compile error"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "→ b         a",
+    "sourceId": "c5-p1054",
+    "sourceOrder": 20,
+    "synthesizedOptions": true,
+    "topics": [
+      "template-exception",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-018",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "6 7 8 9 10 \n1 2 3 4 5",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <array>\n\nusing namespace std;\n\nint main(int argc, char const *argv[])\n{\n    array<int, 10> arr1 = {1,2,3,4,5};\n    array<int, 5> arr2 = {6,7,8,9,10};\n    arr1.swap(arr2);\n    for(int i=0;i<5;i++)\n        cout<<arr1[i]<<\" \";\n    cout<<endl;\n    for(int i=0;i<5;i++)\n        cout<<arr2[i]<<\" \";\n    cout<<endl;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "`std::array<T, N>` có kích thước `N` là một phần của kiểu dữ liệu (template parameter), nên `arr1` (`array<int, 10>`) và `arr2` (`array<int, 5>`) là hai kiểu hoàn toàn khác nhau.",
+        "Phương thức thành viên `arr1.swap(arr2)` yêu cầu tham số `other` phải có cùng kiểu `array<int, 10>&`.",
+        "Trình biên dịch báo lỗi không tìm thấy hàm khớp (`no matching function for call to swap`) ngay tại dòng gọi `arr1.swap(arr2)`."
+      ],
+      "takeaway": "`std::array::swap` chỉ hoán đổi được hai mảng có cùng kiểu phần tử và cùng kích thước cố định `N`.",
+      "verdict": "Đáp án đúng là Error vì `arr1` và `arr2` có kích thước khác nhau (10 và 5), gây lỗi biên dịch khi gọi `arr1.swap(arr2)`.",
+      "whyOthersWrong": [
+        "Hai phương án in ra dãy số đều sai vì chương trình không vượt qua được bước biên dịch.",
+        "`Segmentation fault` là lỗi thực thi (runtime), không xảy ra vì trình biên dịch đã chặn sai lệch kiểu tại compile-time."
+      ]
+    },
+    "highlightLines": [
+      8,
+      9,
+      10
+    ],
+    "options": [
+      "6 7 8 9 10\n1 2 3 4 5",
+      "1 2 3 4 5\n6 7 8 9 10",
+      "Error",
+      "Segmentation fault"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "→ C. Vì kích thước 2 mảng là khác nhau",
+    "sourceId": "c5-p1056",
+    "sourceOrder": 21,
+    "synthesizedOptions": true,
+    "topics": [
+      "template-exception",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c5-019",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c5\\bin\\q_19.cpp:10:15: error: cannot convert 'std::array<int, 5>' to 'std::array<int, 10>&'\nC:/msys64/ucrt64/include/c++/15.2.0/array:127:19: note: initializing argument 1 of 'void std::array<_Tp, _Nm>::swap(std::array<_Tp, _Nm>&) [with _Tp = int; long long unsigned int _Nm = 10]'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include<type_traits>\nusing namespace std;\nclass Base\n{\n    public:\n};\nint main()\n{\n    Base b;\n    cout<<sizeof(b);\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Lớp `Base` là một lớp rỗng: không có biến thành viên không tĩnh, không có hàm ảo và không kế thừa lớp cơ sở ảo.",
+        "Trong C++, kích thước của một đối tượng thuộc lớp rỗng không được phép bằng 0 để đảm bảo hai đối tượng khác nhau luôn có địa chỉ bộ nhớ phân biệt.",
+        "Do đó, trình biên dịch cấp phát tối thiểu 1 byte cho đối tượng `b`, khiến `sizeof(b)` trả về `1`."
+      ],
+      "takeaway": "Một lớp rỗng trong C++ luôn có `sizeof` tối thiểu bằng 1 byte để phân biệt địa chỉ các thực thể.",
+      "verdict": "Đáp án đúng là 1 vì trong C++, đối tượng của lớp rỗng luôn có kích thước tối thiểu 1 byte.",
+      "whyOthersWrong": [
+        "`4`, `8`, `16` là các kích thước lớn hơn mức cần thiết; lớp không chứa biến dữ liệu hay con trỏ `vptr` nào nên không tốn đến 4 hay 8 byte."
+      ]
+    },
+    "highlightLines": [
+      4,
+      11
+    ],
+    "options": [
+      "16",
+      "4",
+      "8",
+      "1"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1057",
+    "sourceOrder": 22,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-020",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "1",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include<type_traits>\nusing namespace std;\nclass Base\n{\n    public:\n        void function1() {};\n        void function2() {};\n};\nint main()\n{\n    Base b;\n    cout<<sizeof(b);\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Lớp `Base` có hai hàm thành viên thông thường (`function1` và `function2`), không phải hàm `virtual` và không có biến thành viên dữ liệu nào.",
+        "Các hàm thành viên không ảo được lưu trong vùng mã lệnh (code segment) dùng chung chứ không nằm bên trong từng đối tượng `b`.",
+        "Về mặt bố cục bộ nhớ, `Base` vẫn tương đương lớp rỗng nên `sizeof(b)` bằng `1`."
+      ],
+      "takeaway": "Hàm thành viên thông thường (non-virtual) không làm tăng kích thước `sizeof` của đối tượng.",
+      "verdict": "Đáp án đúng là 1 vì hàm thành viên không ảo không chiếm bộ nhớ trong đối tượng nên `Base` vẫn có kích thước 1 byte.",
+      "whyOthersWrong": [
+        "`4`, `8`, `16` là sai vì lớp không chứa thuộc tính dữ liệu hay con trỏ `vptr` nào của cơ chế đa hình."
+      ]
+    },
+    "highlightLines": [
+      7,
+      8,
+      13
+    ],
+    "options": [
+      "16",
+      "4",
+      "1",
+      "8"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1058",
+    "sourceOrder": 23,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-021",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "1",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include<type_traits>\nusing namespace std;\nclass Base\n{\n    public:\n        virtual void function1() {};\n        virtual void function2() {};\n};\nint main()\n{\n    Base b;\n    cout<<sizeof(b);\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Lớp `Base` khai báo hàm `virtual`, nên trình biên dịch tự động chèn một con trỏ ẩn `vptr` vào mỗi đối tượng `Base` để trỏ tới bảng hàm ảo (`vtable`).",
+        "Dù lớp có 1 hay nhiều hàm ảo, mỗi đối tượng chỉ cần một con trỏ `vptr` duy nhất trỏ tới `vtable` của lớp đó.",
+        "Trên hệ thống 64-bit phổ biến, kích thước một con trỏ là 8 byte nên `sizeof(b)` in ra `8` (trên hệ thống 32-bit có thể là 4)."
+      ],
+      "takeaway": "Lớp có ít nhất một hàm `virtual` sẽ chứa thêm một con trỏ `vptr` (8 byte trên kiến trúc 64-bit), bất kể số lượng hàm ảo.",
+      "verdict": "Đáp án đúng là 8 vì lớp có hàm ảo nên đối tượng `b` chứa một con trỏ `vptr` kích thước 8 byte trên hệ thống 64-bit.",
+      "whyOthersWrong": [
+        "`1` chỉ đúng với lớp không có biến và không có hàm ảo.",
+        "`16` sai vì hai hàm ảo chỉ dùng chung một con trỏ `vptr` trỏ đến `vtable`, không tạo ra hai con trỏ riêng trong đối tượng."
+      ]
+    },
+    "highlightLines": [
+      7,
+      8,
+      13
+    ],
+    "options": [
+      "1",
+      "4",
+      "8",
+      "16"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1059",
+    "sourceOrder": 24,
+    "synthesizedOptions": false,
+    "topics": [
+      "polymorphism-virtual",
+      "class-object",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c5-022",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "8",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "class Base\n{\n    public:\n        virtual void function1() {};\n        virtual void function2() {};\n};\nclass D1: public Base\n{\n    public:\n        virtual void function1() {};\n};\nclass D2: public Base\n{\n    public:\n        virtual void function2() {};\n};",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Lớp `Base` khai báo hai hàm ảo là `function1()` và `function2()`.",
+        "`vtable` của lớp `Base` chỉ tham chiếu tới các cài đặt hàm thuộc phạm vi của chính lớp `Base`, hoàn toàn độc lập với các lớp dẫn xuất `D1`, `D2`.",
+        "Do đó hai mục trong `vtable` của `Base` lần lượt trỏ tới `Base::function1()` và `Base::function2()`."
+      ],
+      "takeaway": "`vtable` của lớp cơ sở luôn trỏ đến các định nghĩa hàm ảo của chính lớp cơ sở đó, không bị ảnh hưởng bởi lớp con.",
+      "verdict": "Đáp án đúng là `Base::function1() and Base::function2()` vì `vtable` của lớp `Base` chỉ chứa địa chỉ các hàm của chính nó.",
+      "whyOthersWrong": [
+        "Các phương án chứa `D1::function1()`, `D1::function2()` hoặc `D2::function2()` đều sai vì lớp cơ sở `Base` không trỏ xuống cài đặt của lớp dẫn xuất trong `vtable` của riêng mình."
+      ]
+    },
+    "highlightLines": [
+      4,
+      5
+    ],
+    "options": [
+      "Base::function1() and Base::function2()",
+      "Base::function1() and D1::function2()",
+      "D1::function1() and Base::function2()",
+      "D1::function1() and D1::function2() or D2::function1() and D2::function2()"
+    ],
+    "prompt": "Cho các lớp dưới đây, các mục hàng (row entries) nào sau đây có thể có trong vtable của lớp Base?",
+    "rawNote": "",
+    "sourceId": "c5-p1060",
+    "sourceOrder": 25,
+    "synthesizedOptions": false,
+    "topics": [
+      "polymorphism-virtual",
+      "inheritance"
+    ],
+    "type": "theory",
+    "id": "c5-023",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "collect2.exe: error: ld returned 1 exit status",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "class Base\n{\n    public:\n        virtual void function1() {};\n        virtual void function2() {};\n};\nclass D1: public Base\n{\n    public:\n        virtual void function1() {};\n};\nclass D2: public Base\n{\n    public:\n        virtual void function2() {};\n};",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Lớp `D1` kế thừa công khai từ `Base` nên kế thừa cả hai slot hàm ảo `function1()` và `function2()` trong `vtable`.",
+        "`D1` định nghĩa lại (override) `function1()`, vì vậy mục `function1` trong `vtable` của `D1` trỏ tới `D1::function1()`.",
+        "`D1` không định nghĩa lại `function2()`, nên mục `function2` giữ nguyên địa chỉ hàm từ lớp cha là `Base::function2()`."
+      ],
+      "takeaway": "Trong `vtable` của lớp dẫn xuất, hàm nào được override sẽ trỏ tới lớp con, hàm nào không override sẽ giữ nguyên trỏ tới lớp cơ sở.",
+      "verdict": "Đáp án đúng là `D1::function1() and Base::function2()` vì `D1` chỉ override `function1()` và kế thừa `function2()` từ `Base`.",
+      "whyOthersWrong": [
+        "`Base::function1() and Base::function2()` sai vì `D1` đã ghi đè `function1()`.",
+        "Các phương án chứa `D1::function2()` sai vì lớp `D1` không hề khai báo hay định nghĩa `function2()`."
+      ]
+    },
+    "highlightLines": [
+      5,
+      7,
+      10
+    ],
+    "options": [
+      "Base::function1() and Base::function2()",
+      "D1::function1() and Base::function2()",
+      "Base::function1() and D1::function2()",
+      "D1::function1() and D1::function2()"
+    ],
+    "prompt": "Cho các lớp dưới đây, các mục hàng (row entries) nào sau đây có thể có trong vtable của lớp D1?",
+    "rawNote": "",
+    "sourceId": "c5-p1061",
+    "sourceOrder": 26,
+    "synthesizedOptions": false,
+    "topics": [
+      "polymorphism-virtual",
+      "inheritance"
+    ],
+    "type": "theory",
+    "id": "c5-024",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "collect2.exe: error: ld returned 1 exit status",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "class Base\n{\n    public:\n        virtual void function1() {};\n        virtual void function2() {};\n};\nclass D1: public Base\n{\n    public:\n        virtual void function1() {};\n};\nclass D2: public Base\n{\n    public:\n        virtual void function2() {};\n};",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Lớp `D2` kế thừa từ `Base` nên `vtable` của `D2` gồm 2 mục tương ứng với `function1()` và `function2()`.",
+        "`D2` không định nghĩa lại `function1()`, do đó mục thứ nhất vẫn trỏ tới `Base::function1()`.",
+        "`D2` có override `function2()`, nên mục thứ hai trỏ tới phiên bản mới `D2::function2()`."
+      ],
+      "takeaway": "Lớp con chỉ thay thế đúng entry trong `vtable` tương ứng với hàm ảo mà nó trực tiếp override.",
+      "verdict": "Đáp án đúng là `Base::function1() and D2::function2()` vì `D2` giữ nguyên `function1()` của `Base` và chỉ override `function2()`.",
+      "whyOthersWrong": [
+        "`Base::function1() and Base::function2()` sai vì bỏ qua việc `D2` đã override `function2()`.",
+        "Các phương án chứa `D2::function1()` sai vì `D2` không định nghĩa lại `function1()`."
+      ]
+    },
+    "highlightLines": [
+      4,
+      12,
+      15
+    ],
+    "options": [
+      "Base::function1() and Base::function2()",
+      "D2::function1() and Base::function2()",
+      "Base::function1() and D2::function2()",
+      "D2::function1() and D2::function2()"
+    ],
+    "prompt": "Cho các lớp dưới đây, các mục hàng (row entries) nào sau đây có thể có trong vtable của lớp D2?",
+    "rawNote": "",
+    "sourceId": "c5-p1062",
+    "sourceOrder": 27,
+    "synthesizedOptions": false,
+    "topics": [
+      "polymorphism-virtual",
+      "inheritance"
+    ],
+    "type": "theory",
+    "id": "c5-025",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "collect2.exe: error: ld returned 1 exit status",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <complex>\nusing namespace std;\nint main()\n{\n    complex <double> cn(3.0, 5.0);\n    cout<<\"Complex number is: \"<<real(cn)<<\" + \"<<imag(cn)<<\"i\"<<endl;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Hàm khởi tạo `complex<double> cn(3.0, 5.0)` nhận đối số thứ nhất là phần thực (`3.0`) và đối số thứ hai là phần ảo (`5.0`).",
+        "`real(cn)` trả về `3` và `imag(cn)` trả về `5` (theo định dạng mặc định của `cout` không in `.0`).",
+        "Chuỗi xuất ra màn hình là `Complex number is: 3 + 5i`."
+      ],
+      "takeaway": "Trong `std::complex`, tham số đầu của constructor là phần thực (`real`), tham số thứ hai là phần ảo (`imag`).",
+      "verdict": "Đáp án đúng là `Complex number is: 3 + 5i` vì `real(cn)` là `3` và `imag(cn)` là `5`.",
+      "whyOthersWrong": [
+        "`5 + 3i` bị đảo ngược thứ tự phần thực và phần ảo.",
+        "`9 + 25i` nhầm sang bình phương các thành phần, còn `3 - 5i` sai dấu phần ảo so với chuỗi `\" + \"` cố định trong `cout`."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7
+    ],
+    "options": [
+      "Complex number is: 3 + 5i",
+      "Complex number is: 5 + 3i",
+      "Complex number is: 9 + 25i",
+      "Complex number is: 3 - 5i"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1063",
+    "sourceOrder": 28,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-026",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Complex number is: 3 + 5i",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <complex>\nusing namespace std;\nint main()\n{\n    complex <double> cn(3.0, 5.0);\n    cout<<arg(cn)<<endl;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "`std::arg(cn)` trong `<complex>` tính góc pha (argument) của số phức `3.0 + 5.0i` theo đơn vị radian, bằng `atan2(5.0, 3.0)`.",
+        "Giá trị `atan2(5.0, 3.0)` xấp xỉ `1.0303768...` radian.",
+        "Với độ chính xác mặc định 6 chữ số có nghĩa của `cout`, kết quả làm tròn thành `1.03038`."
+      ],
+      "takeaway": "Hàm `std::arg(z)` của `<complex>` trả về góc pha (theo radian) của số phức `z`, tương đương `atan2(imag(z), real(z))`.",
+      "verdict": "Đáp án đúng là `1.03038` vì `arg(cn)` trả về góc pha radian `atan2(5.0, 3.0) ≈ 1.03038`.",
+      "whyOthersWrong": [
+        "`0` sai vì phần ảo bằng `5.0 != 0` nên góc pha khác 0.",
+        "`Not defined` và `Error` sai vì `<complex>` đã định nghĩa sẵn hàm `std::arg`."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7
+    ],
+    "options": [
+      "1.03038",
+      "0",
+      "Not defined",
+      "Error"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1064",
+    "sourceOrder": 29,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception"
+    ],
+    "type": "code-output",
+    "id": "c5-027",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "1.03038",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main ()\n{\n    vector<int> myvector (3);\n    for (unsigned i = 0; i < myvector.size(); i++)\n        myvector.at(i) = i;\n    for (unsigned i = 0; i < myvector.size(); i++)\n        cout << ' ' << myvector.at(i);\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "`vector<int> myvector (3);` khởi tạo một vector gồm 3 phần tử kiểu `int` (chỉ số từ `0` đến `2`), nên `myvector.size()` bằng `3`.",
+        "Vòng lặp thứ nhất gán `myvector.at(i) = i` cho `i = 0, 1, 2`.",
+        "Vòng lặp thứ hai duyệt qua 3 phần tử và in ra lần lượt `0 1 2`."
+      ],
+      "takeaway": "Vector kích thước `n` đánh chỉ số từ `0` đến `n - 1`, và `.at(i)` truy cập phần tử kèm kiểm tra biên an toàn.",
+      "verdict": "Đáp án đúng là `0 1 2` vì vector có 3 phần tử và vòng lặp gán giá trị theo chỉ số `i` từ `0` đến `2`.",
+      "whyOthersWrong": [
+        "`1 2 3` sai vì biến lặp `i` bắt đầu từ `0` chứ không phải `1`.",
+        "`1 2 3 4` và `1 3 5 9` sai cả về số lượng phần tử (`size() == 3`) lẫn giá trị gán."
+      ]
+    },
+    "highlightLines": [
+      6,
+      8,
+      10
+    ],
+    "options": [
+      "1 2 3",
+      "0 1 2",
+      "1 2 3 4",
+      "1 3 5 9"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1065",
+    "sourceOrder": 30,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception"
+    ],
+    "type": "code-output",
+    "id": "c5-028",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "0 1 2",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main()\n{\n    vector<int> myvector;\n    myvector.push_back(78);\n    myvector.push_back(16);\n    myvector.front() += myvector.back();\n    cout << myvector.front() << '\\n';\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "push_back(78) và push_back(16) tạo vector gồm 2 phần tử [78, 16].",
+        "myvector.front() trả về tham chiếu tới phần tử đầu (78), myvector.back() trả về tham chiếu tới phần tử cuối (16).",
+        "Phép toán front() += back() cộng dồn 16 vào phần tử đầu tiên, biến giá trị đầu từ 78 thành 94."
+      ],
+      "takeaway": "vector::front() và vector::back() trả về tham chiếu nên có thể đọc lẫn gán/cập nhật trực tiếp phần tử ở hai đầu.",
+      "verdict": "Đáp án đúng là 94 vì front() trả về tham chiếu tới phần tử đầu tiên và được cộng thêm giá trị của back().",
+      "whyOthersWrong": [
+        "78 là giá trị ban đầu của phần tử đầu trước khi thực hiện phép +=.",
+        "16 là giá trị của phần tử cuối (back()), không bị thay đổi và không được in ra.",
+        "86 là kết quả tính nhầm phép cộng 78 + 16."
+      ]
+    },
+    "highlightLines": [
+      9,
+      10
+    ],
+    "options": [
+      "78",
+      "16",
+      "94",
+      "86"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1066",
+    "sourceOrder": 31,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object",
+      "reference-parameter"
+    ],
+    "type": "code-output",
+    "id": "c5-029",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "94",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <functional>\n#include <algorithm>\nusing namespace std;\nint main()\n{\n    int numbers[] = {3, -4, -5};\n    transform(numbers, numbers + 3, numbers, negate<int>());\n    for (int i = 0; i < 3; i++)\n        cout << numbers[i] << \" \";\n}",
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Mảng numbers khởi tạo gồm 3 phần tử: {3, -4, -5}.",
+        "std::transform duyệt dải [numbers, numbers + 3), áp dụng functor std::negate<int>() để đổi dấu từng phần tử rồi ghi lại vào chính mảng numbers.",
+        "Sau khi đổi dấu, mảng trở thành {-3, 4, 5} và vòng lặp in ra lần lượt cách nhau bởi dấu cách."
+      ],
+      "takeaway": "std::transform kết hợp std::negate<T>() đổi dấu toàn bộ dải phần tử và có thể ghi kết quả tại chỗ (in-place).",
+      "verdict": "Đáp án đúng là -3 4 5 vì std::transform áp dụng std::negate<int>() lên cả 3 phần tử của mảng.",
+      "whyOthersWrong": [
+        "-3 chỉ là phần tử đầu tiên sau khi đổi dấu, bỏ sót 2 phần tử còn lại.",
+        "3 4 5 sai dấu phần tử đầu tiên (3 phải thành -3).",
+        "3 -4 5 là mảng gốc ban đầu chưa bị đổi dấu."
+      ]
+    },
+    "highlightLines": [
+      8
+    ],
+    "options": [
+      "-3",
+      "3 4 5",
+      "3 -4 5",
+      "-3 4 5"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1067",
+    "sourceOrder": 32,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "operator-overloading"
+    ],
+    "type": "code-output",
+    "id": "c5-030",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "-3 4 5",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main()\n{\n    string mys;\n    char mya[20] = \"Hello world\";\n    mys = mya;\n    cout << mys << '\\n';\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "mya là mảng ký tự chứa chuỗi C kết thúc bởi '\\\\0': \"Hello world\".",
+        "Lớp std::string nạp chồng toán tử gán operator=(const char*) cho phép gán trực tiếp mảng char* sang std::string.",
+        "cout << mys in toàn bộ nội dung chuỗi \"Hello world\" kể cả khoảng trắng."
+      ],
+      "takeaway": "std::string hỗ trợ gán trực tiếp từ chuỗi C (const char*) thông qua operator= được nạp chồng.",
+      "verdict": "Đáp án đúng là Hello world vì std::string nạp chồng operator= nhận const char* và sao chép toàn bộ chuỗi tới ký tự null.",
+      "whyOthersWrong": [
+        "Hello chỉ xảy ra nếu dùng toán tử >> của cin đọc đến khoảng trắng, không phải phép gán chuỗi.",
+        "Error và Runtime error sai vì phép gán mảng char sang std::string hoàn toàn hợp lệ trong C++."
+      ]
+    },
+    "highlightLines": [
+      8,
+      9
+    ],
+    "options": [
+      "Hello world",
+      "Hello",
+      "Error",
+      "Runtime error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1068",
+    "sourceOrder": 33,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object",
+      "operator-overloading"
+    ],
+    "type": "code-output",
+    "id": "c5-031",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Hello world",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <string>\n#include <iostream>\nusing namespace std;\nvoid string_permutation(string& orig, string& perm)\n{\n    if (orig.empty())\n    {\n        cout << perm << endl;\n        return;\n    }\n    for (int i = 0; i < orig.size(); ++i)\n    {\n        string orig2 = orig;\n        orig2.erase(i, 1);\n        string perm2 = perm;\n        perm2 += orig.at(i);\n        string_permutation(orig2, perm2);\n    }\n}\nint main()\n{\n    string orig = \"ter\";\n    string perm;\n    string_permutation(orig, perm);\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Mỗi lần đệ quy, vòng for chọn ký tự thứ i trong orig, xóa nó khỏi bản sao orig2 và nối vào bản sao perm2.",
+        "orig2 và perm2 là các biến cục bộ (lvalue) nên truyền vào tham số tham chiếu string& của lời gọi đệ quy tiếp theo là hợp lệ.",
+        "Khi orig rỗng (độ dài 0), hàm đạt base case và in ra perm — duyệt hết mọi nhánh tạo đủ 3! = 6 hoán vị của \"ter\"."
+      ],
+      "takeaway": "Đệ quy quay lui bằng cách rút từng ký tự từ chuỗi gốc sang chuỗi tích lũy sẽ sinh toàn bộ n! hoán vị của chuỗi độ dài n.",
+      "verdict": "Đáp án đúng là returns all the combination of ter vì hàm đệ quy sinh và in ra toàn bộ 6 hoán vị của chuỗi \"ter\".",
+      "whyOthersWrong": [
+        "Chương trình biên dịch và chạy bình thường vì orig2, perm2 đều là lvalue phù hợp với tham số string&.",
+        "Vòng lặp duyệt hết mọi chỉ số i từ 0 đến orig.size() - 1 nên không chỉ in 1 hoặc 2 kết quả."
+      ]
+    },
+    "highlightLines": [
+      8,
+      14,
+      16,
+      17
+    ],
+    "options": [
+      "returns only ter",
+      "returns ter and ret",
+      "Compile error",
+      "returns all the combination of ter"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1069",
+    "sourceOrder": 34,
+    "synthesizedOptions": true,
+    "topics": [
+      "class-object",
+      "reference-parameter"
+    ],
+    "type": "code-output",
+    "id": "c5-032",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "ter\ntre\netr\nert\nrte\nret",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\nusing namespace std;\nint array[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};\nvoid swap(int x, int y)\n{\n    int temp = array[x];\n    array[x] = array[y];\n    array[y] = temp;\n    return;\n}\nvoid printArray(int size)\n{\n    int i;\n    for (i = 0; i < size; i++)\n        cout << array[i] << \" \";\n    cout << endl;\n    return;\n}\nvoid permute(int k, int size)\n{\n    int i;\n    if (k == 0)\n        printArray(size);\n    else\n    {\n        for (i = k - 1; i >= 0; i--)\n        {\n            swap(i, k - 1);\n            permute(k - 1, size);\n            swap(i, k - 1);\n        }\n    }\n    return;\n}\nint main()\n{\n    permute(3, 3);\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 3,
+    "explanation": {
+      "steps": [
+        "permute(3, 3) cố định vị trí cuối k - 1 = 2 bằng vòng lặp i chạy từ 2 về 0, hoán đổi array[i] với array[2] rồi gọi permute(2, 3) và hoàn trả (backtrack).",
+        "Với i = 2 (giữ 2 ở cuối), permute(2, 3) lần lượt in 0 1 2 và 1 0 2.",
+        "Với i = 1 (đưa 1 ra cuối, mảng thành 0 2 1), permute(2, 3) in 0 2 1 và 2 0 1; với i = 0 (đưa 0 ra cuối, mảng thành 2 1 0), permute(2, 3) in 2 1 0 và 1 2 0."
+      ],
+      "takeaway": "Quay lui hoán đổi phần tử với vị trí k - 1 khi i giảm từ k - 1 về 0 sinh tất cả hoán vị theo thứ tự không tăng dần của phần tử cuối.",
+      "verdict": "Đáp án đúng in ra 6 hoán vị theo thứ tự: 0 1 2, 1 0 2, 0 2 1, 2 0 1, 2 1 0, 1 2 0.",
+      "whyOthersWrong": [
+        "Thứ tự từ điển (0 1 2, 0 2 1, ...) không khớp vì vòng lặp đặt phần tử cố định ở cuối và duyệt i giảm dần.",
+        "Biên dịch không lỗi vì array là biến toàn cục và mọi hàm đều hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      26,
+      28,
+      29,
+      30,
+      37
+    ],
+    "options": [
+      "0 1 2\\n1 0 2\\n0 2 1\\n2 0 1\\n2 1 0\\n1 2 0",
+      "0 1 2\\n0 2 1\\n1 0 2\\n1 2 0\\n2 0 1\\n2 1 0",
+      "2 1 0\\n1 2 0\\n0 1 2",
+      "Compile error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1071",
+    "sourceOrder": 36,
+    "synthesizedOptions": true,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-033",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c5\\bin\\q_33.cpp:6:16: error: reference to 'array' is ambiguous\nC:/msys64/ucrt64/include/c++/15.2.0/bits/stl_pair.h:99:12: note: candidates are: 'template<class _Tp, long long unsigned int _Nm> struct std::array'\nD:\\OOP Final\\.staging\\c5\\bin\\q_33.cpp:3:5: note:                 'int array [10]'\nD:\\OOP Final\\.staging\\c5\\bin\\q_33.cpp:7:5: error: reference to 'array' is ambiguous",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <fstream>\nusing namespace std;\nint main()\n{\n    long pos;\n    ofstream outfile;\n    outfile.open(\"test.txt\");\n    outfile.write(\"This is an apple\", 16);\n    pos = outfile.tellp();\n    outfile.seekp(pos - 7);\n    outfile.write(\" sam\", 4);\n    outfile.close();\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "outfile.write(\"This is an apple\", 16) ghi 16 byte vào file test.txt; tellp() trả về vị trí con trỏ ghi hiện tại pos = 16.",
+        "seekp(pos - 7) lùi con trỏ ghi về vị trí 9 (ngay tại ký tự 'n' trong chuỗi \"This is an apple\").",
+        "write(\" sam\", 4) ghi đè 4 byte (\" sam\") lên 4 ký tự \"n ap\" ở vị trí 9..12, tạo thành \"This is a sample\"."
+      ],
+      "takeaway": "seekp() dịch chuyển con trỏ ghi của ofstream và thao tác write() sau đó sẽ ghi đè trực tiếp từ vị trí mới.",
+      "verdict": "Đáp án đúng là This is a sample vì seekp(pos - 7) lùi về vị trí 9 và ghi đè \" sam\" lên \"n ap\".",
+      "whyOthersWrong": [
+        "\"This is an apple\" là nội dung ban đầu trước khi seekp và write lần thứ hai ghi đè.",
+        "\"apple\" và \"sample\" sai vì ghi đè bằng seekp không xóa phần đầu \"This is a \" của file."
+      ]
+    },
+    "highlightLines": [
+      9,
+      10,
+      11
+    ],
+    "options": [
+      "This is an apple",
+      "apple",
+      "sample",
+      "This is a sample"
+    ],
+    "prompt": "Nội dung được ghi trong file \"test.txt\" sau khi chạy chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1073",
+    "sourceOrder": 38,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-034",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <iomanip>\nusing namespace std;\nvoid showDate(int m, int d, int y)\n{\n    cout << setfill('0');\n    cout << setw(2) << m << '/'\n         << setw(2) << d << '/'\n         << setw(4) << y << endl;\n}\nint main()\n{\n    showDate(1, 1, 2013);\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "setfill('0') thiết lập ký tự đệm là '0' (có hiệu lực cho đến khi đổi lại).",
+        "setw(2) chỉ áp dụng cho giá trị xuất ngay sau nó: m=1 thành \"01\", d=1 thành \"01\", và setw(4) cho y=2013 giữ nguyên \"2013\".",
+        "Các trường được nối bởi ký tự '/' nên kết quả in ra là 01/01/2013."
+      ],
+      "takeaway": "setfill() giữ trạng thái lâu dài trên stream còn setw(n) chỉ có tác dụng cho đúng một thao tác xuất kế tiếp.",
+      "verdict": "Đáp án đúng là 01/01/2013 nhờ kết hợp setfill('0') và setw(2) khi in tháng và ngày.",
+      "whyOthersWrong": [
+        "1,1,2013 sai cả dấu phân cách ('/' chứ không phải ',') lẫn thiếu đệm số '0'.",
+        "2013 và 1120 bỏ sót phần ngày tháng hoặc ghép sai định dạng."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "options": [
+      "1,1,2013",
+      "2013",
+      "01/01/2013",
+      "1120"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1074",
+    "sourceOrder": 39,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-035",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "01/01/2013",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    unsigned long x = 64;\n    cout << x << oct << x << endl;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Biến x có giá trị 64; ở lần xuất đầu tiên (cout << x), cờ cơ số mặc định của cout là hệ thập phân (dec) nên in ra \"64\".",
+        "Manipulator oct chuyển cờ định dạng của cout sang hệ bát phân (cơ số 8).",
+        "Lần xuất tiếp theo (<< x) in 64 ở hệ cơ số 8 là 100 (1*8^2 + 0*8 + 0), nối liền với 64 tạo thành \"64100\"."
+      ],
+      "takeaway": "Manipulator oct/hex/dec chỉ ảnh hưởng các thao tác xuất đứng sau nó trong chuỗi toán tử <<.",
+      "verdict": "Đáp án đúng là 64100 vì x được in ở hệ thập phân (64) rồi sau oct được in ở hệ bát phân (100) liền nhau.",
+      "whyOthersWrong": [
+        "48, 345, 496 đều không phải kết quả chuyển đổi 64 sang bát phân (64 thập phân = 100 bát phân) và cũng bỏ qua lần in 64 đầu tiên."
+      ]
+    },
+    "highlightLines": [
+      6
+    ],
+    "options": [
+      "64100",
+      "48",
+      "345",
+      "496"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1075",
+    "sourceOrder": 40,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object",
+      "operator-overloading"
+    ],
+    "type": "code-output",
+    "id": "c5-036",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "64100",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <stdio.h>\n#include <ctype.h>\nint main ()\n{\n    int i = 0;\n    char str[] = \"Steve Jobs\\n\";\n    char c;\n    while (str[i])\n    {\n        c = str[i];\n        if (islower(c))\n            c = toupper(c);\n        putchar (c);\n        i++;\n    }\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Vòng lặp while (str[i]) duyệt từng ký tự trong chuỗi \"Steve Jobs\\n\" cho đến ký tự kết thúc '\\0'.",
+        "Với mỗi ký tự, nếu islower(c) đúng (chữ cái thường), toupper(c) chuyển nó thành chữ hoa tương ứng; các ký tự hoa ('S', 'J'), khoảng trắng (' ') và '\\n' giữ nguyên.",
+        "putchar(c) in lần lượt từng ký tự ra stdout, tạo thành chuỗi \"STEVE JOBS\" kèm ký tự xuống dòng."
+      ],
+      "takeaway": "islower() và toupper() trong <ctype.h> chỉ biến đổi chữ cái thường sang chữ hoa, giữ nguyên chữ hoa và ký tự không phải chữ cái.",
+      "verdict": "Đáp án đúng là STEVE JOBS vì mọi chữ cái thường trong chuỗi đều được chuyển sang chữ hoa trước khi in.",
+      "whyOthersWrong": [
+        "\"Steve jobs\": chỉ đổi chữ cái không phù hợp vì mọi chữ cái thường đều bị toupper() chuyển sang chữ hoa.",
+        "\"Steve\" và \"JOBS\": vòng lặp duyệt hết chuỗi tới '\\0' chứ không dừng ở khoảng trắng hay bỏ phần đầu."
+      ]
+    },
+    "highlightLines": [
+      11,
+      12,
+      13
+    ],
+    "options": [
+      "Steve jobs",
+      "STEVE JOBS",
+      "Steve",
+      "JOBS"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1076",
+    "sourceOrder": 41,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c5-037",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "STEVE JOBS",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <functional>\n#include <numeric>\nusing namespace std;\nint myop (int x, int y)\n{\n    return x + y;\n}\nint main ()\n{\n    int val[] = {1, 2, 3, 5};\n    int result[7];\n    adjacent_difference (val, val + 7, result);\n    for (int i = 0; i < 4; i++)\n        cout << result[i] <<' ';\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Hàm myop được định nghĩa nhưng không hề được truyền vào lời gọi adjacent_difference(val, val + 7, result).",
+        "Khi dùng phiên bản 3 tham số mặc định, adjacent_difference gán result[0] = val[0] = 1 và các phần tử sau bằng hiệu hai phần tử kề nhau: result[i] = val[i] - val[i - 1].",
+        "Với 4 phần tử đầu của val = {1, 2, 3, 5}: result[0] = 1, result[1] = 2 - 1 = 1, result[2] = 3 - 2 = 1, result[3] = 5 - 3 = 2 (lưu ý val + 7 vượt biên mảng 4 phần tử nhưng vòng lặp chỉ in 4 phần tử đầu)."
+      ],
+      "takeaway": "std::adjacent_difference 3 tham số luôn giữ nguyên phần tử đầu và tính hiệu liên tiếp bằng phép trừ mặc định, bỏ qua hàm tự định nghĩa nếu không truyền vào.",
+      "verdict": "Đáp án đúng là 1 1 1 2 vì adjacent_difference không nhận myop nên thực hiện phép trừ mặc định giữa các phần tử kề nhau.",
+      "whyOthersWrong": [
+        "\"1 2 3 5\": đây là mảng val gốc, chỉ xảy ra nếu result sao chép nguyên xi thay vì tính hiệu liên tiếp.",
+        "\"1 2 3 1\" và \"1 2 5 6\": sai quy tắc tính hiệu kề nhau của adjacent_difference (result[3] = 5 - 3 = 2, không phải 1 hay 6)."
+      ]
+    },
+    "highlightLines": [
+      11,
+      13
+    ],
+    "options": [
+      "1 1 1 2",
+      "1 2 3 1",
+      "1 2 3 5",
+      "1 2 5 6"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "→ a",
+    "sourceId": "c5-p1077",
+    "sourceOrder": 42,
+    "synthesizedOptions": false,
+    "topics": [
+      "namespace-scope",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c5-038",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "1 1 1 2",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <functional>\n#include <numeric>\nusing namespace std;\nint myfunction (int x, int y)\n{\n    return x + 2 * y;\n}\nstruct myclass\n{\n    int operator()(int x, int y)\n    {\n        return x + 3 * y;\n    }\n} myobject;\nint main ()\n{\n    int init = 100;\n    int numbers[] = {10, 20, 30};\n    cout << accumulate(numbers, numbers + 3, init);\n    cout << endl;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Cả myfunction và functor myobject (quá tải operator()) đều được khai báo nhưng không truyền làm tham số thứ 4 cho accumulate.",
+        "Lời gọi accumulate(numbers, numbers + 3, init) dùng phép cộng mặc định bắt đầu từ init = 100.",
+        "Tổng cộng dồn lần lượt là 100 + 10 + 20 + 30 = 160."
+      ],
+      "takeaway": "std::accumulate với 3 tham số luôn cộng dồn bằng operator+, bất chấp các hàm hay functor bẫy khai báo phía trên.",
+      "verdict": "Đáp án đúng là 160 vì accumulate chỉ nhận 3 tham số nên thực hiện phép cộng thông thường từ giá trị khởi tạo 100.",
+      "whyOthersWrong": [
+        "\"100\": bỏ qua các phần tử trong mảng numbers.",
+        "\"140\": không khớp với tổng 100 + 10 + 20 + 30.",
+        "\"180\": giá trị sai (nếu dùng myfunction x + 2*y thì ra 100 + 20 + 40 + 60 = 220, dùng myobject thì ra 280)."
+      ]
+    },
+    "highlightLines": [
+      18,
+      19,
+      20
+    ],
+    "options": [
+      "100",
+      "140",
+      "160",
+      "180"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1079",
+    "sourceOrder": 43,
+    "synthesizedOptions": false,
+    "topics": [
+      "operator-overloading",
+      "class-object",
+      "namespace-scope"
+    ],
+    "type": "code-output",
+    "id": "c5-039",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "160",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <functional>\n#include <numeric>\nusing namespace std;\nint myop (int x, int y)\n{\n    return x + y + 1;\n}\nint main ()\n{\n    int val[] = {1, 2, 3, 4, 5};\n    int result[5];\n    partial_sum (val, val + 5, result);\n    for (int i = 0; i < 5; i++)\n        cout << result[i] << ' ';\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Hàm myop (x + y + 1) là bẫy và không được truyền làm tham số thứ 4 của partial_sum.",
+        "partial_sum(val, val + 5, result) dùng phép cộng tiền tố mặc định: result[i] = val[0] + ... + val[i].",
+        "Với val = {1, 2, 3, 4, 5}, dãy tổng tiền tố thu được là 1, 3, 6, 10, 15."
+      ],
+      "takeaway": "std::partial_sum 3 tham số luôn tính tổng cộng dồn mặc định, cần kiểm tra xem hàm tùy chỉnh có thực sự được truyền vào hay không.",
+      "verdict": "Đáp án đúng là 1 3 6 10 15 vì partial_sum dùng phép cộng mặc định do không truyền myop.",
+      "whyOthersWrong": [
+        "\"1 3 6\": thiếu 2 phần tử cuối dù vòng lặp chạy i từ 0 đến 4 (5 phần tử).",
+        "\"1 3 6 10 16\": phần tử cuối 10 + 5 = 15, không phải 16.",
+        "\"1 10 5 6 4\": sai thứ tự và giá trị tổng tiền tố."
+      ]
+    },
+    "highlightLines": [
+      11,
+      13
+    ],
+    "options": [
+      "1 3 6",
+      "1 3 6 10 15",
+      "1 3 6 10 16",
+      "1 10 5 6 4"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1080",
+    "sourceOrder": 44,
+    "synthesizedOptions": false,
+    "topics": [
+      "namespace-scope",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c5-040",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "1 3 6 10 15",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C5",
+    "code": "#include <iostream>\n#include <functional>\n#include <numeric>\nusing namespace std;\nint myfunction (int x, int y)\n{\n    return x + 2 * y;\n}\nstruct myclass\n{\n    int operator()(int x, int y)\n    {\n        return x + 3 * y;\n    }\n} myobject;\nint main ()\n{\n    int init = 100;\n    int numbers[] = {10, 20, 30};\n    cout << accumulate (numbers, numbers + 3, init, minus<int>() );\n    cout << endl;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "accumulate được truyền functor chuẩn minus<int>() làm phép toán hai ngôi thứ 4 (myfunction và myobject không được dùng).",
+        "Với init = 100, từng bước tính acc = acc - numbers[i]: 100 - 10 = 90, 90 - 20 = 70, 70 - 30 = 40.",
+        "Kết quả in ra màn hình là 40."
+      ],
+      "takeaway": "Truyền minus<int>() cho std::accumulate sẽ thực hiện trừ dồn từ trái sang phải bắt đầu từ init.",
+      "verdict": "Đáp án đúng là 40 vì accumulate trừ lần lượt các phần tử {10, 20, 30} khỏi giá trị khởi tạo 100 thông qua minus<int>().",
+      "whyOthersWrong": [
+        "\"100\": bỏ qua thao tác trừ các phần tử trong mảng.",
+        "\"140\" và \"524\": sai phép toán (cộng dồn mặc định ra 160, không phải 140 hay 524)."
+      ]
+    },
+    "highlightLines": [
+      18,
+      19,
+      20
+    ],
+    "options": [
+      "40",
+      "100",
+      "140",
+      "524"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn code C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c5-p1081",
+    "sourceOrder": 45,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "operator-overloading",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c5-041",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "40",
+      "verified": true
+    }
+  }
+]

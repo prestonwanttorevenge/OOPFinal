@@ -1,0 +1,403 @@
+[
+  {
+    "chapter": "C6",
+    "code": "#include <iostream>\nusing namespace std;\nclass A{\npublic:\n    A(){\n        cout<<\"Constructor called\\n\";\n    }\n    ~A(){\n        cout<<\"Destructor called\\n\";\n    }\n};\nint main(int argc, char const *argv[])\n{\n    A *a = new A[5];\n    delete a;\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "`new A[5]` cấp phát mảng 5 đối tượng `A` và gọi constructor 5 lần, đồng thời lưu thông tin kích thước mảng (array cookie) vì `~A()` là non-trivial destructor.",
+        "Lệnh `delete a;` dùng sai toán tử hủy vô hướng thay vì `delete[] a;` để giải phóng mảng.",
+        "Theo chuẩn C++, dùng `delete` cho vùng nhớ cấp phát bằng `new[]` gây Undefined Behavior; trong môi trường trình biên dịch/OS thực tế thường dẫn đến lỗi bộ nhớ (Segmentation fault)."
+      ],
+      "takeaway": "Mọi mảng cấp phát bằng `new T[n]` bắt buộc phải giải phóng bằng `delete[] ptr;`, tuyệt đối không dùng `delete ptr;`.",
+      "verdict": "Đáp án đúng là Segmentation fault vì dùng `delete` thay vì `delete[]` cho mảng cấp phát bằng `new A[5]`.",
+      "whyOthersWrong": [
+        "Hai phương án in `\"Constructor called\"` và `\"Destructor called\"` đều sai vì `delete a;` gây Undefined Behavior thay vì hủy đúng 5 phần tử hay 1 phần tử.",
+        "`Error` không chính xác bằng `Segmentation fault` vì chương trình vẫn biên dịch được (chỉ lỗi lúc chạy)."
+      ]
+    },
+    "highlightLines": [
+      14,
+      15
+    ],
+    "options": [
+      "\"Constructor called\" five times and then \"Destructor called\" five times",
+      "\"Constructor called\" five times and then \"Destructor called\" once",
+      "Error",
+      "Segmentation fault"
+    ],
+    "prompt": "Kết quả hoặc hành vi của đoạn mã C++ sau là gì?",
+    "rawNote": "D",
+    "sourceId": "c6-p1086",
+    "sourceOrder": 1,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "constructor-destructor"
+    ],
+    "type": "code-output",
+    "id": "c6-001",
+    "compilerCheck": {
+      "status": "timeout",
+      "output": "Execution timed out (2s)",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C6",
+    "code": "#include <iostream>\nusing namespace std;\nclass A{\npublic:\n    A(){\n        cout<<\"Constructor called\\n\";\n    }\n    ~A(){\n        cout<<\"Destructor called\\n\";\n    }\n};\nint main(int argc, char const *argv[])\n{\n    A *a = new A[5];\n    delete[] a;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "`new A[5]` cấp phát một mảng 5 đối tượng `A` liên tiếp và gọi constructor `A()` cho từng phần tử từ chỉ số 0 đến 4, in ra `\"Constructor called\"` 5 lần.",
+        "`delete[] a;` giải phóng đúng mảng động bằng cách gọi destructor `~A()` cho cả 5 phần tử theo thứ tự ngược lại (4 về 0), in ra `\"Destructor called\"` 5 lần rồi mới trả vùng nhớ."
+      ],
+      "takeaway": "`new T[n]` kết hợp với `delete[] ptr;` sẽ gọi constructor và destructor đúng `n` lần cho toàn bộ phần tử mảng.",
+      "verdict": "Đáp án đúng là in `\"Constructor called\"` 5 lần rồi `\"Destructor called\"` 5 lần nhờ dùng đúng `delete[] a;`.",
+      "whyOthersWrong": [
+        "Không chỉ gọi destructor 1 lần vì `delete[]` biết kích thước mảng đã cấp phát và hủy từng phần tử.",
+        "Không có lỗi biên dịch hay Segmentation fault vì `new[]` và `delete[]` khớp nhau."
+      ]
+    },
+    "highlightLines": [
+      14,
+      15
+    ],
+    "options": [
+      "\"Constructor called\" five times and then \"Destructor called\" five times",
+      "\"Constructor called\" five times and then \"Destructor called\" once",
+      "Error",
+      "Segmentation fault"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "a",
+    "sourceId": "c6-p1088",
+    "sourceOrder": 2,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "constructor-destructor"
+    ],
+    "type": "code-output",
+    "id": "c6-002",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Constructor called\nConstructor called\nConstructor called\nConstructor called\nConstructor called\nDestructor called\nDestructor called\nDestructor called\nDestructor called\nDestructor called",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C6",
+    "code": "#include<iostream>\nusing namespace std;\nclass Base {\npublic:\n    Base()\n    { cout<<\"Constructing Base \\n\"; }\n    ~Base()\n    { cout<<\"Destructing Base \\n\"; }\n};\nclass Derived: public Base {\npublic:\n    Derived()\n    { cout<<\"Constructing Derived \\n\"; }\n    ~Derived()\n    { cout<<\"Destructing Derived \\n\"; }\n};\n\nint main(void)\n{\n    Derived *d = new Derived();\n    Base *b = d;\n    delete b;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "`new Derived()` tạo đối tượng `Derived`, gọi constructor lớp cha `Base()` trước rồi đến `Derived()`, in `Constructing Base` và `Constructing Derived`.",
+        "Con trỏ `Base *b = d;` trỏ tới đối tượng `Derived`, nhưng destructor `~Base()` không có từ khóa `virtual`.",
+        "Khi thực hiện `delete b;`, trình biên dịch liên kết tĩnh (static binding) theo kiểu con trỏ `Base*` nên chỉ gọi `~Base()` mà bỏ qua `~Derived()` (lưu ý theo chuẩn C++ hành vi này là Undefined Behavior, trên trình biên dịch thông thường chỉ in `Destructing Base`)."
+      ],
+      "takeaway": "Khi hủy đối tượng lớp dẫn xuất qua con trỏ lớp cơ sở, lớp cơ sở bắt buộc phải có `virtual` destructor để tránh bỏ sót `~Derived()`.",
+      "verdict": "Kết quả minh họa là chỉ `~Base()` được gọi khi hủy qua con trỏ `Base*` do `~Base()` không phải `virtual`.",
+      "whyOthersWrong": [
+        "`Destructing Derived` không được gọi vì không có cơ chế dynamic dispatch khi thiếu `virtual ~Base()`.",
+        "Constructor luôn chạy từ lớp cơ sở đến lớp dẫn xuất nên không thể in `Constructing Derived` trước."
+      ]
+    },
+    "highlightLines": [
+      7,
+      21,
+      22
+    ],
+    "options": [
+      "Constructing Base\nConstructing Derived\nDestructing Base",
+      "Constructing Base\nConstructing Derived\nDestructing Derived\nDestructing Base",
+      "Constructing Derived\nConstructing Base\nDestructing Derived\nDestructing Base",
+      "Constructing Base\nConstructing Derived\nDestructing Derived"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c6-p1090",
+    "sourceOrder": 3,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "polymorphism-virtual",
+      "constructor-destructor"
+    ],
+    "type": "code-output",
+    "id": "c6-003",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Constructing Base \nConstructing Derived \nDestructing Base",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C6",
+    "code": "#include<iostream>\nusing namespace std;\nclass Base {\npublic:\n    Base()\n    { cout<<\"Constructing Base \\n\"; }\n    virtual~Base()\n    { cout<<\"Destructing Base \\n\"; }\n};\nclass Derived: public Base {\npublic:\n    Derived()\n    { cout<<\"Constructing Derived \\n\"; }\n    ~Derived()\n    { cout<<\"Destructing Derived \\n\"; }\n};\n\nint main(void)\n{\n    Derived *d = new Derived();\n    Base *b = d;\n    delete b;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "`new Derived()` gọi `Base()` trước rồi `Derived()`, in `Constructing Base` và `Constructing Derived`.",
+        "`~Base()` được khai báo `virtual`, do đó `~Derived()` cũng tự động là hàm hủy ảo và có entry trong vtable.",
+        "Khi gọi `delete b;`, cơ chế dynamic dispatch tìm đúng kiểu động `Derived` qua vptr để gọi `~Derived()` trước, sau đó tự động gọi tiếp `~Base()`."
+      ],
+      "takeaway": "Khai báo `virtual ~Base()` đảm bảo thứ tự hủy đúng chuẩn: `~Derived()` chạy trước rồi đến `~Base()`.",
+      "verdict": "Nhờ `virtual ~Base()`, lệnh `delete b;` gọi đúng `~Derived()` rồi mới gọi `~Base()`.",
+      "whyOthersWrong": [
+        "Phương án thiếu `Destructing Derived` chỉ xảy ra khi `~Base()` không phải `virtual`.",
+        "Destructor luôn hủy từ lớp dẫn xuất ngược lên lớp cơ sở, không bao giờ gọi `~Base()` trước `~Derived()`."
+      ]
+    },
+    "highlightLines": [
+      7,
+      21,
+      22
+    ],
+    "options": [
+      "Constructing Base\nConstructing Derived\nDestructing Base",
+      "Constructing Base\nConstructing Derived\nDestructing Derived\nDestructing Base",
+      "Constructing Base\nConstructing Derived\nDestructing Derived",
+      "Constructing Derived\nConstructing Base\nDestructing Base\nDestructing Derived"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c6-p1094",
+    "sourceOrder": 5,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "polymorphism-virtual",
+      "constructor-destructor"
+    ],
+    "type": "code-output",
+    "id": "c6-004",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Constructing Base \nConstructing Derived \nDestructing Derived \nDestructing Base",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C6",
+    "code": null,
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Mỗi phần tử của mảng con trỏ kiểu `int` có kiểu dữ liệu là `int*`.",
+        "Toán tử `new int*[10]` cấp phát mảng gồm 10 phần tử kiểu `int*` và trả về địa chỉ của phần tử đầu tiên, tức là con trỏ cấp hai có kiểu `int**`.",
+        "Do đó biến nhận kết quả phải khai báo là `int **arr = new int*[10];`."
+      ],
+      "takeaway": "Cấp phát động mảng các phần tử kiểu `T` trả về `T*`; với `T = int*` thì kiểu trả về là `int**`.",
+      "verdict": "Cú pháp đúng là `int **arr = new int*[10];` vì `new int*[10]` trả về con trỏ tới `int*` (`int**`).",
+      "whyOthersWrong": [
+        "`int arr = new int[10];` và `int *arr = new int*[10];` đều sai kiểu ở vế trái nên lỗi biên dịch.",
+        "`int *arr = new int[10];` cấp phát mảng 10 số nguyên `int`, không phải mảng con trỏ."
+      ]
+    },
+    "highlightLines": [],
+    "options": [
+      "int arr = new int[10];",
+      "int **arr = new int*[10];",
+      "int *arr = new int[10];",
+      "int *arr = new int*[10];"
+    ],
+    "prompt": "Cú pháp đúng để khai báo mảng động gồm 10 con trỏ kiểu `int` trong C++ là gì?",
+    "rawNote": "",
+    "sourceId": "c6-p1097",
+    "sourceOrder": 7,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "theory",
+    "id": "c6-005"
+  },
+  {
+    "chapter": "C6",
+    "code": "#include <iostream>\nusing namespace std;\n\nclass A\n{\n    int a;\n    A() { a = 5;}\n};\n\nint main()\n{\n    A *obj = new A;\n    cout << obj->a;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Trong `class A`, phạm vi truy cập mặc định là `private` nên cả thuộc tính `int a;` và constructor `A()` đều là `private`.",
+        "Trong `main()`, biểu thức `new A` cố gọi constructor `A()` và `obj->a` cố truy cập trực tiếp thành viên `a` từ bên ngoài lớp.",
+        "Trình biên dịch báo lỗi truy cập thành viên `private` tại thời điểm biên dịch."
+      ],
+      "takeaway": "Thành viên của `class` mặc định là `private`; muốn gọi constructor hay đọc thuộc tính từ `main()` phải đặt chúng dưới `public:`.",
+      "verdict": "Chương trình bị `Compile-time error` vì `a` và constructor `A()` mặc định là `private`.",
+      "whyOthersWrong": [
+        "Không thể in `5` hoặc giá trị rác vì mã nguồn không biên dịch thành công.",
+        "Đây không phải lỗi runtime vì trình biên dịch chặn ngay ở bước kiểm tra phạm vi truy cập."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7,
+      12,
+      13
+    ],
+    "options": [
+      "5",
+      "Garbage value",
+      "Compile-time error",
+      "Run-time error"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "c vi a private",
+    "sourceId": "c6-p1099",
+    "sourceOrder": 8,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object",
+      "constructor-destructor",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c6-006",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c6\\bin\\q_6.cpp:12:18: error: 'A::A()' is private within this context\nD:\\OOP Final\\.staging\\c6\\bin\\q_6.cpp:7:5: note: declared private here\nD:\\OOP Final\\.staging\\c6\\bin\\q_6.cpp:13:18: error: 'int A::a' is private within this context\nD:\\OOP Final\\.staging\\c6\\bin\\q_6.cpp:6:9: note: declared private here",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C6",
+    "code": "int *ptr = new int;\ndelete ptr;\ndelete ptr;",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Lệnh `delete ptr;` đầu tiên giải phóng vùng nhớ động và khiến `ptr` trở thành dangling pointer (vẫn giữ địa chỉ cũ, khác `nullptr`).",
+        "Lệnh `delete ptr;` thứ hai giải phóng lại cùng vùng nhớ đã trả về heap (double free).",
+        "Theo chuẩn C++, double `delete` một con trỏ khác `nullptr` gây `Undefined behaviour` (lúc chạy có thể crash/Segmentation fault hoặc chạy ngẫu nhiên)."
+      ],
+      "takeaway": "Sau khi `delete ptr;`, nên gán `ptr = nullptr;` vì `delete nullptr;` luôn an toàn, còn `delete` hai lần cùng địa chỉ là Undefined Behavior.",
+      "verdict": "Gọi `delete ptr;` hai lần liên tiếp mà không gán `nullptr` gây ra `Undefined behaviour`.",
+      "whyOthersWrong": [
+        "Đoạn mã hợp lệ về mặt cú pháp nên không phải `Syntactically incorrect`.",
+        "Không thể khẳng định chương trình luôn chạy hoàn hảo vì double free có thể gây hỏng heap hoặc crash bất kỳ lúc nào."
+      ]
+    },
+    "highlightLines": [
+      2,
+      3
+    ],
+    "options": [
+      "Undefined behaviour",
+      "Syntactically incorrect",
+      "Semantically incorrect",
+      "The program runs perfectly"
+    ],
+    "prompt": "Điều gì xảy ra khi thực thi đoạn mã C++ sau?",
+    "rawNote": "a (maybe run or run-time error(segmentation fault) )",
+    "sourceId": "c6-p1101",
+    "sourceOrder": 9,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "spot-bug",
+    "id": "c6-007",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c6\\bin\\q_7.cpp:2:1: error: expected unqualified-id before 'delete'\nD:\\OOP Final\\.staging\\c6\\bin\\q_7.cpp:3:1: error: expected unqualified-id before 'delete'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C6",
+    "code": "template<class T, class U>\nU func(T a, U b)\n{\n    cout<<a<<\"\\t\"<<b;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Khai báo `template<class T, class U>` định nghĩa hai tham số kiểu tổng quát độc lập là `T` và `U`.",
+        "Kiểu trả về là `U` nên nó có thể khác kiểu `T` của tham số đầu (`may be different`), nhưng cũng có thể trùng kiểu `T` nếu truyền cùng một kiểu dữ liệu khi gọi hàm.",
+        "Lưu ý mẹo câu chữ ở đề gốc: các phương án đều ghi \"single generic parameter\" dù hàm có hai tham số `T a, U b`, nhưng điểm phân biệt đúng/sai nằm ở cụm `may be different` so với `must be different` hay `must have the same` (và trong code chuẩn C++ cần có câu lệnh `return` vì hàm trả về `U`)."
+      ],
+      "takeaway": "Với `template<class T, class U>`, `T` và `U` độc lập nhau nên `U` *có thể* (`may be`) giống hoặc khác `T`, không bắt buộc (`must be`) khác hay giống.",
+      "verdict": "Đáp án đúng là phương án đầu tiên với từ khóa `may be different` vì hai kiểu `T` và `U` có thể khác hoặc giống nhau.",
+      "whyOthersWrong": [
+        "`must be different` và `must have the same type` đều sai vì `T` và `U` hoàn toàn độc lập, có thể giống hoặc khác nhau tùy lời gọi hàm.",
+        "`specific non-void type` sai vì kiểu trả về `U` là kiểu tổng quát (generic), không phải một kiểu cụ thể cố định."
+      ]
+    },
+    "highlightLines": [
+      1,
+      2
+    ],
+    "options": [
+      "A function taking a single generic parameter and returning a generic type which may be different from argument type",
+      "A function taking a single generic parameter and returning a generic type which must be different from argument type",
+      "A function taking a single generic parameter and returning a generic type which must have the same type as argument type",
+      "A function taking a single generic parameter and returning a specific non-void type"
+    ],
+    "prompt": "Template hàm sau biểu thị điều gì?",
+    "rawNote": "A, coi chừng câu này, để ý câu chữ. (may be, must be)",
+    "sourceId": "c6-p1103",
+    "sourceOrder": 10,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception"
+    ],
+    "type": "theory",
+    "id": "c6-008",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c6\\bin\\q_8.cpp:4:5: error: 'cout' was not declared in this scope [-Wtemplate-body]",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C6",
+    "code": "#include <iostream>\n#include<string.h>\nusing namespace std;\nint main()\n{\n    try\n    {\n        char *p;\n        strcpy(p, \"How r u\");\n    }\n    catch(const exception& er)\n    {\n    }\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Con trỏ `p` được khai báo ở dòng 8 nhưng chưa cấp phát bộ nhớ hay trỏ vào vùng nhớ hợp lệ (con trỏ rác / uninitialized pointer).",
+        "Lệnh `strcpy(p, \"How r u\");` ở dòng 9 cố gắng ghi chuỗi vào vùng nhớ không hợp lệ mà `p` trỏ tới, gây lỗi truy cập bộ nhớ (segmentation fault / undefined behavior ở mức hệ điều hành).",
+        "Khối `catch(const exception& er)` chỉ bắt các ngoại lệ C++ kế thừa từ `std::exception` được ném bằng `throw`, không bắt được tín hiệu lỗi bộ nhớ phần cứng/OS như segmentation fault."
+      ],
+      "takeaway": "`try/catch` trong C++ chỉ bắt được ngoại lệ do `throw` phát ra, không thể bắt lỗi truy cập bộ nhớ (segmentation fault) từ con trỏ chưa khởi tạo.",
+      "verdict": "Đáp án đúng là B (`segmentation fault`) vì `strcpy` ghi dữ liệu vào con trỏ `p` chưa được cấp phát bộ nhớ và `catch(const exception&)` không bắt được lỗi phân đoạn.",
+      "whyOthersWrong": [
+        "`How r u`: Chương trình không có lệnh `cout` nào và bị crash ngay tại `strcpy`.",
+        "`error`: Chương trình biên dịch thành công (hoặc chỉ cảnh báo dùng biến chưa khởi tạo), không phải lỗi biên dịch thuần túy.",
+        "`runtime error`: Dù là lỗi khi chạy, đáp án chính xác đặc trưng cho lỗi truy xuất vùng nhớ qua con trỏ chưa khởi tạo trên Linux/POSIX (Sanfoundry) là `segmentation fault`."
+      ]
+    },
+    "highlightLines": [
+      8,
+      9
+    ],
+    "options": [
+      "How r u",
+      "segmentation fault",
+      "error",
+      "runtime error"
+    ],
+    "prompt": "Kết quả khi biên dịch và chạy đoạn chương trình C++ sau là gì?",
+    "rawNote": "b vì copy string lên con trỏ gây ra segmentation fault (lỗi phân đoạn)\n#include <iostream>\n#include <typeinfo>\nusing namespace std;\nclass Polymorphic {virtual void Member(){}};\nint main ()\n{\ntry\n{\nPolymorphic * pb = 0;\ntypeid(*pb);  //used\n}\ncatch (exception& e)\n{\ncerr << \"exception caught: \" << e.what() << endl;\n}\nreturn 0;\n}\na) exception caught: std::bad_typeid\nb) exception caught: std::bad_alloc\nc) exception caught: std::bad_cast\nd) exception caught: std::bad_id\nAnswer: a\nExplanation: In this program, We used a bad type id for the polymorphic operator, So it is arising an bad_typeid exception.\nexception caught: std::bad_typeid",
+    "sourceId": "c6-p1105",
+    "sourceOrder": 11,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "template-exception"
+    ],
+    "type": "code-output",
+    "id": "c6-009",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "",
+      "verified": true
+    }
+  }
+]

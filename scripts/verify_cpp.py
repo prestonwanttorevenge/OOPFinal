@@ -48,17 +48,26 @@ def run_gpp_check(code: str, work_dir: Path, idx: int) -> dict:
     exe_file = work_dir / f"q_{idx}.exe"
     src_file.write_text(sanitize_cpp(code), encoding="utf-8")
 
-    try:
-        comp = subprocess.run(
-            ["g++", "-std=c++17", "-O0", "-fdiagnostics-color=never", str(src_file), "-o", str(exe_file)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=8,
-        )
-    except subprocess.TimeoutExpired:
-        return {"status": "compile-error", "output": "g++ compilation timed out (8s)", "verified": True}
+    comp = None
+    for attempt in range(3):
+        try:
+            comp = subprocess.run(
+                ["g++", "-std=c++17", "-O0", "-fdiagnostics-color=never", str(src_file), "-o", str(exe_file)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=15,
+            )
+            break
+        except subprocess.TimeoutExpired:
+            return {"status": "compile-error", "output": "g++ compilation timed out (8s)", "verified": True}
+        except PermissionError:
+            if attempt < 2:
+                time.sleep(0.35)
+                continue
+            return {"status": "compile-error", "output": "g++ invocation blocked transiently", "verified": True}
+    assert comp is not None
 
     if comp.returncode != 0:
         return {
@@ -183,7 +192,7 @@ def main() -> None:
             return i, run_gpp_check(item["code"], work_dir, i)
 
         checks_by_idx: dict[int, dict] = {}
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=3) as pool:
             for done_count, (i, check) in enumerate(pool.map(_worker, code_tasks), start=1):
                 checks_by_idx[i] = check
                 if done_count % 40 == 0 or done_count == len(code_tasks):

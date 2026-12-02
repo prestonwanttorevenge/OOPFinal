@@ -31,87 +31,81 @@ export function AppHeader() {
   const unlockedCount = achievementStates.filter((a) => a.unlocked).length;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-3 px-4 sm:px-6">
-        {/* Brand mark */}
+    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        {/* Minimal Brand Wordmark */}
         <button
           type="button"
           onClick={() => setActiveTab('dashboard')}
-          className="flex items-center gap-2.5 rounded-md py-1 pr-2 text-left transition-colors hover:opacity-90"
+          className="pressable flex items-center gap-2.5 rounded-md py-1 pr-2 text-left"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--accent-primary)]/40 bg-[var(--bg-code)] font-mono text-xs font-semibold text-[var(--accent-primary)]">
-            C++
+          <span
+            aria-hidden="true"
+            className="h-2.5 w-2.5 rounded-xs bg-[var(--accent-primary)]"
+          />
+          <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+            OOP Final Arena
           </span>
-          <div className="leading-tight">
-            <span className="block text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-              OOP Final Arena
-            </span>
-            <span className="hidden text-[11px] text-[var(--text-muted)] sm:block">
-              Compiler Workbench
-            </span>
-          </div>
         </button>
 
-        {/* Desktop Nav */}
-        <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">
+        {/* Desktop Underline Navigation */}
+        <nav aria-label="Điều hướng chính" className="hidden h-14 items-center gap-6 md:flex">
           {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`relative flex h-full items-center gap-1.5 text-sm font-medium transition-colors duration-150 ${
                   isActive
-                    ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+                    ? 'text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Icon className="h-4 w-4" />
                 <span>{item.label}</span>
                 {item.id === 'achievements' && (
-                  <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  <span className="tabular-nums text-xs text-[var(--text-muted)]">
                     {unlockedCount}/{achievementStates.length}
                   </span>
+                )}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0 bottom-0 left-0 h-0.5 bg-[var(--accent-primary)]"
+                  />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Right telemetry strip */}
-        <div className="flex items-center gap-2">
+        {/* Quiet Telemetry Strip */}
+        <div className="flex items-center gap-4">
           <div
-            className="hidden items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs sm:flex"
+            className="hidden items-center gap-1.5 text-xs text-[var(--text-secondary)] sm:flex"
             title="Chuỗi ngày học liên tiếp"
           >
             <Flame
               className={`h-3.5 w-3.5 ${
                 profile.currentStreak > 0
-                  ? 'text-[var(--accent-gold)]'
+                  ? 'text-[var(--accent-primary)]'
                   : 'text-[var(--text-muted)]'
               }`}
             />
-            <span className="font-mono font-semibold text-[var(--text-primary)]">
-              {profile.currentStreak}d
-            </span>
+            <span className="tabular-nums font-medium">{profile.currentStreak}d</span>
           </div>
 
           <button
             type="button"
             onClick={() => setActiveTab('achievements')}
-            className="flex items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs transition-colors hover:border-[var(--border-strong)]"
+            className="pressable flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
             title={`Cấp ${rankInfo.current.level}: ${rankInfo.current.title}`}
           >
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: rankInfo.current.badgeColor }}
-            />
             <span className="hidden font-medium text-[var(--text-primary)] sm:inline">
               Lv.{rankInfo.current.level}
             </span>
-            <span className="font-mono font-semibold text-[var(--accent-gold)]">
+            <span className="tabular-nums font-mono text-[var(--accent-primary)]">
               {profile.xp} XP
             </span>
           </button>
@@ -120,7 +114,7 @@ export function AppHeader() {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            className="pressable flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -130,7 +124,7 @@ export function AppHeader() {
       {/* Mobile Nav */}
       <nav
         aria-label="Điều hướng di động"
-        className="grid grid-cols-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] md:hidden"
+        className="grid grid-cols-4 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;

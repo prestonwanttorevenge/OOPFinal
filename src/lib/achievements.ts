@@ -261,15 +261,15 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'zero-segfault',
-    title: 'Zero Segfault',
-    description: 'Đạt từ 90% trở lên trong bài thi thử từ 20 câu.',
+    title: 'Đề thật 8.0+',
+    description: 'Đạt từ 80% (8.0/10) trở lên ở chế độ thi thật 45 câu.',
     category: 'streak',
     rarity: 'epic',
-    xpReward: 140,
+    xpReward: 160,
     iconName: 'Award',
     evaluate: ({ profile }) => {
       const hit = profile.examHistory.some(
-        (e) => e.totalQuestions >= 20 && e.scorePercent >= 90
+        (e) => e.totalQuestions >= 45 && e.scorePercent >= 80
       );
       return { current: hit ? 1 : 0, target: 1 };
     },
@@ -311,7 +311,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'c1-conqueror',
-    title: 'Chapter 1 Conqueror',
+    title: 'Chặng 1 Hoàn tất',
     description: 'Thành thạo ít nhất 80% ngân hàng câu hỏi Chương 1.',
     category: 'mastery',
     rarity: 'legendary',

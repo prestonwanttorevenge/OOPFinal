@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { loadChapterQuestions } from '../data/chapters';
+import { loadAllChapters } from '../data/chapters';
 import {
   ACHIEVEMENTS,
   calculateAnswerXp,
@@ -131,7 +131,7 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     setIsLoadingQuestions(true);
-    loadChapterQuestions('C1')
+    loadAllChapters()
       .then((data) => {
         if (active) {
           setQuestions(data);

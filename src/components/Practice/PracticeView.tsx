@@ -11,26 +11,32 @@ import {
   Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CHAPTERS_META } from '../../data/chapters';
 import { useArena } from '../../context/ArenaContext';
 import { isDueForReview, isWeakQuestion } from '../../lib/spacedRepetition';
-import { TOPIC_LABELS, type PracticeFilterMode, type Question, type TopicId } from '../../types/quiz';
+import {
+  TOPIC_LABELS,
+  type PracticeFilterMode,
+  type Question,
+  type TopicId,
+} from '../../types/quiz';
 import { CodeSpecimen } from '../CodeSpecimen/CodeSpecimen';
 import { ExplanationPanel } from '../ExplanationPanel/ExplanationPanel';
 
-const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 const FILTER_LABELS: { id: PracticeFilterMode; label: string }[] = [
   { id: 'all', label: 'Tất cả' },
   { id: 'unseen', label: 'Chưa làm' },
   { id: 'wrong', label: 'Hay sai' },
-  { id: 'due', label: 'Đến hạn ôn' },
+  { id: 'due', label: 'Đến hạn' },
   { id: 'flagged', label: 'Đánh dấu' },
 ];
 
-const DIFFICULTY_LABELS: Record<1 | 2 | 3, { label: string; color: string }> = {
-  1: { label: 'Cơ bản', color: 'var(--semantic-pass)' },
-  2: { label: 'Trung bình', color: 'var(--accent-primary)' },
-  3: { label: 'Bẫy khó', color: 'var(--accent-gold)' },
+const DIFFICULTY_LABELS: Record<1 | 2 | 3, string> = {
+  1: 'Cơ bản',
+  2: 'Trung bình',
+  3: 'Bẫy khó',
 };
 
 export function PracticeView() {
@@ -44,6 +50,7 @@ export function PracticeView() {
     updatePersonalNote,
   } = useArena();
 
+  const [chapterFilter, setChapterFilter] = useState<string>('ALL');
   const [filterMode, setFilterMode] = useState<PracticeFilterMode>('all');
   const [topicFilter, setTopicFilter] = useState<TopicId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -59,9 +66,9 @@ export function PracticeView() {
   const questionStartRef = useRef<number>(Date.now());
   const noteInputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Sync preset when launched from Dashboard
   useEffect(() => {
     if (!practicePreset) return;
+    if (practicePreset.chapterId) setChapterFilter(practicePreset.chapterId.toUpperCase());
     if (practicePreset.filterMode) setFilterMode(practicePreset.filterMode);
     if (practicePreset.topicFilter) setTopicFilter(practicePreset.topicFilter);
     setCurrentIndex(0);
@@ -72,19 +79,19 @@ export function PracticeView() {
   const availableTopics = useMemo(() => {
     const set = new Set<TopicId>();
     for (const q of questions) {
+      if (chapterFilter !== 'ALL' && q.chapter !== chapterFilter) continue;
       for (const t of q.topics) set.add(t);
     }
     return Array.from(set);
-  }, [questions]);
+  }, [questions, chapterFilter]);
 
-  // Snapshot filter match IDs when filter/topic/search/shuffle change,
-  // but keep current question visible after answering even if filter is 'unseen' or 'wrong'!
   const [lockedSessionIds, setLockedSessionIds] = useState<string[] | null>(null);
 
   const computedFiltered = useMemo(() => {
     const now = Date.now();
     const qLower = searchQuery.trim().toLowerCase();
     const list = questions.filter((q) => {
+      if (chapterFilter !== 'ALL' && q.chapter !== chapterFilter) return false;
       const p = profile.questionProgress[q.id];
       if (filterMode === 'unseen' && p && p.attempts > 0) return false;
       if (filterMode === 'wrong' && !isWeakQuestion(p)) return false;
@@ -107,9 +114,8 @@ export function PracticeView() {
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
-    // Intentionally depend on filter criteria & shuffle, not profile mutations mid-question
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questions, filterMode, topicFilter, searchQuery, shuffled, shuffleSeed]);
+  }, [questions, chapterFilter, filterMode, topicFilter, searchQuery, shuffled, shuffleSeed]);
 
   useEffect(() => {
     setLockedSessionIds(computedFiltered.map((q) => q.id));
@@ -152,7 +158,6 @@ export function PracticeView() {
     setLastOutcomeXp(undefined);
   };
 
-  // Keyboard shortcuts (ignored when typing inside inputs/textareas/selects)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -160,7 +165,7 @@ export function PracticeView() {
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       if (!currentQuestion) return;
 
-      if (selectedOption === null && ['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) {
+      if (selectedOption === null && ['1', '2', '3', '4', '5', '6', '7', '8'].includes(e.key)) {
         const idx = Number(e.key) - 1;
         if (idx < currentQuestion.options.length) {
           e.preventDefault();
@@ -204,9 +209,9 @@ export function PracticeView() {
 
   if (isLoadingQuestions) {
     return (
-      <div className="space-y-4 py-8">
-        <div className="h-12 animate-pulse rounded-lg bg-[var(--bg-surface)]" />
-        <div className="h-96 animate-pulse rounded-lg bg-[var(--bg-surface)]" />
+      <div className="mx-auto max-w-6xl space-y-5 py-6">
+        <div className="h-10 animate-pulse rounded-lg bg-[var(--bg-surface)]" />
+        <div className="h-96 animate-pulse rounded-xl bg-[var(--bg-surface)]" />
       </div>
     );
   }
@@ -216,32 +221,51 @@ export function PracticeView() {
     isAnswered && currentQuestion ? selectedOption === currentQuestion.correctIndex : false;
 
   return (
-    <div className="space-y-4">
-      {/* Compact filter & telemetry bar */}
-      <div className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {FILTER_LABELS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilterMode(f.id)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  filterMode === f.id
-                    ? 'bg-[var(--accent-primary)] text-white'
-                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Calm minimal toolbar (no pill spam) */}
+      <div className="space-y-3 border-b border-[var(--border-subtle)] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-4">
+            <select
+              aria-label="Chọn chương"
+              value={chapterFilter}
+              onChange={(e) => setChapterFilter(e.target.value)}
+              className="w-full max-w-full truncate rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:w-auto"
+            >
+              <option value="ALL">Tất cả chương (C1–C6)</option>
+              {CHAPTERS_META.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.id}: {c.title.replace(/^Chương \d+( & Đề tổng hợp)?:\s*/i, '')}
+                </option>
+              ))}
+            </select>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {FILTER_LABELS.map((f) => {
+                const active = filterMode === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setFilterMode(f.id)}
+                    className={`border-b-2 py-1 text-xs font-medium transition-colors duration-150 ${
+                      active
+                        ? 'border-[var(--accent-primary)] text-[var(--text-primary)]'
+                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {profile.currentCombo > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-gold)]/40 bg-[var(--accent-gold-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--accent-gold)]">
+          <div className="flex items-center gap-2.5">
+            {profile.currentCombo >= 2 && (
+              <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[var(--accent-primary)]">
                 <Zap className="h-3.5 w-3.5" />
-                Combo x{profile.currentCombo}
+                x{profile.currentCombo}
               </span>
             )}
 
@@ -252,49 +276,40 @@ export function PracticeView() {
                   setShuffled(true);
                   setShuffleSeed((s) => s + 1);
                 } else {
-                  setShuffleSeed((s) => s + 1);
+                  setShuffled(false);
                 }
               }}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+              title={shuffled ? 'Đang trộn ngẫu nhiên — bấm để về thứ tự' : 'Trộn ngẫu nhiên'}
+              className={`pressable inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
                 shuffled
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span>Trộn</span>
             </button>
 
-            {shuffled && (
-              <button
-                type="button"
-                onClick={() => setShuffled(false)}
-                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              >
-                Theo thứ tự
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => setShowNavigator((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              className="pressable inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] px-2.5 py-1 tabular-nums font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
               <Grid3X3 className="h-3.5 w-3.5" />
-              <span className="font-mono">
+              <span>
                 {activeList.length > 0 ? `${currentIndex + 1}/${activeList.length}` : '0/0'}
               </span>
             </button>
           </div>
         </div>
 
-        {/* Topic + Search row */}
+        {/* Topic + Search */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
             aria-label="Lọc theo chủ đề"
             value={topicFilter}
             onChange={(e) => setTopicFilter(e.target.value as TopicId | 'all')}
-            className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] sm:w-56"
+            className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] sm:w-56"
           >
             <option value="all">Tất cả chủ đề OOP</option>
             {availableTopics.map((tid) => (
@@ -310,36 +325,21 @@ export function PracticeView() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm theo từ khóa C++, tên hàm, mã câu (vd: friend, operator<<, c1-014)..."
+              placeholder="Tìm từ khóa C++, tên lớp, hoặc mã câu (vd: virtual, friend, c3-012)..."
               aria-label="Tìm kiếm câu hỏi"
-              className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1.5 pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
         </div>
 
-        {/* Question Palette Drawer */}
         {showNavigator && activeList.length > 0 && (
-          <div className="border-t border-[var(--border-subtle)] pt-3">
-            <div className="mb-2 flex flex-wrap items-center gap-4 text-[11px] text-[var(--text-muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[var(--semantic-pass)]" /> Thành thạo
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[var(--semantic-fail)]" /> Từng sai
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[var(--accent-gold)]" /> Đánh dấu
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[var(--bg-elevated)] ring-1 ring-[var(--border-strong)]" /> Chưa làm
-              </span>
-            </div>
-            <div className="grid max-h-44 grid-cols-8 gap-1.5 overflow-y-auto sm:grid-cols-12 md:grid-cols-16">
+          <div className="pt-2">
+            <div className="grid max-h-44 grid-cols-8 gap-1.5 overflow-y-auto sm:grid-cols-14 md:grid-cols-18">
               {activeList.map((q, idx) => {
                 const p = profile.questionProgress[q.id];
                 const isCurrent = idx === currentIndex;
                 let tileStyle =
-                  'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]';
+                  'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]';
                 if (p?.mastered) {
                   tileStyle =
                     'border-[var(--semantic-pass)]/40 bg-[var(--semantic-pass-soft)] text-[var(--semantic-pass)]';
@@ -348,7 +348,7 @@ export function PracticeView() {
                     'border-[var(--semantic-fail)]/40 bg-[var(--semantic-fail-soft)] text-[var(--semantic-fail)]';
                 } else if (p?.flagged) {
                   tileStyle =
-                    'border-[var(--accent-gold)]/50 bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]';
+                    'border-[var(--accent-primary)]/50 bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]';
                 }
 
                 return (
@@ -359,7 +359,7 @@ export function PracticeView() {
                       handleNavigate(idx);
                       setShowNavigator(false);
                     }}
-                    className={`rounded border py-1 font-mono text-[11px] font-medium transition-colors ${tileStyle} ${
+                    className={`rounded border py-1 tabular-nums font-mono text-[11px] font-medium ${tileStyle} ${
                       isCurrent ? 'ring-2 ring-[var(--accent-primary)]' : ''
                     }`}
                   >
@@ -372,36 +372,36 @@ export function PracticeView() {
         )}
       </div>
 
-      {/* Empty filter state */}
+      {/* Empty state */}
       {!currentQuestion ? (
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-14 text-center">
+        <div className="py-16 text-center">
           <p className="text-base font-medium text-[var(--text-primary)]">
             Không có câu hỏi nào khớp bộ lọc hiện tại.
           </p>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Hãy đổi bộ lọc trạng thái hoặc xóa từ khóa tìm kiếm để tiếp tục.
+            Đổi bộ lọc hoặc xóa từ khóa tìm kiếm để tiếp tục ôn tập.
           </p>
           <button
             type="button"
             onClick={() => {
+              setChapterFilter('ALL');
               setFilterMode('all');
               setTopicFilter('all');
               setSearchQuery('');
             }}
-            className="mt-4 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white"
+            className="pressable mt-4 rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)]"
           >
-            Hiển thị tất cả câu Chương 1
+            Xem toàn bộ ngân hàng câu hỏi
           </button>
         </div>
       ) : (
         <div
           className={
             currentQuestion.code
-              ? 'grid grid-cols-1 gap-5 lg:grid-cols-12'
-              : 'mx-auto max-w-3xl space-y-5'
+              ? 'grid grid-cols-1 items-start gap-8 lg:grid-cols-12'
+              : 'mx-auto max-w-3xl'
           }
         >
-          {/* Left column: C++ Code Workbench */}
           {currentQuestion.code && (
             <div className="lg:col-span-7">
               <CodeSpecimen
@@ -414,198 +414,187 @@ export function PracticeView() {
             </div>
           )}
 
-          {/* Right column: Question, Options, Explanation */}
-          <div className={currentQuestion.code ? 'space-y-4 lg:col-span-5' : 'space-y-4'}>
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
-              {/* Question metadata header */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--accent-primary)]">
-                    {currentQuestion.id.toUpperCase()}
-                  </span>
-                  <span
-                    className="rounded border border-[var(--border-subtle)] px-2 py-0.5 text-[11px] font-medium"
-                    style={{ color: DIFFICULTY_LABELS[currentQuestion.difficulty].color }}
-                  >
-                    {DIFFICULTY_LABELS[currentQuestion.difficulty].label}
-                  </span>
-                  {currentQuestion.topics.slice(0, 2).map((t) => (
-                    <span
-                      key={t}
-                      className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]"
-                    >
-                      {TOPIC_LABELS[t] ?? t}
-                    </span>
-                  ))}
-                </div>
+          {/* Right open reading column */}
+          <div className={currentQuestion.code ? 'lg:col-span-5' : ''}>
+            {/* Metadata + utility icons */}
+            <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono font-semibold text-[var(--accent-primary)]">
+                  {currentQuestion.id.toUpperCase()}
+                </span>
+                <span>·</span>
+                <span>{DIFFICULTY_LABELS[currentQuestion.difficulty]}</span>
+                <span>·</span>
+                <span>
+                  {currentQuestion.topics
+                    .slice(0, 2)
+                    .map((t) => TOPIC_LABELS[t] ?? t)
+                    .join(', ')}
+                </span>
+              </div>
 
-                <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => toggleFlag(currentQuestion.id)}
+                  aria-label="Đánh dấu câu khó (phím F)"
+                  title="Đánh dấu câu khó (F)"
+                  className={`pressable rounded p-1.5 transition-colors ${
+                    currentProgress?.flagged
+                      ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Bookmark className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowNoteEditor((v) => !v);
+                    window.setTimeout(() => noteInputRef.current?.focus(), 30);
+                  }}
+                  aria-label="Ghi chú cá nhân (phím N)"
+                  title="Ghi chú cá nhân (N)"
+                  className={`pressable rounded p-1.5 transition-colors ${
+                    currentProgress?.personalNote
+                      ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <StickyNote className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Prompt */}
+            <h2 className="mt-2.5 text-[17px] leading-snug font-semibold text-[var(--text-primary)]">
+              {currentQuestion.prompt}
+            </h2>
+
+            {currentQuestion.synthesizedOptions && (
+              <p className="mt-1.5 text-xs text-[var(--text-muted)]">
+                Ảnh gốc bị cắt mép dưới nên các lựa chọn nhiễu bổ sung theo chuẩn C++.
+              </p>
+            )}
+
+            {showNoteEditor && (
+              <div className="mt-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+                <label
+                  htmlFor="personal-note"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  Ghi chú riêng cho câu này
+                </label>
+                <textarea
+                  id="personal-note"
+                  ref={noteInputRef}
+                  rows={2}
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                  placeholder="Ghi nhớ ngắn của riêng bạn..."
+                  className="mt-1.5 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                />
+                <div className="mt-2 flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => toggleFlag(currentQuestion.id)}
-                    aria-label="Đánh dấu câu khó (phím F)"
-                    title="Đánh dấu câu khó (F)"
-                    className={`inline-flex items-center gap-1 rounded border px-2 py-1 text-xs transition-colors ${
-                      currentProgress?.flagged
-                        ? 'border-[var(--accent-gold)] bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
+                    onClick={() => setShowNoteEditor(false)}
+                    className="px-2.5 py-1 text-xs text-[var(--text-secondary)]"
                   >
-                    <Bookmark className="h-3.5 w-3.5" />
+                    Đóng
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      setShowNoteEditor((v) => !v);
-                      window.setTimeout(() => noteInputRef.current?.focus(), 30);
+                      updatePersonalNote(currentQuestion.id, noteDraft.trim());
+                      setShowNoteEditor(false);
                     }}
-                    aria-label="Ghi chú cá nhân (phím N)"
-                    title="Ghi chú cá nhân (N)"
-                    className={`inline-flex items-center gap-1 rounded border px-2 py-1 text-xs transition-colors ${
-                      currentProgress?.personalNote
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
+                    className="pressable rounded bg-[var(--accent-primary)] px-3 py-1 text-xs font-semibold text-[var(--accent-on-primary)]"
                   >
-                    <StickyNote className="h-3.5 w-3.5" />
+                    Lưu
                   </button>
                 </div>
               </div>
+            )}
 
-              {/* Prompt */}
-              <h2 className="mt-3 text-base leading-snug font-semibold text-[var(--text-primary)]">
-                {currentQuestion.prompt}
-              </h2>
+            {/* Tactile Options */}
+            <div className="mt-4 space-y-2" role="radiogroup" aria-label="Các phương án trả lời">
+              {currentQuestion.options.map((opt, idx) => {
+                const isSelected = selectedOption === idx;
+                const isAnswer = idx === currentQuestion.correctIndex;
 
-              {currentQuestion.synthesizedOptions && (
-                <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
-                  Lưu ý: Ảnh gốc bị cắt mép dưới nên các phương án nhiễu còn lại đã được bổ sung chuẩn C++.
-                </p>
-              )}
+                let containerCls =
+                  'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--text-primary)]';
+                let keyCls = 'text-[var(--text-muted)] bg-[var(--bg-elevated)]';
 
-              {/* Personal Note Drawer */}
-              {showNoteEditor && (
-                <div className="mt-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-                  <label
-                    htmlFor="personal-note"
-                    className="block text-xs font-medium text-[var(--text-secondary)]"
-                  >
-                    Ghi chú riêng của bạn cho câu này (lưu trên máy)
-                  </label>
-                  <textarea
-                    id="personal-note"
-                    ref={noteInputRef}
-                    rows={2}
-                    value={noteDraft}
-                    onChange={(e) => setNoteDraft(e.target.value)}
-                    placeholder="Ví dụ: Nhớ phân biệt constructor sao chép vs toán tử gán..."
-                    className="mt-1.5 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-                  />
-                  <div className="mt-2 flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowNoteEditor(false)}
-                      className="rounded px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                    >
-                      Đóng
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        updatePersonalNote(currentQuestion.id, noteDraft.trim());
-                        setShowNoteEditor(false);
-                      }}
-                      className="rounded bg-[var(--accent-primary)] px-3 py-1 text-xs font-semibold text-white"
-                    >
-                      Lưu ghi chú
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Options */}
-              <div className="mt-4 space-y-2" role="radiogroup" aria-label="Các phương án trả lời">
-                {currentQuestion.options.map((opt, idx) => {
-                  const isSelected = selectedOption === idx;
-                  const isAnswer = idx === currentQuestion.correctIndex;
-
-                  let containerCls =
-                    'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-[var(--text-primary)]';
-                  let keycapCls =
-                    'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)]';
-
-                  if (isAnswered) {
-                    if (isAnswer) {
-                      containerCls =
-                        'border-[var(--semantic-pass)] bg-[var(--semantic-pass-soft)] text-[var(--text-primary)]';
-                      keycapCls =
-                        'border-[var(--semantic-pass)] bg-[var(--semantic-pass)] text-white';
-                    } else if (isSelected && !isAnswer) {
-                      containerCls =
-                        'border-[var(--semantic-fail)] bg-[var(--semantic-fail-soft)] text-[var(--text-primary)]';
-                      keycapCls =
-                        'border-[var(--semantic-fail)] bg-[var(--semantic-fail)] text-white';
-                    } else {
-                      containerCls =
-                        'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 text-[var(--text-muted)]';
-                    }
+                if (isAnswered) {
+                  if (isAnswer) {
+                    containerCls =
+                      'border-[var(--semantic-pass)] bg-[var(--semantic-pass-soft)] text-[var(--text-primary)]';
+                    keyCls = 'bg-[var(--semantic-pass)] text-[#0F1012]';
+                  } else if (isSelected && !isAnswer) {
+                    containerCls =
+                      'border-[var(--semantic-fail)] bg-[var(--semantic-fail-soft)] text-[var(--text-primary)]';
+                    keyCls = 'bg-[var(--semantic-fail)] text-[#0F1012]';
+                  } else {
+                    containerCls =
+                      'border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] opacity-65';
                   }
+                }
 
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      disabled={isAnswered}
-                      onClick={() => handleSelectOption(idx)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 text-left transition-colors ${containerCls}`}
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border font-mono text-xs font-semibold ${keycapCls}`}
-                        >
-                          {OPTION_LETTERS[idx] ?? idx + 1}
-                        </span>
-                        <span className="font-mono text-sm break-words">{opt}</span>
-                      </div>
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={isAnswered}
+                    onClick={() => handleSelectOption(idx)}
+                    className={`pressable flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-3 text-left ${containerCls}`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded font-mono text-xs font-semibold ${keyCls}`}
+                      >
+                        {OPTION_LETTERS[idx] ?? idx + 1}
+                      </span>
+                      <span className="font-mono text-sm break-words">{opt}</span>
+                    </div>
 
-                      {isAnswered && isAnswer && (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--semantic-pass)]" />
-                      )}
-                      {isAnswered && isSelected && !isAnswer && (
-                        <XCircle className="h-4 w-4 shrink-0 text-[var(--semantic-fail)]" />
-                      )}
-                    </button>
-                  );
-                })}
+                    {isAnswered && isAnswer && (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--semantic-pass)]" />
+                    )}
+                    {isAnswered && isSelected && !isAnswer && (
+                      <XCircle className="h-4 w-4 shrink-0 text-[var(--semantic-fail)]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Footer Navigation */}
+            <div className="mt-5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={currentIndex === 0}
+                  onClick={() => handleNavigate(currentIndex - 1)}
+                  className="pressable inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-35"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span>Trước</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={currentIndex >= activeList.length - 1}
+                  onClick={() => handleNavigate(currentIndex + 1)}
+                  className="pressable inline-flex items-center gap-1 rounded-md bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)] hover:opacity-92 disabled:opacity-35"
+                >
+                  <span>Câu tiếp</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
               </div>
 
-              {/* Navigation & shortcut hints */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={currentIndex === 0}
-                    onClick={() => handleNavigate(currentIndex - 1)}
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-40"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                    <span>Trước</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={currentIndex >= activeList.length - 1}
-                    onClick={() => handleNavigate(currentIndex + 1)}
-                    className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
-                  >
-                    <span>Câu tiếp</span>
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <span className="hidden font-mono text-[11px] text-[var(--text-muted)] sm:inline">
-                  1-{currentQuestion.options.length} Chọn · Enter Tiếp · F Đánh dấu · N Ghi chú
-                </span>
-              </div>
+              <span className="hidden font-mono text-[11px] text-[var(--text-muted)] sm:inline">
+                1–{currentQuestion.options.length} Chọn · Enter Tiếp · F Gắn cờ
+              </span>
             </div>
 
             {isAnswered && (

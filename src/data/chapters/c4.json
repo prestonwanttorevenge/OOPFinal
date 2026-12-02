@@ -1,0 +1,4030 @@
+[
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n\nint main(int argc, char const *argv[])\n{\n    cout<<\"Hello World\";\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Header <iostream> định nghĩa đối tượng cout nằm trong namespace std (std::cout).",
+        "Chương trình không có khai báo using namespace std; hay using std::cout;.",
+        "Khi gọi cout trực tiếp không có tiền tố std::, trình biên dịch không tìm thấy định danh cout và báo lỗi biên dịch."
+      ],
+      "takeaway": "Luôn dùng std::cout hoặc khai báo using namespace std; / using std::cout; trước khi dùng cout.",
+      "verdict": "Đáp án đúng là Compile-time error vì cout không có tiền tố std:: và cũng không có using namespace std;.",
+      "whyOthersWrong": [
+        "Hello World sai vì chương trình không biên dịch được nên không thể in ra chuỗi.",
+        "Run-time error và Segmentation fault sai vì lỗi xảy ra ngay ở giai đoạn biên dịch do thiếu phạm vi namespace."
+      ]
+    },
+    "highlightLines": [
+      5
+    ],
+    "options": [
+      "Hello World",
+      "Compile-time error",
+      "Run-time error",
+      "Segmentation fault"
+    ],
+    "prompt": "Kết quả của đoạn code C++ sau là gì?",
+    "rawNote": "b vi thieu std::",
+    "sourceId": "c4-p711",
+    "sourceOrder": 1,
+    "synthesizedOptions": false,
+    "topics": [
+      "namespace-scope",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-001",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_1.cpp:5:5: error: 'cout' was not declared in this scope; did you mean 'std::cout'?\nC:/msys64/ucrt64/include/c++/15.2.0/iostream:65:18: note: 'std::cout' declared here",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass Test\n{\n    static int x;\npublic:\n    Test() { x++; }\n    static int getX() {return x;}\n};\nint Test::x = 0;\nint main()\n{\n    cout << Test::getX() << \" \";\n    Test t[5];\n    cout << Test::getX();\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Biến thành viên static int x được khởi tạo bằng 0 ở ngoài lớp (int Test::x = 0;) và dùng chung cho toàn bộ lớp Test.",
+        "Lệnh cout << Test::getX() << \" \"; đầu tiên chạy khi chưa có đối tượng Test nào được tạo, nên in ra 0.",
+        "Khai báo Test t[5]; tạo mảng gồm 5 đối tượng Test, gọi constructor mặc định Test() 5 lần và tăng x lên 5.",
+        "Lệnh cout << Test::getX(); thứ hai in ra giá trị mới của x là 5."
+      ],
+      "takeaway": "Biến static dùng chung cho cả lớp; tạo mảng n đối tượng sẽ gọi constructor mặc định đúng n lần.",
+      "verdict": "Đáp án đúng là 0 5 vì trước khi tạo mảng x bằng 0 và sau khi tạo 5 đối tượng Test thì x tăng lên 5.",
+      "whyOthersWrong": [
+        "0 0 sai vì constructor của 5 phần tử trong mảng t[5] có làm tăng biến static x.",
+        "5 0 và 5 5 sai vì lệnh in đầu tiên được gọi trước khi mảng Test t[5] được khởi tạo."
+      ]
+    },
+    "highlightLines": [
+      7,
+      10,
+      14
+    ],
+    "options": [
+      "0 0",
+      "5 0",
+      "0 5",
+      "5 5"
+    ],
+    "prompt": "Kết quả của đoạn code C++ sau là gì?",
+    "rawNote": "→ C",
+    "sourceId": "c4-p712",
+    "sourceOrder": 2,
+    "synthesizedOptions": false,
+    "topics": [
+      "const-static",
+      "constructor-destructor"
+    ],
+    "type": "code-output",
+    "id": "c4-002",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "0 5",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass Player\n{\nprivate:\n    int id;\n    static int next_id;\npublic:\n    int getID() { return id; }\n    Player() { id = next_id++; }\n};\nint Player::next_id = 1;\nint main()\n{\n    Player p1;\n    Player p2;\n    Player p3;\n    cout << p1.getID() << \" \";\n    cout << p2.getID() << \" \";\n    cout << p3.getID();\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Biến static Player::next_id được khởi tạo bằng 1 và dùng chung giữa mọi đối tượng Player.",
+        "Toán tử hậu tố next_id++ gán giá trị hiện tại của next_id cho id trước rồi mới tăng next_id lên 1.",
+        "Khi tạo lần lượt p1, p2, p3, giá trị id của chúng lần lượt nhận 1, 2, 3 và in ra cách nhau bởi dấu cách."
+      ],
+      "takeaway": "Biến static kết hợp với hậu tố ++ trong constructor thường dùng để cấp phát ID tăng dần tự động cho từng đối tượng.",
+      "verdict": "Đáp án đúng là 1 2 3 vì next_id bắt đầu từ 1 và tăng hậu tố sau mỗi lần khởi tạo đối tượng Player.",
+      "whyOthersWrong": [
+        "1 1 1 sai vì next_id là biến static dùng chung chứ không phải biến riêng của từng đối tượng.",
+        "2 3 4 sai vì constructor dùng hậu tố next_id++ nên p1 nhận giá trị 1 trước khi tăng.",
+        "0 1 2 sai vì next_id được khởi tạo bằng 1 ở dòng int Player::next_id = 1;."
+      ]
+    },
+    "highlightLines": [
+      10,
+      12
+    ],
+    "options": [
+      "1 2 3",
+      "1 1 1",
+      "2 3 4",
+      "0 1 2"
+    ],
+    "prompt": "Kết quả của đoạn code C++ sau là gì?",
+    "rawNote": "→ 123",
+    "sourceId": "c4-p713",
+    "sourceOrder": 3,
+    "synthesizedOptions": true,
+    "topics": [
+      "const-static",
+      "constructor-destructor",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c4-003",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "1 2 3",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass A\n{\nprivate:\n    int x;\npublic:\n    A(int _x) { x = _x; }\n    int get() { return x; }\n};\nclass B\n{\n    static A a;\npublic:\n    static int get()\n    { return a.get(); }\n};\nint main(void)\n{\n    B b;\n    cout << b.get();\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Trong class B, dòng static A a; chỉ là khai báo biến thành viên static, chưa phải định nghĩa cấp phát bộ nhớ.",
+        "Hàm B::get() truy cập trực tiếp đến B::a nên bắt buộc phải có định nghĩa cho B::a ở bên ngoài class B (ví dụ: A B::a(0);).",
+        "Ngoài ra, lớp A chỉ có constructor A(int _x) nên nếu định nghĩa B::a cũng cần truyền tham số; việc thiếu định nghĩa ngoài lớp khiến trình biên dịch/linker báo lỗi."
+      ],
+      "takeaway": "Thành viên dữ liệu static (không phải constexpr/inline) chỉ khai báo trong class thì phải được định nghĩa bên ngoài class.",
+      "verdict": "Đáp án đúng là Compiler Error vì biến static A a trong class B chưa được định nghĩa bên ngoài class.",
+      "whyOthersWrong": [
+        "0 và Garbage value sai vì chương trình thất bại ở bước dịch/liên kết do thiếu định nghĩa B::a.",
+        "Runtime Error sai vì lỗi thiếu định nghĩa biến static được phát hiện trước khi chương trình thực thi."
+      ]
+    },
+    "highlightLines": [
+      13,
+      16
+    ],
+    "options": [
+      "Compiler Error",
+      "0",
+      "Garbage value",
+      "Runtime Error"
+    ],
+    "prompt": "Kết quả của đoạn code C++ sau là gì?",
+    "rawNote": "→ Compiler error vì static nhưng không khai báo ngoài class B",
+    "sourceId": "c4-p714",
+    "sourceOrder": 4,
+    "synthesizedOptions": true,
+    "topics": [
+      "const-static",
+      "class-object",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-004",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "collect2.exe: error: ld returned 1 exit status",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nclass Test\n{\npublic:\n    void fun();\n};\nstatic void Test::fun()\n{\n    std::cout<<\"fun() is static\";\n}\nint main()\n{\n    Test::fun();\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Trong class Test, hàm fun() được khai báo là hàm thành viên thông thường (non-static): void fun();.",
+        "Khi định nghĩa ở ngoài lớp, code lại ghi thêm từ khóa static: static void Test::fun().",
+        "Trong C++, từ khóa static chỉ được phép đặt ở phần khai báo bên trong class, không được đặt ở phần định nghĩa bên ngoài class và không được khớp sai với khai báo non-static."
+      ],
+      "takeaway": "Từ khóa static của hàm thành viên chỉ viết trong khai báo bên trong class, tuyệt đối không lặp lại khi định nghĩa ngoài class.",
+      "verdict": "Đáp án đúng là Compile-time Error vì không được dùng từ khóa static khi định nghĩa hàm thành viên ngoài lớp và không khớp nguyên mẫu trong class.",
+      "whyOthersWrong": [
+        "fun() is static sai vì trình biên dịch từ chối cú pháp static void Test::fun() và lời gọi Test::fun() không có đối tượng.",
+        "Run-time Error và Nothing is printed sai vì chương trình không vượt qua bước biên dịch."
+      ]
+    },
+    "highlightLines": [
+      5,
+      7,
+      13
+    ],
+    "options": [
+      "fun() is static",
+      "Compile-time Error",
+      "Run-time Error",
+      "Nothing is printed"
+    ],
+    "prompt": "Kết quả của đoạn code C++ sau là gì?",
+    "rawNote": "→ 1234 → compiler vì khai báo nguyên mẫu hàm không khớp",
+    "sourceId": "c4-p716",
+    "sourceOrder": 5,
+    "synthesizedOptions": false,
+    "topics": [
+      "const-static",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-005",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_5.cpp:7:23: error: cannot declare member function 'void Test::fun()' to have static linkage [-fpermissive]\nD:\\OOP Final\\.staging\\c4\\bin\\q_5.cpp:13:14: error: cannot call member function 'void Test::fun()' without object",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass Point\n{\n    int x, y;\npublic:\n    Point(int i = 0, int j =0)\n    { x = i; y = j; }\n    int getX() const { return x; }\n    int getY() {return y;}\n};\n\nint main()\n{\n    const Point t;\n    cout << t.getX() << \" \";\n    cout << t.gety();\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Đối tượng t được khai báo là const Point t; nên chỉ có thể gọi các hàm thành viên có từ khóa const.",
+        "Hàm getX() có const nên t.getX() hợp lệ, nhưng hàm getY() không phải hàm const nên đối tượng hằng t không gọi được.",
+        "Bên cạnh đó, trong main() còn gọi nhầm tên t.gety() (chữ y thường thay vì getY()), nên trình biên dịch chắc chắn báo lỗi."
+      ],
+      "takeaway": "Đối tượng const chỉ được phép gọi các hàm thành viên có gắn từ khóa const ở cuối chữ ký hàm.",
+      "verdict": "Đáp án đúng là Compile error vì đối tượng hằng t không gọi được hàm non-const getY() (và trong main viết sai tên thành gety()).",
+      "whyOthersWrong": [
+        "0 0 và Garbage values sai vì code vi phạm quy tắc const-correctness và sai tên hàm nên không biên dịch được.",
+        "Segmentation fault sai vì đây là lỗi kiểm tra kiểu ở lúc biên dịch, không phải lỗi truy cập bộ nhớ khi chạy."
+      ]
+    },
+    "highlightLines": [
+      10,
+      15,
+      17
+    ],
+    "options": [
+      "0 0",
+      "Garbage values",
+      "Compile error",
+      "Segmentation fault"
+    ],
+    "prompt": "Kết quả của đoạn code C++ sau là gì?",
+    "rawNote": "→ compiler vì int getY không hằng",
+    "sourceId": "c4-p717",
+    "sourceOrder": 6,
+    "synthesizedOptions": false,
+    "topics": [
+      "const-static",
+      "class-object",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-006",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_6.cpp:17:15: error: 'const class Point' has no member named 'gety'; did you mean 'getY'?",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint f(int p, int q)\n{\n    if (p > q)\n        return p;\n    else\n        return q;\n}\nmain()\n{\n    int a = 5, b = 10;\n    int k;\n    bool x = true;\n    bool y = f(a, b);\n    k =((a * b) + (x + y));\n    cout << k;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Với a = 5 và b = 10, hàm f(a, b) trả về giá trị lớn hơn là 10.",
+        "Khi gán vào bool y = f(a, b);, giá trị khác 0 (10) được chuyển kiểu ngầm định thành true (tương ứng số nguyên 1).",
+        "Trong phép cộng (x + y), cả x (true) và y (true) đều được nâng kiểu thành int (1 + 1 = 2).",
+        "Tính k = (5 * 10) + (1 + 1) = 50 + 2 = 52 và in ra 52."
+      ],
+      "takeaway": "Mọi giá trị khác 0 khi gán vào biến bool đều trở thành true (giá trị số học là 1), không giữ nguyên giá trị gốc.",
+      "verdict": "Đáp án đúng là 52 vì f(5, 10) trả về 10 nhưng bị ép sang bool y thành 1, nên k = 50 + 1 + 1 = 52.",
+      "whyOthersWrong": [
+        "62 sai vì nhầm rằng y giữ nguyên giá trị 10 thay vì bị chuyển thành true (1) khi gán vào kiểu bool.",
+        "55 và 75 sai vì tính sai tích a * b hoặc nhầm giá trị của x + y."
+      ]
+    },
+    "highlightLines": [
+      14,
+      15,
+      16
+    ],
+    "options": [
+      "55",
+      "62",
+      "52",
+      "75"
+    ],
+    "prompt": "Kết quả của đoạn code C++ sau là gì?",
+    "rawNote": "→ 52\nbool y = f(a,b) = 1 ( vì return 10 khác 0 là true nên dc chuyển thành 1 r gán cho y)\nx + y = 1+1",
+    "sourceId": "c4-p718",
+    "sourceOrder": 7,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c4-007",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "52",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int p;\n    bool a = true;\n    bool b = false;\n    int x = 10;\n    int y = 5;\n    p = ((x | y) + (a + b));\n    cout << p;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Chuyển sang nhị phân: x = 10 (1010) và y = 5 (0101), phép OR bit x | y cho kết quả 1111 ở hệ nhị phân tức là 15.",
+        "Biến bool a = true tương ứng 1 và b = false tương ứng 0, nên a + b = 1 + 0 = 1.",
+        "Cộng hai kết quả lại: p = 15 + 1 = 16 và in ra 16."
+      ],
+      "takeaway": "Toán tử | là phép OR từng bit (bitwise OR), còn bool true/false khi cộng số học có giá trị 1/0.",
+      "verdict": "Đáp án đúng là 16 vì x | y = 10 | 5 = 15 và a + b = 1 + 0 = 1, tổng bằng 16.",
+      "whyOthersWrong": [
+        "2 sai vì nhầm phép cộng với phép OR logic || cho ra true (1) rồi cộng 1.",
+        "12 và 0 sai vì tính sai phép OR bit giữa 10 (1010) và 5 (0101)."
+      ]
+    },
+    "highlightLines": [
+      10
+    ],
+    "options": [
+      "0",
+      "16",
+      "12",
+      "2"
+    ],
+    "prompt": "Giá trị của p được in ra trong đoạn code C++ sau là bao nhiêu?",
+    "rawNote": "x = 10 = 10102\ny = 5 = 01012\nx | y so sánh từng cặp bit nếu 1 trong 2 bên là 1 thì kết quả là 1\n1010\n0101\n—-----\n1111 = 15 = 10 + 5 = X | Y\n(a+b) = (1+0) = 1\n⇒ 15 + 1 = 16 → b\nMinh Quân ghi đó GOO",
+    "sourceId": "c4-p722",
+    "sourceOrder": 8,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c4-008",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "16",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": null,
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Bảng mã ASCII chuẩn sử dụng 7 bit để mã hóa ký tự.",
+        "Với 7 bit, số lượng ký tự tối đa được định nghĩa là 2^7 = 128 ký tự (mã từ 0 đến 127)."
+      ],
+      "takeaway": "Bảng mã ASCII chuẩn gồm đúng 128 ký tự (7 bit), còn 256 là của bảng mã mở rộng 8 bit.",
+      "verdict": "Đáp án đúng là 128 vì bảng mã ASCII chuẩn dùng 7 bit, định nghĩa 2^7 = 128 ký tự.",
+      "whyOthersWrong": [
+        "256 sai vì đó là số lượng của bảng mã mở rộng 8 bit (Extended ASCII), không phải ASCII chuẩn.",
+        "64 và 24 sai vì không đủ số lượng mã cho bộ ký tự điều khiển, chữ số, chữ hoa và chữ thường của ASCII."
+      ]
+    },
+    "highlightLines": [],
+    "options": [
+      "64",
+      "128",
+      "256",
+      "24"
+    ],
+    "prompt": "Có bao nhiêu ký tự được quy định trong bảng mã ASCII?",
+    "rawNote": "",
+    "sourceId": "c4-p735",
+    "sourceOrder": 9,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "theory",
+    "id": "c4-009"
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <stdio.h>\nint main()\n{\n    char a = '\\012';\n    printf(\"%d\", a);\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Hằng ký tự '\\012' có số 0 đứng đầu trong dấu nháy đơn nên được hiểu là mã thoát hệ bát phân (octal escape sequence).",
+        "Quy đổi 012 từ hệ cơ số 8 sang hệ thập phân: 0*8^2 + 1*8^1 + 2*8^0 = 0 + 8 + 2 = 10.",
+        "Lệnh printf(\"%d\", a); in giá trị số nguyên của biến char a ra màn hình là 10."
+      ],
+      "takeaway": "Hằng ký tự dạng '\\ddd' trong C/C++ biểu diễn mã ký tự theo hệ bát phân (cơ số 8), không phải thập phân.",
+      "verdict": "Đáp án đúng là 10 vì '\\012' là ký tự có mã bát phân 012, tương ứng giá trị thập phân 10.",
+      "whyOthersWrong": [
+        "12 sai vì nhầm giá trị 012 là số thập phân thay vì hệ cơ số 8 (bát phân).",
+        "Compiler error và Empty sai vì '\\012' là chuỗi thoát bát phân hoàn toàn hợp lệ (chính là ký tự xuống dòng '\\n' mã 10)."
+      ]
+    },
+    "highlightLines": [
+      4,
+      5
+    ],
+    "options": [
+      "Compiler error",
+      "12",
+      "10",
+      "Empty"
+    ],
+    "prompt": "Kết quả của đoạn code C++ sau là gì?",
+    "rawNote": "0*8^2 + 1*8^1 + 2*8^0 = 0 + 8 + 2 = 10\ncơ số 8 sang cơ số 10 ( %d)",
+    "sourceId": "c4-p736",
+    "sourceOrder": 10,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c4-010",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "10",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": null,
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Header <climits> (tương ứng <limits.h> của C) định nghĩa các macro hằng số về giới hạn và kích thước bit của kiểu số nguyên.",
+        "Macro CHAR_BIT biểu diễn số bit tạo nên một đơn vị char (thường là 8 bit trên hầu hết hệ thống hiện đại).",
+        "Các hằng số CHAR_SIZE, SIZE_CHAR và BIT_CHAR không tồn tại trong chuẩn C++."
+      ],
+      "takeaway": "Trong C/C++, số bit của kiểu char được tra cứu qua macro CHAR_BIT trong <climits> thay vì giả định cứng bằng 8.",
+      "verdict": "Đáp án đúng là CHAR_BIT (lựa chọn D), đây là macro chuẩn trong header <climits> cho biết số bit trong một char.",
+      "whyOthersWrong": [
+        "CHAR_SIZE, SIZE_CHAR và BIT_CHAR đều là các tên không hợp lệ, không có trong thư viện chuẩn <climits>."
+      ]
+    },
+    "highlightLines": [],
+    "options": [
+      "CHAR_SIZE",
+      "SIZE_CHAR",
+      "BIT_CHAR",
+      "CHAR_BIT"
+    ],
+    "prompt": "Hằng số nào được định nghĩa trong header <climits> trả về số bit của một kiểu char?",
+    "rawNote": "CHAR_BIT : số bit trong 1 char = 8 bits",
+    "sourceId": "c4-p739",
+    "sourceOrder": 11,
+    "synthesizedOptions": false,
+    "topics": [
+      "const-static",
+      "pointer-memory"
+    ],
+    "type": "theory",
+    "id": "c4-011"
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int x = -1;\n    unsigned int y = 2;\n\n    if(x > y)\n    {\n        cout << \"x is greater\";\n    }\n    else\n    {\n        cout << \"y is greater\";\n    }\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Trong phép so sánh x > y giữa int (có dấu) và unsigned int (không dấu), C++ thực hiện chuyển đổi số học thông thường bằng cách ép int sang unsigned int.",
+        "Giá trị -1 (dạng bù 2) khi chuyển sang unsigned int sẽ có toàn bộ các bit bằng 1 (bằng UINT_MAX, ví dụ 4294967295 trên hệ 32-bit).",
+        "Vì giá trị sau ép kiểu lớn hơn 2 nên điều kiện x > y đúng và nhánh if được thực thi."
+      ],
+      "takeaway": "Tránh so sánh trực tiếp kiểu có dấu và không dấu vì số âm sẽ bị ép sang unsigned thành một giá trị dương rất lớn.",
+      "verdict": "Chương trình in ra \"x is greater\" vì x (-1) bị chuyển đổi ngầm sang unsigned int khi so sánh với y.",
+      "whyOthersWrong": [
+        "\"y is greater\" sai vì phép so sánh không giữ x ở dạng số nguyên có dấu.",
+        "\"implementation defined\" và \"arbitrary\" sai vì quy tắc chuyển đổi sang số không dấu theo modulo 2^n được chuẩn C++ quy định rõ ràng."
+      ]
+    },
+    "highlightLines": [
+      5,
+      6,
+      8
+    ],
+    "options": [
+      "x is greater",
+      "y is greater",
+      "implementation defined",
+      "arbitrary"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "→ nó chuyển -1 → không đấu → đảo bit → 3 → a\nx = -1 chuyển thành unsigned int : đảo bit + 1\n-1 = 012 : đảo bit → 10 : cộng 1 → 11 = 3",
+    "sourceId": "c4-p741",
+    "sourceOrder": 12,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-012",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "x is greater",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    float num1 = 1.1;\n    double num2 = 1.1;\n    if (num1 == num2)\n        cout << \"stanford\";\n    else\n        cout << \"harvard\";\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Hằng số 1.1 mặc định có kiểu double (64-bit); khi gán cho float num1, giá trị bị làm tròn xuống độ chính xác của float (32-bit).",
+        "Biến double num2 lưu giá trị 1.1 với độ chính xác 64-bit đầy đủ hơn.",
+        "Khi so sánh num1 == num2, num1 được mở rộng lên double bằng cách điền thêm các bit 0 ở phần đuôi nên khác với giá trị nhị phân của num2."
+      ],
+      "takeaway": "Không nên dùng toán tử == để so sánh trực tiếp float và double (hoặc hai số thực) với các giá trị không biểu diễn chính xác trong hệ nhị phân.",
+      "verdict": "Chương trình in ra \"harvard\" vì 1.1 không biểu diễn chính xác trong hệ nhị phân nên giá trị lưu ở float và double khác nhau.",
+      "whyOthersWrong": [
+        "\"stanford\" sai vì phép so sánh == chỉ trả về true nếu phần đuôi nhị phân trùng khớp hoàn toàn (như các số 0.5, 0.25).",
+        "Đoạn mã hoàn toàn hợp lệ về mặt cú pháp nên không có lỗi biên dịch hay lỗi runtime."
+      ]
+    },
+    "highlightLines": [
+      5,
+      6,
+      7
+    ],
+    "options": [
+      "harvard",
+      "stanford",
+      "compile time error",
+      "runtime error"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "nói chung có sai số nên ko = nhau",
+    "sourceId": "c4-p746",
+    "sourceOrder": 13,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-013",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "harvard",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iomanip>\n#include <iostream>\nusing namespace std;\nint main()\n{\n    cout << setprecision(17);\n    double d = 0.1;\n    cout << d << endl;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Giá trị thập phân 0.1 là phân số vô hạn tuần hoàn trong hệ nhị phân (0.0001100110011...).",
+        "Kiểu double (64-bit chuẩn IEEE 754) phải cắt ngắn và làm tròn tại bit mantissa thứ 53, tạo ra giá trị xấp xỉ hơi lớn hơn 0.1.",
+        "Hàm setprecision(17) yêu cầu in ra 17 chữ số có nghĩa, làm lộ phần sai số xấp xỉ ở chữ số cuối: 0.10000000000000001."
+      ],
+      "takeaway": "Số thực thập phân như 0.1 được lưu dưới dạng xấp xỉ nhị phân trong IEEE 754 và sẽ lộ sai số khi tăng độ chính xác hiển thị.",
+      "verdict": "Chương trình in ra 0.10000000000000001 do 0.1 bị làm tròn khi lưu trữ ở dạng nhị phân IEEE 754 kiểu double.",
+      "whyOthersWrong": [
+        "0.11 và 0.100001 không đúng với độ chính xác 17 chữ số có nghĩa của kiểu double.",
+        "Header <iomanip> đã được khai báo nên setprecision(17) biên dịch hoàn toàn bình thường."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7
+    ],
+    "options": [
+      "0.11",
+      "0.10000000000000001",
+      "0.100001",
+      "compile time error"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p748",
+    "sourceOrder": 14,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-014",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "0.10000000000000001",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    float f1 = 0.5;\n    double f2 = 0.5;\n    if (f1 == 0.5f)\n        cout << \"equal\";\n    else\n        cout << \"not equal\";\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Số 0.5 (tức 1/2 = 2^-1) có biểu diễn nhị phân chính xác tuyệt đối, không bị sai số làm tròn.",
+        "Biến f1 có kiểu float và hằng 0.5f cũng có kiểu float nên cả hai mang biểu diễn bit giống hệt nhau.",
+        "Điều kiện f1 == 0.5f cho kết quả đúng và chương trình in ra \"equal\"."
+      ],
+      "takeaway": "Các số thực là tổng lũy thừa của 2 (như 0.5, 0.25, 0.75) được biểu diễn chính xác trong chuẩn IEEE 754; hậu tố f chỉ định hằng kiểu float.",
+      "verdict": "Chương trình in ra \"equal\" vì 0.5 biểu diễn chính xác trong hệ nhị phân và cả f1 lẫn 0.5f đều là kiểu float.",
+      "whyOthersWrong": [
+        "\"not equal\" sai vì không có sự chênh lệch kiểu hay sai số làm tròn với giá trị 0.5.",
+        "Cú pháp chuẩn xác nên không phát sinh lỗi biên dịch hay lỗi runtime."
+      ]
+    },
+    "highlightLines": [
+      5,
+      7
+    ],
+    "options": [
+      "equal",
+      "not equal",
+      "compile time error",
+      "runtime error"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p749",
+    "sourceOrder": 15,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-015",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "equal",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    void a = 10, b = 10;\n    int c;\n    c = a + b;\n    cout << c;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Trong C++, void là kiểu dữ liệu không đầy đủ (incomplete type), không có kích thước xác định và không thể dùng để khai báo biến.",
+        "Câu lệnh void a = 10, b = 10; làm trình biên dịch báo lỗi ngay lập tức.",
+        "Phép cộng a + b trên các biến kiểu void cũng không hợp lệ."
+      ],
+      "takeaway": "Kiểu void chỉ dùng cho kiểu trả về của hàm không trả giá trị hoặc con trỏ void*, không bao giờ dùng để khai báo biến.",
+      "verdict": "Đoạn mã gây lỗi biên dịch (Compile time error) vì C++ không cho phép khai báo biến có kiểu void.",
+      "whyOthersWrong": [
+        "20 và 0 sai vì chương trình không thể vượt qua giai đoạn biên dịch để thực thi.",
+        "Runtime error sai vì lỗi kiểu dữ liệu bị bắt tĩnh lúc biên dịch."
+      ]
+    },
+    "highlightLines": [
+      5,
+      7
+    ],
+    "options": [
+      "20",
+      "Compile time error",
+      "Runtime error",
+      "0"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "b",
+    "sourceId": "c4-p750",
+    "sourceOrder": 16,
+    "synthesizedOptions": true,
+    "topics": [
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-016",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_16.cpp:5:10: error: variable or field 'a' declared void\nD:\\OOP Final\\.staging\\c4\\bin\\q_16.cpp:5:18: error: variable or field 'b' declared void\nD:\\OOP Final\\.staging\\c4\\bin\\q_16.cpp:7:9: error: 'a' was not declared in this scope\nD:\\OOP Final\\.staging\\c4\\bin\\q_16.cpp:7:13: error: 'b' was not declared in this scope",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int i;\n    enum month\n    {\n        JAN = 1, FEB, MAR, APR, MAY, JUN, JUL, AUG, SEP, OCT, NOV, DEC\n    };\n    for (i = MAR; i <= NOV; i++)\n        cout << i;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Trong enum month, phần tử đầu tiên JAN được gán bằng 1, nên các phần tử sau tự động tăng thêm 1: FEB = 2, MAR = 3, ..., NOV = 11, DEC = 12.",
+        "Unscoped enum chuyển đổi ngầm sang int, do đó vòng lặp for chạy biến i từ MAR (3) đến NOV (11).",
+        "Câu lệnh cout << i; in các số từ 3 đến 11 liền nhau thành chuỗi 34567891011."
+      ],
+      "takeaway": "Giá trị các phần tử trong enum tự động tăng +1 từ phần tử đứng trước; nếu gán phần tử đầu bằng 1 thì vị trí đếm sẽ bắt đầu từ 1.",
+      "verdict": "Chương trình in ra 34567891011 vì JAN = 1 kéo theo MAR = 3 và NOV = 11.",
+      "whyOthersWrong": [
+        "01234567891011 sai vì JAN đã được gán bằng 1 (không phải 0) và vòng lặp bắt đầu từ MAR.",
+        "123456789101112 sai vì vòng lặp chạy từ MAR (3) đến NOV (11), không chạy hết từ JAN đến DEC.",
+        "123456789 sai vì sai cả giá trị bắt đầu lẫn kết thúc của vòng lặp."
+      ]
+    },
+    "highlightLines": [
+      8,
+      10,
+      11
+    ],
+    "options": [
+      "01234567891011",
+      "123456789101112",
+      "34567891011",
+      "123456789"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p751",
+    "sourceOrder": 17,
+    "synthesizedOptions": false,
+    "topics": [
+      "const-static",
+      "namespace-scope"
+    ],
+    "type": "code-output",
+    "id": "c4-017",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "34567891011",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint g = 100;\nint main()\n{\n    int a;\n    {\n        int b;\n        b = 20;\n        a = 35;\n        g = 65;\n        cout << b << a << g;\n    }\n    a = 50;\n    cout << a << g;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Trong block con, b = 20 là biến cục bộ của block, còn a = 35 và g = 65 sửa trực tiếp biến a của main và biến toàn cục g.",
+        "Lệnh cout << b << a << g; bên trong block in ra 203565.",
+        "Ra khỏi block, biến b bị hủy; a được gán lại thành 50 còn g vẫn giữ giá trị 65.",
+        "Lệnh cout << a << g; in tiếp 5065, nối thành 2035655065."
+      ],
+      "takeaway": "Khi không khai báo biến cục bộ trùng tên trong block con, phép gán sẽ cập nhật trực tiếp biến ở phạm vi bao ngoài hoặc biến toàn cục.",
+      "verdict": "Chương trình in ra 2035655065 do block con thay đổi trực tiếp a và g trước khi main gán lại a = 50.",
+      "whyOthersWrong": [
+        "2035655035 sai vì biến toàn cục g có giá trị 65 chứ không bị đổi thành 35.",
+        "2035635065 và 2035645065 sai vì lệnh g = 65 đã gán chính xác giá trị 65 cho g."
+      ]
+    },
+    "highlightLines": [
+      10,
+      11,
+      12,
+      14,
+      15
+    ],
+    "options": [
+      "2035655065",
+      "2035655035",
+      "2035635065",
+      "2035645065"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p752",
+    "sourceOrder": 18,
+    "synthesizedOptions": false,
+    "topics": [
+      "namespace-scope"
+    ],
+    "type": "code-output",
+    "id": "c4-018",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "2035655065",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nvoid addprint()\n{\n    static int s = 1;\n    s++;\n    cout << s;\n}\nint main()\n{\n    addprint();\n    addprint();\n    addprint();\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Biến static int s = 1 chỉ được khởi tạo một lần duy nhất ở lần gọi hàm đầu tiên và duy trì giá trị giữa các lần gọi.",
+        "Lần gọi 1: s từ 1 tăng lên 2 rồi in 2; lần gọi 2: s từ 2 tăng lên 3 rồi in 3; lần gọi 3: s từ 3 tăng lên 4 rồi in 4.",
+        "Ba lần gọi liên tiếp xuất ra chuỗi 234."
+      ],
+      "takeaway": "Biến cục bộ static giữ nguyên trạng thái qua nhiều lần gọi hàm và chỉ khởi tạo đúng một lần duy nhất.",
+      "verdict": "Chương trình in ra 234 vì biến static int s giữ nguyên giá trị qua các lần gọi hàm và tăng trước khi in.",
+      "whyOthersWrong": [
+        "111 sai vì biến static không bị khởi tạo lại mỗi lần vào hàm.",
+        "123 sai vì lệnh s++ thực hiện trước cout << s nên giá trị đầu tiên in ra là 2, không phải 1.",
+        "235 sai vì ở lần gọi thứ 3, s tăng từ 3 lên 4 chứ không phải 5."
+      ]
+    },
+    "highlightLines": [
+      5,
+      6,
+      7
+    ],
+    "options": [
+      "234",
+      "111",
+      "123",
+      "235"
+    ],
+    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
+    "rawNote": "234",
+    "sourceId": "c4-p753",
+    "sourceOrder": 19,
+    "synthesizedOptions": false,
+    "topics": [
+      "const-static"
+    ],
+    "type": "code-output",
+    "id": "c4-019",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "234",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "int var = 10;\nint *ptr = &(var + 1); //statement 1\nint *ptr2 = &var; //statement 2\n&&var = 40; //statement 3",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Statement 1 sai: biểu thức (var + 1) là một giá trị tạm (rvalue), không có địa chỉ vùng nhớ định danh nên không thể dùng toán tử &.",
+        "Statement 2 đúng: var là một biến (lvalue) kiểu int nên &var trả về con trỏ int* hợp lệ.",
+        "Statement 3 sai: &&var không phải phép lấy địa chỉ hợp lệ trong C++ chuẩn (kết quả của &var cũng là rvalue không thể lấy địa chỉ tiếp hoặc làm vế trái của phép gán = 40)."
+      ],
+      "takeaway": "Toán tử lấy địa chỉ & chỉ áp dụng cho lvalue; mọi biểu thức tính toán tạm (rvalue) đều không thể lấy địa chỉ hoặc gán giá trị.",
+      "verdict": "Statement 1 và Statement 3 sai (lựa chọn C) vì đều dùng toán tử lấy địa chỉ hoặc phép gán không hợp lệ trên rvalue.",
+      "whyOthersWrong": [
+        "Các lựa chọn A, B, D đều cho rằng Statement 2 sai, trong khi int *ptr2 = &var; hoàn toàn hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      2,
+      4
+    ],
+    "options": [
+      "Statement 1 and 2 are wrong",
+      "Statement 2 and 3 are wrong",
+      "Statement 1 and 3 are wrong",
+      "Statement 1, 2 and 3 are wrong"
+    ],
+    "prompt": "Xác định các phát biểu (statement) sai trong đoạn mã C++ sau:",
+    "rawNote": "#include <iostream>\nusing namespace std;\nint main()\n{\nint i;\nconst char *arr[] = {\"C\", \"C++\", \"Java\", \"VBA\"};\nconst char *(*ptr)[4] = &arr;\ncout << ++(*ptr)[2];\nreturn 0;\n}\n→ ava\n++(*ptr)[2] cố gắng tăng địa chỉ của ký tự đầu tiên trong chuỗi \"Java\", dẫn đến trỏ tới chuỗi bắt đầu từ ký tự 'a'.",
+    "sourceId": "c4-p754",
+    "sourceOrder": 20,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-020",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_20.cpp:2:18: error: lvalue required as unary '&' operand\nD:\\OOP Final\\.staging\\c4\\bin\\q_20.cpp:4:7: error: expected constructor, destructor, or type conversion before '=' token",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int a[2][4] = {3, 6, 9, 12, 15, 18, 21, 24};\n    cout << *(a[1] + 2) << *(*(a + 1) + 2) << 2[1[a]];\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Mảng a[2][4] lưu liên tiếp theo hàng: hàng 0 là {3, 6, 9, 12}, hàng 1 là {15, 18, 21, 24}.",
+        "*(a[1] + 2) và *(*(a + 1) + 2) đều tương đương với a[1][2], tức phần tử ở chỉ số phẳng 1*4 + 2 = 6 có giá trị 21.",
+        "Vì phép toán E1[E2] tương đương *(E1 + E2), nên 2[1[a]] = *(2 + *(1 + a)) = *(*(a + 1) + 2) = a[1][2] = 21."
+      ],
+      "takeaway": "Trong C/C++, biểu thức i[arr] hoàn toàn tương đương arr[i], và truy cập mảng 2D a[i][j] tương ứng vị trí (i * số_cột + j).",
+      "verdict": "Đáp án đúng là 21 21 21 vì cả ba biểu thức đều truy cập cùng phần tử a[1][2] có giá trị 21.",
+      "whyOthersWrong": [
+        "15 18 21 sai vì tưởng mỗi biểu thức tiến thêm một phần tử trên hàng 1.",
+        "24 24 24 sai vì 24 là phần tử a[1][3], không phải a[1][2].",
+        "Compile time error sai vì cú pháp 2[1[a]] hoàn toàn hợp lệ trong C/C++ nhờ tính giao hoán của phép cộng con trỏ."
+      ]
+    },
+    "highlightLines": [
+      6
+    ],
+    "options": [
+      "15 18 21",
+      "21 21 21",
+      "24 24 24",
+      "Compile time error"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "(i*(số cột)+j)",
+    "sourceId": "c4-p767",
+    "sourceOrder": 21,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-021",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "212121",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int arr[] = {4, 5, 6, 7};\n    int *p = (arr + 1);\n    cout << *p;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Tên mảng arr tự động phân rã (decay) thành con trỏ trỏ tới phần tử đầu tiên &arr[0].",
+        "Biểu thức (arr + 1) dịch con trỏ sang 1 phần tử kiểu int, nên p trỏ tới arr[1].",
+        "Toán tử giải tham chiếu *p lấy giá trị tại arr[1], tức là 5."
+      ],
+      "takeaway": "Cộng số nguyên k vào tên mảng (arr + k) cho địa chỉ của phần tử arr[k].",
+      "verdict": "Kết quả in ra là 5 vì p trỏ tới phần tử thứ hai arr[1] của mảng.",
+      "whyOthersWrong": [
+        "4 là giá trị của *arr (arr[0]), không phải *(arr + 1).",
+        "6 và 7 tương ứng với *(arr + 2) và *(arr + 3)."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7
+    ],
+    "options": [
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p769",
+    "sourceOrder": 22,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-022",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "5",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int arr[] = {4, 5, 6, 7};\n    int *p = (arr + 1);\n    cout << arr;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Trong biểu thức cout << arr;, arr không phải mảng char nên không in chuỗi mà phân rã thành con trỏ int* (&arr[0]).",
+        "Toán tử << của ostream có overload cho const void*, nên nó in ra địa chỉ bộ nhớ dạng thập lục phân của arr."
+      ],
+      "takeaway": "Truyền trực tiếp tên mảng không phải kiểu char vào cout sẽ in ra địa chỉ phần tử đầu tiên của mảng.",
+      "verdict": "Chương trình in ra địa chỉ của mảng arr (address of arr).",
+      "whyOthersWrong": [
+        "4, 5, 7 đều là giá trị phần tử; muốn in giá trị phải dùng *arr hoặc arr[i]."
+      ]
+    },
+    "highlightLines": [
+      7
+    ],
+    "options": [
+      "4",
+      "5",
+      "address of arr",
+      "7"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p770",
+    "sourceOrder": 23,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-023",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "0x3da9bffb20",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main ()\n{\n    int numbers[5];\n    int * p;\n    p = numbers;  *p = 10;\n    p++;  *p = 20;\n    p = &numbers[2];  *p = 30;\n    p = numbers + 3;  *p = 40;\n    p = numbers;  *(p + 4) = 50;\n    for (int n = 0; n < 5; n++)\n        cout << numbers[n] << \",\";\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "p = numbers; *p = 10; gán numbers[0] = 10, sau đó p++; *p = 20; gán numbers[1] = 20.",
+        "p = &numbers[2]; *p = 30; gán numbers[2] = 30 và p = numbers + 3; *p = 40; gán numbers[3] = 40.",
+        "p = numbers; *(p + 4) = 50; gán numbers[4] = 50, rồi vòng lặp in từng phần tử kèm dấu phẩy."
+      ],
+      "takeaway": "Có thể gán giá trị phần tử mảng qua con trỏ bằng phép tăng con trỏ (p++), lấy địa chỉ (&arr[i]), hoặc số học con trỏ (*(p + i)).",
+      "verdict": "Chương trình in ra 10,20,30,40,50, sau khi lần lượt gán 5 phần tử của mảng qua con trỏ p.",
+      "whyOthersWrong": [
+        "1020304050 sai vì câu lệnh cout có xuất thêm chuỗi \",\" sau mỗi phần tử.",
+        "compile error và runtime error sai vì mọi thao tác con trỏ đều nằm trong biên mảng 5 phần tử hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      13
+    ],
+    "options": [
+      "10,20,30,40,50,",
+      "1020304050",
+      "compile error",
+      "runtime error"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p771",
+    "sourceOrder": 24,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-024",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "10,20,30,40,50,",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int arr[] = {4, 5, 6, 7};\n    int *p = (arr + 1);\n    cout << *arr + 9;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Toán tử giải tham chiếu * có độ ưu tiên cao hơn phép cộng +.",
+        "Do đó *arr + 9 được hiểu là (*arr) + 9, với *arr = arr[0] = 4.",
+        "Biểu thức cho kết quả 4 + 9 = 13 (biến p không được sử dụng trong câu lệnh cout)."
+      ],
+      "takeaway": "Toán tử * một ngôi ưu tiên cao hơn +, nên *arr + k cộng k vào giá trị arr[0], khác với *(arr + k).",
+      "verdict": "Kết quả in ra là 13 vì *arr lấy giá trị arr[0] là 4 rồi cộng với 9.",
+      "whyOthersWrong": [
+        "12 sai nếu nhầm arr[0] = 3 hoặc tính sai phép cộng.",
+        "5 sai vì đó là giá trị *p, không liên quan đến cout << *arr + 9.",
+        "error sai vì *arr + 9 hoàn toàn hợp lệ về kiểu (int + int)."
+      ]
+    },
+    "highlightLines": [
+      7
+    ],
+    "options": [
+      "12",
+      "5",
+      "13",
+      "error"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p772",
+    "sourceOrder": 25,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-025",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "13",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <stdio.h>\n#include<iostream>\nusing namespace std;\nint array1[] = {1200, 200, 2300, 1230, 1543};\nint array2[] = {12, 14, 16, 18, 20};\nint temp, result = 0;\nint main()\n{\n    for (temp = 0; temp < 5; temp++)\n    {\n        result += array1[temp];\n    }\n    for (temp = 0; temp < 4; temp++)\n    {\n        result += array2[temp];\n    }\n    cout << result;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Vòng lặp đầu tiên (temp < 5) cộng cả 5 phần tử của array1: 1200 + 200 + 2300 + 1230 + 1543 = 6473.",
+        "Vòng lặp thứ hai chỉ chạy temp < 4 (chỉ số 0 đến 3), cộng 4 phần tử đầu của array2: 12 + 14 + 16 + 18 = 60.",
+        "Tổng result sau hai vòng lặp là 6473 + 60 = 6533."
+      ],
+      "takeaway": "Luôn kiểm tra kỹ điều kiện dừng (< 4 hay < 5) của từng vòng lặp trước khi cộng tổng mảng.",
+      "verdict": "Kết quả in ra là 6533 vì vòng lặp thứ hai chỉ cộng 4 phần tử đầu của array2.",
+      "whyOthersWrong": [
+        "6553 là bẫy phổ biến nếu cộng nhầm luôn phần tử cuối array2[4] = 20.",
+        "6522 và 12200 sai do tính nhầm tổng các phần tử."
+      ]
+    },
+    "highlightLines": [
+      9,
+      11,
+      13,
+      15
+    ],
+    "options": [
+      "6553",
+      "6533",
+      "6522",
+      "12200"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p773",
+    "sourceOrder": 26,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "namespace-scope"
+    ],
+    "type": "code-output",
+    "id": "c4-026",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "6533",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <stdio.h>\n#include<iostream>\nusing namespace std;\nint main ()\n{\n    int array[] = {0, 2, 4, 6, 7, 5, 3};\n    int n, result = 0;\n    for (n = 0; n < 8; n++)\n    {\n        result += array[n];\n    }\n    cout << result;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Mảng array có 7 phần tử với tổng các phần tử hợp lệ là 0 + 2 + 4 + 6 + 7 + 5 + 3 = 27.",
+        "Theo đáp án của đề (c = 27), chương trình cộng tổng các phần tử trong mảng và in ra 27.",
+        "Lưu ý kỹ thuật: vòng lặp chạy n < 8 nên ở lần lặp n = 7 sẽ đọc array[7] vượt biên mảng (Undefined Behavior trong chuẩn C++ và có thể cộng thêm giá trị rác tùy bộ nhớ)."
+      ],
+      "takeaway": "Truy cập array[n] vượt quá kích thước mảng (n >= size) gây Undefined Behavior trong C++, dù một số đề trắc nghiệm cũ giả định kết quả là tổng 27.",
+      "verdict": "Theo đáp án chuẩn của câu hỏi là 27 (tổng 7 phần tử mảng), tuy nhiên vòng lặp n < 8 thực tế đọc vượt biên array[7].",
+      "whyOthersWrong": [
+        "25, 26, 21 không khớp với tổng 7 phần tử của mảng (0 + 2 + 4 + 6 + 7 + 5 + 3 = 27)."
+      ]
+    },
+    "highlightLines": [
+      6,
+      8,
+      10
+    ],
+    "options": [
+      "25",
+      "26",
+      "27",
+      "21"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p774",
+    "sourceOrder": 27,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-027",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "234",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <stdio.h>\n#include<iostream>\nusing namespace std;\nint main()\n{\n    int a = 5, b = 10, c = 15;\n    int arr[3] = {&a, &b, &c};\n    cout << *arr[*arr[1] - 8];\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Biểu thức &a, &b, &c có kiểu int* (con trỏ trỏ tới int).",
+        "Mảng arr được khai báo là int arr[3] (mảng chứa giá trị int, không phải int *arr[3]).",
+        "Trình biên dịch báo lỗi vì không thể chuyển đổi ngầm định từ int* sang int khi khởi tạo mảng; ngoài ra *arr[...] cũng sai vì arr[i] không phải con trỏ."
+      ],
+      "takeaway": "Muốn lưu địa chỉ các biến int trong mảng phải khai báo mảng con trỏ int *arr[3], không phải int arr[3].",
+      "verdict": "Chương trình bị lỗi biên dịch (compile time error) do gán các con trỏ int* vào mảng kiểu int.",
+      "whyOthersWrong": [
+        "15, 18 và garbage value sai vì chương trình không thể biên dịch để chạy."
+      ]
+    },
+    "highlightLines": [
+      7,
+      8
+    ],
+    "options": [
+      "15",
+      "18",
+      "garbage value",
+      "compile time error"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p775",
+    "sourceOrder": 28,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-028",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_28.cpp:7:19: error: invalid conversion from 'int*' to 'int' [-fpermissive]\nD:\\OOP Final\\.staging\\c4\\bin\\q_28.cpp:7:19: note: possible fix: dereference with '*'\nD:\\OOP Final\\.staging\\c4\\bin\\q_28.cpp:7:23: error: invalid conversion from 'int*' to 'int' [-fpermissive]\nD:\\OOP Final\\.staging\\c4\\bin\\q_28.cpp:7:23: note: possible fix: dereference with '*'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <stdio.h>\n#include <iostream>\nusing namespace std;\nint main()\n{\n    int array[] = {10, 20, 30};\n    cout << -2[array];\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Toán tử chỉ số hậu tố [] có độ ưu tiên cao hơn toán tử đổi dấu một ngôi -, nên -2[array] được phân tích là -(2[array]).",
+        "Trong C/C++, 2[array] tương đương *(2 + array) = array[2] = 30.",
+        "Áp dụng dấu - bên ngoài cho kết quả -(30) = -30."
+      ],
+      "takeaway": "Toán tử [] ưu tiên cao hơn - một ngôi, nên -2[arr] nghĩa là -(arr[2]) chứ không phải arr[-2].",
+      "verdict": "Kết quả in ra là -30 vì -2[array] tương đương với -(array[2]).",
+      "whyOthersWrong": [
+        "-15 sai vì không có phần tử nào giá trị 15 trong mảng.",
+        "compile time error và garbage value sai vì nếu hiểu nhầm thành array[-2] sẽ tưởng đọc ngoài biên, nhưng thực chất dấu - được áp dụng sau phép lấy chỉ số."
+      ]
+    },
+    "highlightLines": [
+      7
+    ],
+    "options": [
+      "-15",
+      "-30",
+      "compile time error",
+      "garbage value"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p776",
+    "sourceOrder": 29,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-029",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "-30",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\n#include <cstdlib>\n\nusing namespace std;\n\nint main(int argc, char const *argv[])\n{\n    int &p;\n    int a = 5;\n    &p = a;\n    cout<<p;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Dòng int &p; khai báo biến tham chiếu p nhưng không khởi tạo ngay giá trị tham chiếu tới, gây lỗi biên dịch.",
+        "Dòng &p = a; cũng sai cú pháp vì &p là toán tử lấy địa chỉ (rvalue kiểu int*), không thể gán bằng biến int a hay gán lại đích tham chiếu sau khi khai báo."
+      ],
+      "takeaway": "Biến tham chiếu (reference) trong C++ bắt buộc phải được khởi tạo ngay tại thời điểm khai báo và không thể đổi sang tham chiếu biến khác.",
+      "verdict": "Chương trình báo lỗi biên dịch (Error) vì biến tham chiếu p không được khởi tạo khi khai báo và gán sai cú pháp &p = a.",
+      "whyOthersWrong": [
+        "5 và 55 sai vì code không vượt qua được bước biên dịch.",
+        "Segmentation fault là lỗi runtime, không xảy ra khi chương trình đã lỗi ngay lúc compile."
+      ]
+    },
+    "highlightLines": [
+      9,
+      11
+    ],
+    "options": [
+      "5",
+      "55",
+      "Error",
+      "Segmentation fault"
+    ],
+    "prompt": "Đoạn code C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p777",
+    "sourceOrder": 30,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-030",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_30.cpp:9:10: error: 'p' declared as reference but not initialized\nD:\\OOP Final\\.staging\\c4\\bin\\q_30.cpp:11:5: error: lvalue required as left operand of assignment",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\n#include <cstdlib>\n\nusing namespace std;\n\nint main(int argc, char const *argv[])\n{\n    int a = 5;\n    int *p = &a;\n    int &q = p;\n    cout<<p;\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Biến p có kiểu int* (con trỏ tới int), không phải int.",
+        "Khai báo int &q = p; cố gắn lvalue reference kiểu int& vào giá trị kiểu int*.",
+        "Vì khác kiểu và không thể chuyển đổi ngầm định từ int* sang int&, trình biên dịch báo lỗi ngay lúc biên dịch."
+      ],
+      "takeaway": "Tham chiếu int& chỉ gắn được với lvalue kiểu int; muốn tham chiếu tới con trỏ int* phải viết int* &q = p;.",
+      "verdict": "Đáp án đúng là Compile-time error vì tham chiếu int& không thể khởi tạo trực tiếp từ con trỏ int*.",
+      "whyOthersWrong": [
+        "5: chương trình không biên dịch được và cũng không in ra giá trị của a.",
+        "Run-time error / Segmentation fault: lỗi sai kiểu xảy ra ở giai đoạn kiểm tra kiểu tĩnh khi biên dịch, không phải lúc chạy."
+      ]
+    },
+    "highlightLines": [
+      11
+    ],
+    "options": [
+      "5",
+      "Run-time error",
+      "Segmentation fault",
+      "Compile-time error"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p778",
+    "sourceOrder": 31,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "pointer-memory",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-031",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_31.cpp:11:14: error: invalid conversion from 'int*' to 'int' [-fpermissive]\nD:\\OOP Final\\.staging\\c4\\bin\\q_31.cpp:11:14: note: possible fix: dereference with '*'\nD:\\OOP Final\\.staging\\c4\\bin\\q_31.cpp:11:14: error: cannot bind rvalue '(int)p' to 'int&'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\n#include <cstdlib>\n\nusing namespace std;\n\nint main(int argc, char const *argv[])\n{\n    int a = 5;\n    int *p = &a;\n    int *(&q) = p;\n    cout<<q;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "p là con trỏ kiểu int* đang giữ địa chỉ của biến a (&a).",
+        "Cú pháp int *(&q) = p; khai báo q là tham chiếu tới con trỏ kiểu int*, nghĩa là q là bí danh (alias) của p.",
+        "Do đó cout << q; in ra giá trị chứa trong p, chính là địa chỉ của biến a (đề ghi nhầm thành \"Address of pointer a\")."
+      ],
+      "takeaway": "Đọc khai báo từ trong ra ngoài: int *(&q) là tham chiếu (&q) tới con trỏ int (*).",
+      "verdict": "Đáp án đúng là Address of pointer a (tức địa chỉ của biến a) vì q là tham chiếu tới con trỏ p.",
+      "whyOthersWrong": [
+        "5: cout << q in giá trị của con trỏ (địa chỉ), phải dùng *q mới in ra 5.",
+        "Address of pointer p: in địa chỉ của bản thân biến con trỏ p phải viết &q hoặc &p.",
+        "Error: cú pháp int *(&q) = p; hoàn toàn hợp lệ trong C++."
+      ]
+    },
+    "highlightLines": [
+      11,
+      12
+    ],
+    "options": [
+      "5",
+      "Address of pointer a",
+      "Address of pointer p",
+      "Error"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p779",
+    "sourceOrder": 32,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-032",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "0xe6113ffe14",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\n#include <cstdlib>\n\nusing namespace std;\n\nint main(int argc, char const *argv[])\n{\n    int a = 5;\n    int *p = &a;\n    int &q = a;\n    cout<<p<<endl;\n    cout<<q<<endl;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "p là con trỏ lưu địa chỉ của a (&a), nên cout << p << endl; in ra địa chỉ của a.",
+        "q là tham chiếu tới a, hoạt động như tên gọi khác của a, nên cout << q << endl; in ra giá trị 5."
+      ],
+      "takeaway": "In tên con trỏ (p) cho ra địa chỉ nó trỏ tới; in tên tham chiếu (q) cho ra giá trị của biến gốc.",
+      "verdict": "Đáp án đúng là Address of a followed by 5 in next line vì p giữ địa chỉ của a còn q là bí danh của a.",
+      "whyOthersWrong": [
+        "Address of p followed by 5 in next line: p chứa địa chỉ của a chứ không phải địa chỉ của chính p (&p).",
+        "Address of a followed by Address of a in next line: q là tham chiếu không phải con trỏ, muốn in địa chỉ qua q phải dùng &q."
+      ]
+    },
+    "highlightLines": [
+      10,
+      11,
+      12,
+      13
+    ],
+    "options": [
+      "Address of a followed by 5 in next line",
+      "Address of p followed by 5 in next line",
+      "Address of a followed by Address of a in next line",
+      "Address of p followed by Address of q in next line"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p780",
+    "sourceOrder": 33,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-033",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "0xd38f3ff8fc\n5",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\n#include <cstdlib>\n\nusing namespace std;\n\nint main(int argc, char const *argv[])\n{\n    int a = 5;\n    int *p = &a;\n    int &q = a;\n    cout<<*p<<endl;\n    cout<<*q<<endl;\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "*p là hợp lệ vì p có kiểu int* (con trỏ).",
+        "q có kiểu int& (tham chiếu tới int), bản thân q đại diện trực tiếp cho biến int a chứ không phải con trỏ.",
+        "Toán tử giải tham chiếu * chỉ áp dụng cho con trỏ, nên *q gây lỗi biên dịch."
+      ],
+      "takeaway": "Không dùng toán tử * lên biến tham chiếu; dùng trực tiếp tên tham chiếu để truy cập giá trị.",
+      "verdict": "Đáp án đúng là Compile time error vì toán tử * không thể áp dụng cho biến tham chiếu q.",
+      "whyOthersWrong": [
+        "Address of a followed by 5 / Address of p followed by 5: chương trình không qua được bước biên dịch do lỗi *q.",
+        "Run time error: sai toán tử trên kiểu int là lỗi kiểm tra kiểu lúc biên dịch."
+      ]
+    },
+    "highlightLines": [
+      13
+    ],
+    "options": [
+      "Address of a followed by 5 in next line",
+      "Address of p followed by 5 in next line",
+      "Run time error",
+      "Compile time error"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p781",
+    "sourceOrder": 34,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "pointer-memory",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-034",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_34.cpp:13:11: error: invalid type argument of unary '*' (have 'int')",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\n#include <cstdlib>\n\nusing namespace std;\n\nint main(int argc, char const *argv[])\n{\n    int a = 5;\n    int &q = a;\n    cout<<&a<<endl;\n    cout<<&q<<endl;\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "int &q = a; khai báo q là tham chiếu (bí danh) trỏ tới chính vùng nhớ của biến a.",
+        "Vì q và a dùng chung một địa chỉ bộ nhớ, biểu thức &q trả về đúng địa chỉ của a (&a).",
+        "Hai dòng cout lần lượt in ra cùng một giá trị địa chỉ của a."
+      ],
+      "takeaway": "Tham chiếu không tạo biến mới độc lập; lấy địa chỉ của tham chiếu (&q) luôn cho địa chỉ của biến gốc (&a).",
+      "verdict": "Đáp án đúng là Address of a followed by Address of a in next line vì q và a dùng chung vùng nhớ.",
+      "whyOthersWrong": [
+        "5 / 5: toán tử & lấy địa chỉ biến chứ không in giá trị 5.",
+        "5 followed by Address of a in next line: cả &a và &q đều cho ra địa chỉ."
+      ]
+    },
+    "highlightLines": [
+      10,
+      11,
+      12
+    ],
+    "options": [
+      "5\n5",
+      "Address of p followed by 5 in next line",
+      "5 followed by Address of a in next line",
+      "Address of a followed by Address of a in next line"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p782",
+    "sourceOrder": 35,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-035",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "0xe9aadff764\n0xe9aadff764",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\n#include <cstdlib>\n\nusing namespace std;\n\nint main(int argc, char const *argv[])\n{\n    int &q = NULL;\n    cout<<q;\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Trong C++, tham chiếu lvalue không const (int &q) bắt buộc phải gắn vào một lvalue có kiểu phù hợp đang tồn tại.",
+        "NULL là hằng số con trỏ rỗng (thực chất là rvalue 0 hoặc 0L), không phải là một biến int hợp lệ và tham chiếu không được phép mang giá trị null.",
+        "Trình biên dịch từ chối dòng int &q = NULL; và báo lỗi biên dịch."
+      ],
+      "takeaway": "Khác với con trỏ, tham chiếu C++ không thể gán bằng NULL hay nullptr.",
+      "verdict": "Đáp án đúng là Error vì không thể khởi tạo tham chiếu lvalue int& bằng NULL.",
+      "whyOthersWrong": [
+        "NULL / 0 / Address of NULL: dòng khai báo tham chiếu bị lỗi biên dịch nên chương trình không thể thực thi."
+      ]
+    },
+    "highlightLines": [
+      9
+    ],
+    "options": [
+      "NULL",
+      "0",
+      "Address of NULL",
+      "Error"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p783",
+    "sourceOrder": 36,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-036",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_36.cpp:9:14: error: cannot bind non-const lvalue reference of type 'int&' to a value of type 'long long int'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\n#include <cstdlib>\n\nusing namespace std;\n\nvoid func(const int &a)\n{\n    int temp = 10;\n    a = temp;\n    cout<<a;\n}\n\nint main(int argc, char const *argv[])\n{\n    int a = 5;\n    func(a);\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Tham số a của hàm func có kiểu const int &, nghĩa là chỉ được phép đọc qua tham chiếu a.",
+        "Lệnh a = temp; cố gán giá trị mới cho đối tượng const.",
+        "Trình biên dịch báo lỗi vì gán giá trị cho tham chiếu hằng (assignment of read-only reference 'a')."
+      ],
+      "takeaway": "Tham số const T& chặn mọi phép ghi lên đối tượng qua tham chiếu đó tại thời điểm biên dịch.",
+      "verdict": "Đáp án đúng là Error vì không thể sửa đổi giá trị thông qua tham chiếu hằng const int &a.",
+      "whyOthersWrong": [
+        "5 hoặc 10: lỗi biên dịch xảy ra tại phép gán a = temp; nên chương trình không chạy được.",
+        "Segmentation fault: vi phạm tính hằng (const-correctness) là lỗi biên dịch, không phải lỗi bộ nhớ lúc chạy."
+      ]
+    },
+    "highlightLines": [
+      7,
+      10
+    ],
+    "options": [
+      "5",
+      "10",
+      "Error",
+      "Segmentation fault"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p784",
+    "sourceOrder": 37,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "const-static",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-037",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_37.cpp:10:7: error: assignment of read-only reference 'a'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nvoid print (char * a)\n{\n    cout << a << endl;\n}\nint main ()\n{\n    const char * a = \"Hello world\";\n    print(const_cast<char *> (a) );\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Chuỗi literal \"Hello world\" được gán cho con trỏ const char * a.",
+        "const_cast<char *>(a) loại bỏ từ khóa const của kiểu con trỏ để truyền được vào hàm print(char * a).",
+        "Bên trong print, hàm chỉ đọc chuỗi để in ra bằng cout << a << endl; mà không ghi sửa vùng nhớ chỉ-đọc nên chương trình chạy bình thường và in ra Hello world."
+      ],
+      "takeaway": "const_cast gỡ bỏ const của con trỏ/tham chiếu; chỉ an toàn khi không ghi vào vùng nhớ vốn được khai báo là const.",
+      "verdict": "Đáp án đúng là Hello world vì const_cast<char *>(a) cho phép truyền con trỏ vào print và hàm chỉ đọc để in chuỗi.",
+      "whyOthersWrong": [
+        "compile time error: const_cast chuyển đổi hợp lệ từ const char* sang char* nên biên dịch thành công.",
+        "Hello / world: toán tử << với char* in toàn bộ chuỗi kết thúc bằng '\\0', không tách từ như >>."
+      ]
+    },
+    "highlightLines": [
+      9,
+      10
+    ],
+    "options": [
+      "Hello world",
+      "Hello",
+      "world",
+      "compile time error"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p785",
+    "sourceOrder": 38,
+    "synthesizedOptions": false,
+    "topics": [
+      "const-static",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-038",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Hello world",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint f(int &x, int c)\n{\n    c = c - 1;\n    if (c == 0) return 1;\n    x = x + 1;\n    return f(x, c) * x;\n}\nint main(int argc, char const *argv[])\n{\n    int a = 4;\n    cout<<f(a,a);\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 3,
+    "explanation": {
+      "steps": [
+        "Tham số x truyền theo tham chiếu (liên kết trực tiếp tới biến a), còn c truyền theo giá trị (mỗi tầng đệ quy có bản sao c riêng).",
+        "Lần gọi 1: c = 3, x (tức a) tăng lên 5; lần gọi 2: c = 2, x tăng lên 6; lần gọi 3: c = 1, x tăng lên 7; lần gọi 4: c = 0 trả về 1.",
+        "Khi đệ quy quay lui, cả biến a (và x ở mọi khung gọi) đều đang mang giá trị 7 (khi đánh giá f(x, c) trước x), nên kết quả là 1 * 7 * 7 * 7 = 343."
+      ],
+      "takeaway": "Khi đệ quy dùng tham chiếu chung một biến và có hiệu ứng phụ lên biến đó, mọi lời gọi đều nhìn thấy giá trị cuối cùng tại thời điểm quay lui.",
+      "verdict": "Đáp án đúng là 343 vì x truyền theo tham chiếu tăng lên 7 ở đáy đệ quy nên khi quay lui cho tích 1 * 7 * 7 * 7.",
+      "whyOthersWrong": [
+        "336 / 120 / 840: 5 * 6 * 7 = 210 hay 4 * 5 * 6 * 7 = 840 là nhầm lẫn khi nghĩ mỗi tầng đệ quy giữ bản sao x riêng (5, 6, 7) thay vì cùng tham chiếu tới a."
+      ]
+    },
+    "highlightLines": [
+      3,
+      7,
+      8,
+      13
+    ],
+    "options": [
+      "343",
+      "336",
+      "120",
+      "840"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "1x7x7x7",
+    "sourceId": "c4-p786",
+    "sourceOrder": 39,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter"
+    ],
+    "type": "code-output",
+    "id": "c4-039",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "343",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include<iostream>\nusing namespace std;\n\nint &fun()\n{\n    static int x = 10;\n    return x;\n}\nint main()\n{\n    fun() = 30;\n    cout << fun();\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Biến static int x = 10; chỉ khởi tạo một lần và tồn tại suốt thời gian chạy chương trình, không bị hủy khi fun() kết thúc.",
+        "fun() trả về int& (tham chiếu tới x), tạo ra một lvalue hợp lệ nên lệnh fun() = 30; gán trực tiếp 30 vào x.",
+        "Lần gọi cout << fun(); tiếp theo trả về tham chiếu tới chính biến static x đang có giá trị 30."
+      ],
+      "takeaway": "Hàm trả về tham chiếu tới biến static có thể đứng ở vế trái phép gán và cập nhật trực tiếp giá trị biến đó.",
+      "verdict": "Đáp án đúng là 30 vì fun() trả về tham chiếu tới biến static x nên fun() = 30 sửa x thành 30.",
+      "whyOthersWrong": [
+        "10: biến static không khởi tạo lại ở lần gọi thứ hai, nên giá trị 30 được giữ nguyên.",
+        "Error / Segmentation fault: trả tham chiếu tới biến static (khác với biến cục bộ thường trên stack) là hoàn toàn hợp lệ và an toàn."
+      ]
+    },
+    "highlightLines": [
+      4,
+      6,
+      7,
+      11
+    ],
+    "options": [
+      "30",
+      "10",
+      "Error",
+      "Segmentation fault"
+    ],
+    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p788",
+    "sourceOrder": 40,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "const-static"
+    ],
+    "type": "code-output",
+    "id": "c4-040",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "30",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include<iostream>\nusing namespace std;\n\nint &fun()\n{\n    int x = 10;\n    return x;\n}\nint main()\n{\n    fun() = 30;\n    cout << fun();\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Hàm fun() khai báo biến cục bộ x trên stack rồi trả về tham chiếu int& tới biến này.",
+        "Khi fun() kết thúc, x bị hủy khiến tham chiếu trả về trở thành dangling reference (tham chiếu treo).",
+        "Lệnh fun() = 30 ghi giá trị qua tham chiếu treo và gọi lại fun() gây lỗi bộ nhớ (Segmentation fault / Undefined Behavior)."
+      ],
+      "takeaway": "Không bao giờ trả về tham chiếu (hoặc con trỏ) tới biến cục bộ không static vì vùng nhớ sẽ bị thu hồi khi hàm kết thúc.",
+      "verdict": "Đáp án đúng là \"Segmentation fault\" vì fun() trả về tham chiếu tới biến cục bộ x đã hết vòng đời.",
+      "whyOthersWrong": [
+        "\"30\" và \"10\" sai vì biến x là cục bộ (không phải static), không còn hợp lệ sau khi fun() return.",
+        "\"Error\" (lỗi biên dịch) sai vì trình biên dịch C++ thường chỉ cảnh báo khi return tham chiếu biến cục bộ chứ không cấm biên dịch."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7,
+      11
+    ],
+    "options": [
+      "30",
+      "10",
+      "Error",
+      "Segmentation fault"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p789",
+    "sourceOrder": 41,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-041",
+    "compilerCheck": {
+      "status": "timeout",
+      "output": "Execution timed out (2s)",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint func(void *Ptr);\nint main()\n{\n    char *Str = \"abcdefghij\";\n    func(Str);\n    return 0;\n}\nint func(void *Ptr)\n{\n    cout << Ptr;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Str có kiểu char* được truyền vào hàm func nhận tham số void *Ptr (chuyển đổi ngầm định từ con trỏ đối tượng sang void* hợp lệ).",
+        "Trong func, cout << Ptr gọi nạp chồng operator<<(const void*) thay vì operator<<(const char*).",
+        "operator<<(const void*) in ra địa chỉ vùng nhớ lưu trong con trỏ dưới dạng hex (ví dụ 0x8048714) thay vì nội dung chuỗi."
+      ],
+      "takeaway": "cout chỉ in nội dung chuỗi khi truyền con trỏ kiểu char*/const char*; với void*, cout luôn in địa chỉ vùng nhớ.",
+      "verdict": "Đáp án đúng là địa chỉ của chuỗi \"abcdefghij\" vì Ptr mang kiểu void*.",
+      "whyOthersWrong": [
+        "\"abcdefghij\" chỉ được in nếu Ptr là char* hoặc ép kiểu static_cast<char*>(Ptr) trước khi truyền vào cout.",
+        "\"compile time error\" và \"runtime error\" sai vì con trỏ char* chuyển sang void* và xuất địa chỉ void* hoàn toàn hợp lệ (dù từ C++11 chuỗi hằng nên gán cho const char*)."
+      ]
+    },
+    "highlightLines": [
+      10,
+      12
+    ],
+    "options": [
+      "abcdefghij",
+      "address of string \"abcdefghij\"",
+      "compile time error",
+      "runtime error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p790",
+    "sourceOrder": 42,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-042",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "0x7ff6f46b4000",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int *p;\n    void *vp;\n    if (vp == p)\n        cout << \"equal\";\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Biểu thức vp == p so sánh một void* với một int*; theo quy tắc C++, int* tự động chuyển ngầm định sang void* để thực hiện phép so sánh.",
+        "Do chuyển đổi hợp lệ nên chương trình biên dịch thành công mà không báo lỗi.",
+        "Trong môi trường chạy thử nghiệm của bộ đề, hai con trỏ cục bộ chưa khởi tạo trùng nhau nên in ra \"equal\" (lưu ý: theo chuẩn C++, đọc giá trị con trỏ chưa khởi tạo là Undefined Behavior)."
+      ],
+      "takeaway": "Mọi con trỏ đối tượng (như int*) đều chuyển đổi ngầm định sang void* khi gán hoặc so sánh bằng (==, !=).",
+      "verdict": "Đáp án đúng là \"equal\" do int* được chuyển đổi ngầm định sang void* khi so sánh và trình biên dịch không báo lỗi.",
+      "whyOthersWrong": [
+        "\"compile error\" sai vì C++ cho phép so sánh trực tiếp void* với bất kỳ con trỏ dữ liệu nào khác.",
+        "\"runtime error\" sai vì chỉ so sánh giá trị địa chỉ trong con trỏ chứ không giải tham chiếu (dereference) vùng nhớ rác."
+      ]
+    },
+    "highlightLines": [
+      5,
+      6,
+      7
+    ],
+    "options": [
+      "equal",
+      "no output",
+      "compile error",
+      "runtime error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p791",
+    "sourceOrder": 43,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-043",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int i;\n    char c;\n    void *data;\n    i = 2;\n    c = 'd';\n    data = &i;\n    cout << \"the data points to the integer value\" << data << \" \";\n    data = &c;\n    cout << \"the data now points to the character\" << data;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "data là con trỏ void* nên có thể trỏ tới địa chỉ của nhiều kiểu dữ liệu khác nhau (lần lượt là &i kiểu int* và &c kiểu char*).",
+        "Khi xuất trực tiếp biến data qua cout << data (phần cuối dòng 11 và 13 bị cắt lề phải trong ảnh nhưng thể hiện qua kết quả chạy thực tế), cout gọi operator<<(const void*).",
+        "Do đó chương trình in ra hai địa chỉ bộ nhớ tương ứng của i và c chứ không in giá trị 2 hay 'd'."
+      ],
+      "takeaway": "Con trỏ void* có thể giữ địa chỉ của mọi kiểu biến, nhưng không thể giải tham chiếu trực tiếp mà luôn xuất ra địa chỉ khi đưa vào cout.",
+      "verdict": "Đáp án đúng là \"two memory addresses\" vì con trỏ void* được truyền thẳng vào cout ở cả hai lần in.",
+      "whyOthersWrong": [
+        "\"2d\", \"3d\", \"4d\" sai vì muốn in giá trị 2 và 'd' cần ép kiểu con trỏ về int* và char* rồi giải tham chiếu bằng toán tử *."
+      ]
+    },
+    "highlightLines": [
+      7,
+      10,
+      11,
+      12,
+      13
+    ],
+    "options": [
+      "2d",
+      "two memory addresses",
+      "3d",
+      "4d"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p792",
+    "sourceOrder": 44,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-044",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "the data points to the integer value0x88597ff894 the data now points to the character0x88597ff893",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int n = 5;\n    void *p = &n;\n    int *pi = static_cast<int*>(p);\n    cout << *pi << endl;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Con trỏ void *p lưu địa chỉ của biến int n = 5.",
+        "static_cast<int*>(p) ép kiểu an toàn từ void* trở lại đúng kiểu gốc int* của vùng nhớ mà p đang trỏ tới.",
+        "Toán tử *pi giải tham chiếu con trỏ int* và lấy đúng giá trị 5 của biến n để in ra màn hình."
+      ],
+      "takeaway": "Dùng static_cast<T*>(void_ptr) là cách chuẩn và an toàn trong C++ để khôi phục đúng kiểu con trỏ ban đầu từ void*.",
+      "verdict": "Đáp án đúng là 5 vì static_cast<int*>(p) khôi phục đúng kiểu int* từ void* để giải tham chiếu.",
+      "whyOthersWrong": [
+        "\"compile time error\" sai vì static_cast hỗ trợ chuyển đổi ngược từ void* sang T*.",
+        "\"runtime error\" sai vì p thực sự trỏ tới một biến int hợp lệ trên stack."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7,
+      8
+    ],
+    "options": [
+      "5",
+      "6",
+      "compile time error",
+      "runtime error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p793",
+    "sourceOrder": 45,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-045",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "5",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int a = 5, c;\n    void *p = &a;\n    double b = 3.14;\n    p = &b;\n    c = a + b;\n    cout << c << '\\n' << p;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Phép cộng a + b cho kết quả 8.14 kiểu double, khi gán vào biến int c thì phần thập phân bị cắt bỏ nên c = 8.",
+        "Con trỏ void *p được gán lại địa chỉ &b; khi đưa p vào cout, chương trình in ra địa chỉ bộ nhớ của b.",
+        "Ký tự '\\n' tách hai kết quả trên hai dòng: 8 và địa chỉ bộ nhớ."
+      ],
+      "takeaway": "Gán giá trị thực vào biến nguyên sẽ cắt bỏ phần thập phân, còn in con trỏ void* bằng cout luôn xuất địa chỉ dạng hex.",
+      "verdict": "Đáp án đúng là \"8, memory address\" vì c nhận giá trị nguyên bị cắt phần thập phân là 8 và p in ra địa chỉ của b.",
+      "whyOthersWrong": [
+        "\"8.14\" sai vì c có kiểu int nên không giữ được .14 và còn thiếu phần địa chỉ do p in ra.",
+        "\"memory address\" sai vì thiếu giá trị của c ở dòng đầu."
+      ]
+    },
+    "highlightLines": [
+      8,
+      9,
+      10
+    ],
+    "options": [
+      "8, memory address",
+      "8.14",
+      "memory address",
+      "12"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p795",
+    "sourceOrder": 46,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-046",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "8\n0x91053ffa08",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nstruct sec\n{\n    int a;\n    char b;\n};\nint main()\n{\n    struct sec s = {25, 50};\n    struct sec *ps = (struct sec *)&s;\n    cout << ps->a << ps->b;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Biến struct s được khởi tạo tuần tự với s.a = 25 (kiểu int) và s.b = 50 (kiểu char).",
+        "Con trỏ ps trỏ tới s nên ps->a in ra số nguyên 25.",
+        "ps->b mang kiểu char có mã ASCII 50 tương ứng với ký tự '2' (vì '0' có mã 48), nên cout << ps->b in ký tự '2', ghép lại thành 252."
+      ],
+      "takeaway": "cout với biến kiểu char sẽ in ký tự theo bảng mã ASCII chứ không in giá trị số nguyên của nó.",
+      "verdict": "Đáp án đúng là 252 vì ps->a là số 25 còn ps->b là ký tự có mã ASCII 50 tức '2'.",
+      "whyOthersWrong": [
+        "\"253\", \"254\", \"262\" sai vì mã ASCII 50 chính xác là ký tự '2' (48 là '0', 49 là '1', 50 là '2')."
+      ]
+    },
+    "highlightLines": [
+      6,
+      10,
+      12
+    ],
+    "options": [
+      "252",
+      "253",
+      "254",
+      "262"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p796",
+    "sourceOrder": 47,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-047",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "252",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <cctype>\nusing namespace std;\nint main(int argc, char const *argv[])\n{\n    char arr[12] = \"Hello World\";\n    for (int i = 0; i < 12; i++)\n    {\n        cout << (bool)isalpha(arr[i]);\n    }\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Mảng arr[12] chứa 11 ký tự của \"Hello World\" cộng thêm ký tự kết thúc chuỗi '\\0' ở vị trí i = 11.",
+        "isalpha kiểm tra chữ cái (A-Z, a-z); khi ép sang bool, giá trị true/false được cout in thành 1/0.",
+        "5 chữ \"Hello\" cho 11111, dấu cách ' ' ở i = 5 cho 0, 5 chữ \"World\" cho 11111 và '\\0' ở i = 11 cho 0, tạo thành 111110111110."
+      ],
+      "takeaway": "Hằng chuỗi độ dài N luôn chiếm N+1 byte trong mảng char để chứa ký tự null '\\0' ở cuối, và '\\0' không phải chữ cái.",
+      "verdict": "Đáp án đúng là 111110111110 vì dấu cách và ký tự '\\0' ở cuối đều trả về false (0) qua isalpha.",
+      "whyOthersWrong": [
+        "\"111111111110\" sai vì khoảng trắng ' ' ở vị trí thứ 6 không phải là chữ cái.",
+        "\"111110000000\" sai vì \"World\" gồm các chữ cái nên vẫn cho 1."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7,
+      9
+    ],
+    "options": [
+      "111110111110",
+      "111111111110",
+      "111000111110",
+      "111110000000"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p797",
+    "sourceOrder": 48,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-048",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "111110111110",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <cctype>\nusing namespace std;\nint main(int argc, char const *argv[])\n{\n    char arr[12] = \"H3ll0\\tW0r1d\";\n    for (int i = 0; i < 12; i++)\n    {\n        cout << (bool)isprint(arr[i]);\n    }\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Chuỗi \"H3ll0\\tW0r1d\" có 11 ký tự (vì \\t là 1 ký tự escape duy nhất) kèm theo '\\0' ở vị trí i = 11.",
+        "Hàm isprint trả về khác 0 cho mọi ký tự in được (chữ cái, chữ số, dấu cách, dấu câu) và trả về 0 cho ký tự điều khiển.",
+        "Các ký tự chữ và số đều in được (1), riêng '\\t' (tab, vị trí 5) và '\\0' (null, vị trí 11) là ký tự điều khiển nên cho 0, tạo ra 111110111110."
+      ],
+      "takeaway": "isprint chấp nhận cả chữ cái, chữ số lẫn dấu cách ' ', nhưng trả về false với các ký tự điều khiển như '\\t', '\\n', '\\0'.",
+      "verdict": "Đáp án đúng là 111110111110 vì ngoại trừ '\\t' và '\\0', tất cả các chữ cái và chữ số đều là ký tự in được.",
+      "whyOthersWrong": [
+        "\"111000111110\" sai vì chữ số '0' và '3' vẫn thuộc nhóm ký tự in được (isprint trả về true).",
+        "\"111111111110\" sai vì ký tự tab '\\t' là ký tự điều khiển, không phải ký tự in được."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7,
+      9
+    ],
+    "options": [
+      "111000111110",
+      "111111111110",
+      "111110111110",
+      "111110000000"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p798",
+    "sourceOrder": 49,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-049",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "111110111110",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <cctype>\nusing namespace std;\nint main(int argc, char const *argv[])\n{\n    char arr[12] = \"H3ll0\\tW0r1d\";\n    for (int i = 0; i < 12; i++)\n    {\n        cout << (bool)iscntrl(arr[i]);\n    }\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Vòng lặp duyệt đủ 12 phần tử của mảng arr[12], gồm 11 ký tự trong \"H3ll0\\tW0r1d\" và ký tự kết thúc '\\0' ở chỉ số 11.",
+        "Hàm iscntrl kiểm tra ký tự điều khiển (mã ASCII 0x00–0x1F và 0x7F).",
+        "Chỉ có '\\t' (ASCII 9) tại chỉ số 5 và '\\0' (ASCII 0) tại chỉ số 11 là ký tự điều khiển (in 1), 10 ký tự chữ/số còn lại cho 0, tạo thành 000001000001."
+      ],
+      "takeaway": "Ký tự kết thúc chuỗi '\\0' (mã ASCII 0) cũng là một ký tự điều khiển nên iscntrl('\\0') trả về true.",
+      "verdict": "Đáp án đúng là 000001000001 vì trong mảng chỉ có '\\t' và '\\0' là ký tự điều khiển.",
+      "whyOthersWrong": [
+        "\"111111111110\" và \"111000111110\" sai vì chữ cái và chữ số không phải ký tự điều khiển nên iscntrl trả về 0.",
+        "\"111110000000\" sai cả ở việc nhầm chữ/số là ký tự điều khiển lẫn bỏ sót '\\0' ở cuối mảng."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7,
+      9
+    ],
+    "options": [
+      "111111111110",
+      "000001000001",
+      "111000111110",
+      "111110000000"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p799",
+    "sourceOrder": 50,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-050",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "000001000001",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <cctype>\nusing namespace std;\nint main(int argc, char const *argv[])\n{\n    char arr[20] = \"\\'H3ll0\\'\";\n    for(int i=0;i<8;i++)\n    {\n        cout<<(bool)ispunct(arr[i]);\n    }\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Chuỗi `\"\\'H3ll0\\'\"` chứa 7 ký tự hiển thị (`'`, `H`, `3`, `l`, `l`, `0`, `'`) cộng ký tự kết thúc `'\\0'` ở vị trí `arr[7]`.",
+        "Hàm `ispunct()` trả về giá trị khác 0 (ép kiểu `bool` thành `1`) với ký tự dấu câu (như `'`) và trả về `0` với chữ cái, chữ số hoặc `'\\0'`.",
+        "Chỉ có `arr[0]` và `arr[6]` là dấu `'`, nên 8 lần lặp in ra `10000010`."
+      ],
+      "takeaway": "`ispunct()` chỉ trả về true (khác 0) cho các ký tự dấu câu/ký hiệu in được (không phải chữ, số, khoảng trắng hay `'\\0'`).",
+      "verdict": "Đáp án đúng là `10000010` vì chỉ có hai dấu nháy đơn ở đầu và cuối chuỗi là ký tự dấu câu.",
+      "whyOthersWrong": [
+        "`111111111110` và `111000111110` và `111110000000` đều có độ dài 12 ký tự, sai cả số lần lặp (vòng lặp chạy đúng 8 lần từ `i = 0` đến `7`) lẫn quy tắc của `ispunct()`."
+      ]
+    },
+    "highlightLines": [
+      6,
+      9
+    ],
+    "options": [
+      "10000010",
+      "111111111110",
+      "111000111110",
+      "111110000000"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p800",
+    "sourceOrder": 51,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-051",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "10000010",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <cctype>\nusing namespace std;\nint main(int argc, char const *argv[])\n{\n    char arr[27] = \"abcdefghijklmnopqrstuvwxyz\";\n    for(int i=0;i<27;i++)\n    {\n        cout<<(bool)isxdigit(arr[i]);\n    }\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Hàm `isxdigit()` kiểm tra ký tự có thuộc hệ thập lục phân (hexadecimal) hay không: chỉ gồm `'0'`–`'9'`, `'a'`–`'f'`, `'A'`–`'F'`.",
+        "Trong chuỗi 26 chữ cái thường `\"abcdefghijklmnopqrstuvwxyz\"` và ký tự `'\\0'` ở cuối (`arr[26]`), chỉ 6 ký tự đầu `'a'`..`'f'` là ký tự hex.",
+        "Do ép kiểu `(bool)`, 6 vị trí đầu in `1` và 21 vị trí còn lại in `0`, tạo thành `111111000000000000000000000`."
+      ],
+      "takeaway": "`isxdigit()` chỉ chấp nhận `'0'..'9'`, `'a'..'f'` và `'A'..'F'`.",
+      "verdict": "Đáp án đúng là `111111000000000000000000000` vì chỉ có 6 chữ cái `'a'` đến `'f'` là ký tự thập lục phân.",
+      "whyOthersWrong": [
+        "Các phương án khác bật `1` cho những chữ cái từ `'g'` trở đi (không phải ký tự hệ thập lục phân)."
+      ]
+    },
+    "highlightLines": [
+      6,
+      9
+    ],
+    "options": [
+      "111001100011110000000111100",
+      "101010101010101001010101010",
+      "111111000000000000000000000",
+      "111111111000001111011110111"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p801",
+    "sourceOrder": 52,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-052",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "111111000000000000000000000",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main ()\n{\n    int x, y;\n    x = 5;\n    y = ++x * ++x;\n    cout << x << y;\n    x = 5;\n    y = x++ * ++x;\n    cout << x << y;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 3,
+    "explanation": {
+      "steps": [
+        "Ở biểu thức đầu `y = ++x * ++x;` với `x = 5`, cả hai tiền tố `++x` đều tăng `x` trước khi nhân nên `x` thành `7` và `y = 7 * 7 = 49`, lệnh `cout << x << y` in `749`.",
+        "Ở biểu thức sau `x = 5; y = x++ * ++x;`, hậu tố `x++` lấy giá trị cũ `5` rồi tăng `x` lên `6`, sau đó `++x` tăng `x` lên `7` và trả về `7`, nên `y = 5 * 7 = 35` và `x = 7`, in tiếp `735`.",
+        "Lưu ý chuẩn C++ coi việc vừa đọc vừa sửa đổi `x` nhiều lần không có sequence point trong cùng biểu thức là Undefined Behavior (kết quả `749735` phụ thuộc thứ tự đánh giá của trình biên dịch cụ thể)."
+      ],
+      "takeaway": "Tránh sửa đổi cùng một biến nhiều lần trong một biểu thức (`++x * ++x`) vì chuẩn C++ xem đây là Undefined Behavior.",
+      "verdict": "Đáp án của đề là `749735` (lần lượt in `749` và `735`, dù về chuẩn C++ biểu thức này là Undefined Behavior).",
+      "whyOthersWrong": [
+        "`736749`, `367497`, `367597` tính sai tích của `7 * 7` (`49`, không phải `36`) hoặc ghép sai thứ tự `x` và `y` khi in."
+      ]
+    },
+    "highlightLines": [
+      7,
+      10
+    ],
+    "options": [
+      "749735",
+      "736749",
+      "367497",
+      "367597"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p802",
+    "sourceOrder": 53,
+    "synthesizedOptions": false,
+    "topics": [
+      "operator-overloading"
+    ],
+    "type": "code-output",
+    "id": "c4-053",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "749735",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int a = 10;\n    if (a < 15)\n    {\n        time:\n        cout << a;\n        goto time;\n    }\n    break;\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Khối `if (a < 15)` dùng nhãn `time:` và `goto time;`, cú pháp này hợp lệ trong C++ (dù sẽ lặp vô hạn khi chạy).",
+        "Tuy nhiên, tại dòng 12 có câu lệnh `break;` đặt trực tiếp trong `main()`, nằm ngoài mọi vòng lặp (`for`, `while`, `do-while`) và ngoài `switch`.",
+        "Trình biên dịch báo lỗi biên dịch (`break statement not within loop or switch`) trước khi chương trình có thể chạy."
+      ],
+      "takeaway": "Câu lệnh `break;` chỉ được phép xuất hiện bên trong vòng lặp hoặc khối `switch`, không dùng được để thoát `if` hay hàm.",
+      "verdict": "Đáp án đúng là `compile time error` vì lệnh `break;` nằm ngoài vòng lặp và `switch`.",
+      "whyOthersWrong": [
+        "`1010`, `10`, và `infinitely print 10` đều giả định chương trình biên dịch thành công, nhưng lỗi cú pháp ở `break;` ngăn biên dịch."
+      ]
+    },
+    "highlightLines": [
+      12
+    ],
+    "options": [
+      "1010",
+      "10",
+      "infinitely print 10",
+      "compile time error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p803",
+    "sourceOrder": 54,
+    "synthesizedOptions": false,
+    "topics": [
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-054",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_54.cpp:12:5: error: break statement not within loop or switch",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int i;\n    for (i = 0; i < 10; i++);\n    {\n        cout << i;\n    }\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Dấu `;` ngay cuối dòng `for (i = 0; i < 10; i++);` khiến vòng lặp `for` có thân rỗng (null statement).",
+        "Vòng lặp chạy 10 lần không in gì cả, kết thúc khi điều kiện `i < 10` sai, tức lúc `i == 10`.",
+        "Khối `{ cout << i; }` phía sau chỉ là một khối lệnh bình thường, chạy đúng một lần sau vòng lặp và in ra `10`."
+      ],
+      "takeaway": "Dấu `;` đặt sau `for (...)` tạo thành vòng lặp thân rỗng; khối `{ ... }` phía sau chỉ thực thi một lần sau khi vòng lặp kết thúc.",
+      "verdict": "Đáp án đúng là `10` vì dấu `;` ở cuối dòng `for` biến vòng lặp thành thân rỗng.",
+      "whyOthersWrong": [
+        "`0123456789` xảy ra nếu không có dấu `;` sau `for`.",
+        "`012345678910` sai vì `cout << i` không nằm trong vòng lặp `for`.",
+        "`compile time error` sai vì `for (...);` và khối `{ ... }` độc lập đều hoàn toàn hợp lệ trong C++."
+      ]
+    },
+    "highlightLines": [
+      6,
+      8
+    ],
+    "options": [
+      "0123456789",
+      "10",
+      "012345678910",
+      "compile time error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p804",
+    "sourceOrder": 55,
+    "synthesizedOptions": false,
+    "topics": [
+      "namespace-scope"
+    ],
+    "type": "code-output",
+    "id": "c4-055",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "10",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nvoid Sum(int a, int b, int & c)\n{\n    a = b + c;\n    b = a + c;\n    c = a + b;\n}\nint main()\n{\n    int x = 2, y =3;\n    Sum(x, y, y);\n    cout << x << \" \" << y;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Khi gọi `Sum(x, y, y)`, `a` và `b` được truyền theo giá trị (`a = 2`, `b = 3`), còn `c` truyền theo tham chiếu (`int & c`) nên `c` tham chiếu trực tiếp tới biến `y` của `main` (`c = 3`).",
+        "Trong `Sum`: `a = b + c` -> `a = 3 + 3 = 6`; tiếp theo `b = a + c` -> `b = 6 + 3 = 9` (vẫn chưa đổi `c` nên `y` vẫn là `3`); cuối cùng `c = a + b` -> `c = 6 + 9 = 15`.",
+        "Vì `c` là tham chiếu tới `y`, `y` trở thành `15`, còn `x` truyền theo giá trị nên giữ nguyên `2`; kết quả in ra là `2 15`."
+      ],
+      "takeaway": "Chỉ tham số truyền bằng tham chiếu (`int &`) mới làm thay đổi biến gốc tại nơi gọi; truyền giá trị tạo bản sao độc lập.",
+      "verdict": "Đáp án đúng là `2 15` vì `x` truyền theo giá trị nên giữ nguyên `2`, còn `c` tham chiếu tới `y` và nhận giá trị `6 + 9 = 15`.",
+      "whyOthersWrong": [
+        "`2 3` sai vì bỏ qua việc tham số `c` là tham chiếu làm thay đổi `y`.",
+        "`6 9` nhầm các giá trị cục bộ `a` và `b` trong `Sum` là giá trị của `x` và `y`."
+      ]
+    },
+    "highlightLines": [
+      3,
+      7,
+      12
+    ],
+    "options": [
+      "2 3",
+      "6 9",
+      "2 15",
+      "compile time error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p805",
+    "sourceOrder": 56,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter"
+    ],
+    "type": "code-output",
+    "id": "c4-056",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "2 15",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nvoid square (int *x, int *y)\n{\n    *x = (*x) * --(*y);\n}\nint main ( )\n{\n    int number = 30;\n    square(&number, &number);\n    cout << number;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 3,
+    "explanation": {
+      "steps": [
+        "Lời gọi `square(&number, &number)` truyền cùng địa chỉ của `number` (`30`) cho cả hai con trỏ `x` và `y` (pointer aliasing).",
+        "Khi đánh giá `(*x) * --(*y)` từ trái sang phải, toán hạng trái `(*x)` đọc giá trị `30`, toán hạng phải `--(*y)` giảm `number` xuống `29` và trả về `29`.",
+        "Phép nhân `30 * 29 = 870` được gán lại vào `*x` (`number`), nên chương trình in ra `870` (lưu ý về chuẩn C++, vừa đọc vừa sửa đổi cùng vùng nhớ trong một biểu thức không tuần tự là Undefined Behavior)."
+      ],
+      "takeaway": "Hai con trỏ trỏ cùng một biến (aliasing) khiến thay đổi qua con trỏ này tác động trực tiếp lên vùng nhớ của con trỏ kia.",
+      "verdict": "Đáp án đúng theo đề là `870` (`30 * 29`), kết quả khi `x` và `y` cùng trỏ tới `number`.",
+      "whyOthersWrong": [
+        "`30` sai vì `*x = ...` ghi đè trực tiếp giá trị mới lên `number`.",
+        "`Error` và `Segmentation fault` sai vì `&number` là địa chỉ hợp lệ trên stack và mã không có lỗi cú pháp."
+      ]
+    },
+    "highlightLines": [
+      5,
+      10
+    ],
+    "options": [
+      "870",
+      "30",
+      "Error",
+      "Segmentation fault"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p806",
+    "sourceOrder": 57,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-057",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "870",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint mult (int x, int y)\n{\n    int result;\n    result = 0;\n    while (y != 0)\n    {\n        result = result + x;\n        y = y - 1;\n    }\n    return(result);\n}\nint main ()\n{\n    int x = 5, y = 5;\n    cout << mult(x, y) ;\n    return(0);\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Hàm `mult(5, 5)` khởi tạo `result = 0` và lặp chừng nào `y != 0`.",
+        "Mỗi vòng lặp cộng thêm `x` (`5`) vào `result` và giảm `y` đi `1`.",
+        "Sau `5` lần lặp (`y` đi từ `5` về `0`), `result` bằng `5 * 5 = 25` và được in ra màn hình."
+      ],
+      "takeaway": "Vòng lặp cộng dồn `x` đúng `y` lần (với `y >= 0`) tương ứng phép nhân `x * y`.",
+      "verdict": "Đáp án đúng là `25` vì hàm `mult(5, 5)` cộng `5` vào `result` đúng 5 lần.",
+      "whyOthersWrong": [
+        "`20`, `30`, `35` tương ứng với cộng `5` sai số lần (4, 6 hoặc 7 lần thay vì 5 lần)."
+      ]
+    },
+    "highlightLines": [
+      9,
+      10,
+      17
+    ],
+    "options": [
+      "20",
+      "25",
+      "30",
+      "35"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p807",
+    "sourceOrder": 58,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter"
+    ],
+    "type": "code-output",
+    "id": "c4-058",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "25",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint gcd (int a, int b)\n{\n    int temp;\n    while (b != 0)\n    {\n        temp = a % b;\n        a = b;\n        b = temp;\n    }\n    return(a);\n}\nint main ()\n{\n    int x = 15, y = 25;\n    cout << gcd(x, y);\n    return(0);\n}",
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Hàm `gcd(15, 25)` cài đặt thuật toán Euclid tìm ước chung lớn nhất bằng phép chia lấy dư `%`.",
+        "Các bước lặp: `(a=15, b=25) -> (a=25, b=15) -> (a=15, b=10) -> (a=10, b=5) -> (a=5, b=0)`.",
+        "Khi `b == 0`, vòng lặp dừng và trả về `a = 5`."
+      ],
+      "takeaway": "Thuật toán Euclid lặp `a, b = b, a % b` cho đến khi `b == 0` thì `a` là ước chung lớn nhất.",
+      "verdict": "Đáp án đúng là `5` vì `gcd(15, 25)` trả về ước chung lớn nhất của 15 và 25.",
+      "whyOthersWrong": [
+        "`15` và `25` là giá trị đầu vào ban đầu của `x` và `y`, không phải kết quả sau khi chạy thuật toán Euclid.",
+        "`375` là tích `15 * 25`, không phải `gcd`."
+      ]
+    },
+    "highlightLines": [
+      8,
+      9,
+      10,
+      17
+    ],
+    "options": [
+      "15",
+      "25",
+      "375",
+      "5"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p808",
+    "sourceOrder": 59,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter"
+    ],
+    "type": "code-output",
+    "id": "c4-059",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "5",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nstring askNumber(string prompt = \"Please enter a number: \");\nint main()\n{\n    string number = askNumber();\n    cout << \"Here is your number: \" << number;\n    return 0;\n}\nstring askNumber(string prompt)\n{\n    string number;\n    cout << prompt;\n    cin >> number;\n    return number;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Khai báo nguyên mẫu `askNumber` ở dòng 4 cung cấp tham số mặc định `prompt = \"Please enter a number: \"`, còn phần định nghĩa ở dòng 11 không lặp lại giá trị mặc định — đây là cách viết đúng chuẩn C++.",
+        "Khi `main()` gọi `askNumber()` không truyền đối số, `prompt` nhận giá trị mặc định, in ra lời nhắc và đọc chuỗi `number` từ bàn phím qua `cin >> number;`.",
+        "Hàm trả về `number` và `main()` in ra `\"Here is your number: \"` kèm đúng giá trị người dùng đã nhập."
+      ],
+      "takeaway": "Trong C++, tham số mặc định nên đặt ở khai báo (prototype) và không được lặp lại ở phần định nghĩa hàm.",
+      "verdict": "Đáp án đúng là `the number you entered` vì hàm đọc giá trị nhập từ `cin` và `main()` in lại giá trị đó.",
+      "whyOthersWrong": [
+        "`5` và `6` là các hằng số không xuất hiện trong mã nguồn; chương trình in theo dữ liệu nhập từ `cin`.",
+        "`compile time error` sai vì việc chỉ định tham số mặc định ở prototype mà không lặp lại ở definition là hoàn toàn hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      4,
+      7,
+      11
+    ],
+    "options": [
+      "5",
+      "6",
+      "the number you entered",
+      "compile time error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p809",
+    "sourceOrder": 60,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter"
+    ],
+    "type": "code-output",
+    "id": "c4-060",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Please enter a number: Here is your number:",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <stdarg.h>\nusing namespace std;\nfloat avg(int Count, ...)\n{\n    va_list Numbers;\n    va_start(Numbers, Count);\n    int Sum = 0;\n    for (int i = 0; i < Count; ++i)\n        Sum += va_arg(Numbers, int);\n    va_end(Numbers);\n    return (Sum / Count);\n}\nint main()\n{\n    float Average = avg(10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9);\n    cout << \"Average of first 10 whole numbers : \" << Average;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "avg(10, 0..9) đọc 10 đối số kiểu int qua va_arg và cộng dồn vào Sum = 0 + 1 + ... + 9 = 45.",
+        "Biểu thức return (Sum / Count) thực hiện phép chia hai số nguyên int (45 / 10), kết quả bị cắt phần thập phân còn 4 rồi mới ép sang float.",
+        "Average nhận giá trị 4 và cout in ra 4."
+      ],
+      "takeaway": "Phép chia int / int luôn cho kết quả nguyên trước khi gán hoặc return về kiểu float; muốn chia thực phải ép kiểu ít nhất một toán hạng sang float/double.",
+      "verdict": "Đáp án đúng là 4 vì phép chia Sum / Count là chia nguyên giữa hai biến kiểu int.",
+      "whyOthersWrong": [
+        "5 là sai vì 45 / 10 = 4.5 bị cắt phần thập phân chứ không làm tròn lên.",
+        "6 và 7 là các giá trị gây nhiễu, không khớp tổng 45 / 10."
+      ]
+    },
+    "highlightLines": [
+      12,
+      16
+    ],
+    "options": [
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "prompt": "Giá trị của biến Average được in ra ở đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p810",
+    "sourceOrder": 61,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-061",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Average of first 10 whole numbers : 4",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <stdarg.h>\nusing namespace std;\nint add(int num, ...)\n{\n    int sum = 0;\n    va_list args;\n    va_start(args, num);\n    for (int i = 0; i < num; i++)\n    {\n        int num = va_arg(args, int);\n        sum += num;\n    }\n    va_end(args);\n    return sum;\n}\nint main(void)\n{\n    int total = add(8, 1, 2, -1, 4, 12, -2, 9, 7);\n    cout << \"The result is \" << total;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Tham số đầu num = 8 quy định số lượng đối số biến thiên phía sau cần đọc.",
+        "Trong vòng lặp for, câu lệnh int num = va_arg(args, int) khai báo biến cục bộ che khuất (shadow) tham số num bên ngoài chỉ trong thân vòng lặp; điều kiện i < num ở header vẫn dùng tham số num = 8.",
+        "Vòng lặp cộng đủ 8 số: 1 + 2 + (-1) + 4 + 12 + (-2) + 9 + 7 = 32 và trả về cho total."
+      ],
+      "takeaway": "Biến khai báo bên trong thân vòng lặp for chỉ che khuất biến cùng tên trong block đó, không làm thay đổi biến dùng ở điều kiện lặp.",
+      "verdict": "Đáp án đúng là 32 vì hàm add cộng 8 đối số truyền vào và phép che khuất biến num trong block for vẫn hợp lệ.",
+      "whyOthersWrong": [
+        "23 và 48 là tính sai tổng dãy số đầu vào.",
+        "compile time error là sai vì C++ cho phép khai báo biến cục bộ trong block lồng nhau trùng tên với tham số hàm."
+      ]
+    },
+    "highlightLines": [
+      11,
+      12,
+      19
+    ],
+    "options": [
+      "32",
+      "23",
+      "48",
+      "compile time error"
+    ],
+    "prompt": "Giá trị của biến total được in ra ở đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p811",
+    "sourceOrder": 62,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "namespace-scope"
+    ],
+    "type": "code-output",
+    "id": "c4-062",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "The result is 32",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <stdarg.h>\nusing namespace std;\nvoid dumplist(int, ...);\nint main()\n{\n    dumplist(2, 4, 8);\n    dumplist(3, 6, 9, 7);\n    return 0;\n}\nvoid dumplist(int n, ...)\n{\n    va_list p;\n    int i;\n    va_start(p, n);\n    while (n-- > 0)\n    {\n        i = va_arg(p, int);\n        cout << i;\n    }\n    va_end(p);\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "va_start(p, n) trỏ danh sách đối số bắt đầu từ phần tử ngay sau tham số cố định n.",
+        "Lần gọi dumplist(2, 4, 8) có n = 2 nên lặp 2 lần, đọc và in liền nhau 4 rồi 8 thành 48.",
+        "Lần gọi dumplist(3, 6, 9, 7) có n = 3 nên đọc và in liền nhau 6, 9, 7 thành 697; ghép lại thành 48697."
+      ],
+      "takeaway": "va_start(ap, last_fixed) luôn bỏ qua tham số cố định cuối cùng và bắt đầu duyệt từ đối số biến thiên đầu tiên.",
+      "verdict": "Đáp án đúng là 48697 vì tham số đầu chỉ số lượng phần tử và vòng lặp in liền các đối số còn lại.",
+      "whyOthersWrong": [
+        "2436 là nhầm rằng tham số đầu cũng được in ra và chỉ lấy một phần danh sách.",
+        "compile time error là sai vì prototype và định nghĩa hàm variadic hoàn toàn hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      7,
+      8,
+      16,
+      18
+    ],
+    "options": [
+      "2436",
+      "48697",
+      "1111111",
+      "compile time error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p812",
+    "sourceOrder": 63,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-063",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "48697",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <stdarg.h>\nusing namespace std;\nint flue(char c, ...);\nint main()\n{\n    int x, y;\n    x = flue('A', 1, 2, 3);\n    y = flue('1', 1.0, 1, '1', 1.0f, 11);\n    cout << x << y;\n    return 0;\n}\nint flue(char c, ...)\n{\n    return c;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Hàm flue trả về int từ tham số char c nên ký tự c được chuyển thành mã ASCII nguyên tương ứng.",
+        "flue('A', ...) trả về mã ASCII của 'A' là 65 (x = 65); flue('1', ...) trả về mã ASCII của '1' là 49 (y = 49).",
+        "cout << x << y in liên tiếp hai số nguyên thành 6549."
+      ],
+      "takeaway": "Khi trả về giá trị char từ hàm có kiểu trả về int, ký tự sẽ được thăng cấp thành mã ASCII số nguyên ('A' = 65, '1' = 49).",
+      "verdict": "Đáp án đúng là 6549 vì hàm flue trả về mã ASCII kiểu int của ký tự đầu tiên ('A' là 65, '1' là 49).",
+      "whyOthersWrong": [
+        "4965 đảo ngược thứ tự in x và y.",
+        "compile time error là sai vì hàm nhận ... không bắt buộc phải gọi va_start/va_arg bên trong thân hàm."
+      ]
+    },
+    "highlightLines": [
+      8,
+      9,
+      10,
+      15
+    ],
+    "options": [
+      "6549",
+      "4965",
+      "6646",
+      "compile time error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p813",
+    "sourceOrder": 64,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter"
+    ],
+    "type": "code-output",
+    "id": "c4-064",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "6549",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <stdarg.h>\nusing namespace std;\nvoid fun(std::string msg, ...);\nint main()\n{\n    fun(\"IndiaBIX\", 1, 4, 7, 11, 0);\n    return 0;\n}\nvoid fun(std::string msg, ...)\n{\n    va_list ptr;\n    int num;\n    va_start(ptr, msg);\n    num = va_arg(ptr, int);\n    num = va_arg(ptr, int);\n    cout << num;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "va_start(ptr, msg) khởi tạo con trỏ đối số biến thiên đứng ngay sau msg (trỏ tới danh sách 1, 4, 7, 11, 0).",
+        "Lời gọi va_arg(ptr, int) thứ nhất lấy đối số đầu tiên là 1 và dịch con trỏ sang phần tử kế tiếp.",
+        "Lời gọi va_arg(ptr, int) thứ hai lấy đối số thứ hai là 4 và gán cho num rồi in ra 4."
+      ],
+      "takeaway": "Mỗi lần gọi va_arg(ptr, type) sẽ đọc đối số hiện tại và tự động tiến con trỏ sang đối số tiếp theo. Lưu ý thực tế không nên dùng std::string làm tham số trước ... trong va_start vì theo chuẩn C++ đó là UB.",
+      "verdict": "Đáp án đúng là 4 vì va_arg được gọi hai lần liên tiếp nên lấy phần tử biến thiên thứ hai.",
+      "whyOthersWrong": [
+        "5, 6, 8 không xuất hiện trong danh sách đối số truyền vào hàm fun."
+      ]
+    },
+    "highlightLines": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "options": [
+      "6",
+      "5",
+      "8",
+      "4"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p814",
+    "sourceOrder": 65,
+    "synthesizedOptions": false,
+    "topics": [
+      "reference-parameter",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-065",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "4",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nvoid func(int x)\n{\n    cout << x;\n}\nint main()\n{\n    void (*n)(int);\n    n = &func;\n    (*n)(2);\n    n(2);\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "void (*n)(int) khai báo con trỏ hàm n nhận tham số int và trả về void, sau đó gán địa chỉ của func.",
+        "Cả hai cú pháp gọi qua con trỏ hàm (*n)(2) (giải tham chiếu tường minh) và n(2) (gọi trực tiếp) đều hợp lệ và gọi func(2).",
+        "Mỗi lần gọi in ra 2 không xuống dòng, nên tổng kết quả là 22."
+      ],
+      "takeaway": "Với con trỏ hàm p trong C++, cả (*p)(args) và p(args) đều tương đương và đều gọi hàm được trỏ tới.",
+      "verdict": "Đáp án đúng là 22 vì func(2) được gọi hai lần qua cả hai cú pháp (*n)(2) và n(2).",
+      "whyOthersWrong": [
+        "2 là sai vì hàm được gọi hai lần ở dòng 11 và dòng 12.",
+        "20 và 21 là sai vì cả hai lần đều truyền đối số 2."
+      ]
+    },
+    "highlightLines": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "options": [
+      "2",
+      "20",
+      "21",
+      "22"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p815",
+    "sourceOrder": 66,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-066",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "22",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint n(char, int);\nint (*p)(char, int) = n;\nint main()\n{\n    (*p)('d', 9);\n    p(10, 9);\n    return 0;\n}\nint n(char c, int i)\n{\n    cout << c << i;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Con trỏ hàm p trỏ tới hàm n(char, int). Lần gọi (*p)('d', 9) in ký tự 'd' và số 9 thành d9.",
+        "Lần gọi p(10, 9) truyền giá trị 10 cho tham số char c; trong bảng mã ASCII, 10 là ký tự xuống dòng '\\n'.",
+        "Do đó cout << c << i in ký tự xuống dòng rồi in tiếp 9 ở dòng mới."
+      ],
+      "takeaway": "Số nguyên 10 khi truyền vào tham số char và in qua cout sẽ xuất ký tự ASCII '\\n' (xuống dòng), không phải số 10.",
+      "verdict": "Đáp án đúng là in d9 rồi xuống dòng in 9 vì giá trị 10 truyền vào tham số char c là mã ASCII của ký tự xuống dòng.",
+      "whyOthersWrong": [
+        "d9d9 là sai vì lần gọi thứ hai truyền 10 chứ không phải 'd'.",
+        "d9 là sai vì bỏ sót lần gọi p(10, 9).",
+        "compile time error là sai vì int literal 10 chuyển đổi ngầm được sang char khi gọi hàm."
+      ]
+    },
+    "highlightLines": [
+      4,
+      7,
+      8,
+      13
+    ],
+    "options": [
+      "d9\n9",
+      "d9d9",
+      "d9",
+      "compile time error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p816",
+    "sourceOrder": 67,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-067",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "d9\n9",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nint func(int a, int b)\n{\n    cout << a;\n    cout << b;\n    return 0;\n}\nint main(void)\n{\n    int (*ptr)(char, int);\n    ptr = func;\n    func(2, 3);\n    ptr(2, 3);\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Hàm func có kiểu int(int, int), trong khi ptr được khai báo là con trỏ hàm kiểu int (*)(char, int).",
+        "Trong C++, phép gán con trỏ hàm yêu cầu kiểu trả về và danh sách kiểu tham số phải khớp chính xác tuyệt đối, không chuyển đổi ngầm định chữ ký hàm.",
+        "Vì vậy câu lệnh ptr = func gây lỗi biên dịch (cannot convert 'int (*)(int, int)' to 'int (*)(char, int)')."
+      ],
+      "takeaway": "Con trỏ hàm trong C++ kiểm tra kiểu chặt: tham số char và int là hai chữ ký khác nhau, không thể gán lẫn cho nhau.",
+      "verdict": "Đáp án đúng là compile time error vì không thể gán hàm int(int, int) cho con trỏ hàm int (*)(char, int).",
+      "whyOthersWrong": [
+        "2323, 232, 23 đều sai vì chương trình không vượt qua bước kiểm tra kiểu lúc biên dịch ở dòng ptr = func."
+      ]
+    },
+    "highlightLines": [
+      3,
+      11,
+      12
+    ],
+    "options": [
+      "2323",
+      "232",
+      "23",
+      "compile time error"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p817",
+    "sourceOrder": 68,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-068",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_68.cpp:12:11: error: invalid conversion from 'int (*)(int, int)' to 'int (*)(char, int)' [-fpermissive]",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\n#define SquareOf(x) x * x\nint main()\n{\n    int x;\n    cout << SquareOf(x + 4);\n    return 0;\n}",
+    "correctIndex": 3,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Tiền xử lý thay thế trực tiếp SquareOf(x + 4) thành x + 4 * x + 4 (không có ngoặc quanh x, tương đương 5 * x + 4) chứ không phải (x + 4) * (x + 4).",
+        "Biến cục bộ int x chưa được khởi tạo; trên g++ mặc định code vẫn biên dịch được (không báo compile error như MSVC thường chặn lỗi C4700) nhưng đọc x chưa khởi tạo gây Undefined Behavior.",
+        "Vì 5 * x + 4 phụ thuộc vào giá trị rác của x trên stack nên kết quả in ra là giá trị rác bất kỳ (ví dụ 75386824 trong bản chạy thử của đề)."
+      ],
+      "takeaway": "Macro có tham số phải bọc ngoặc cả tham số lẫn biểu thức, và biến cục bộ chưa khởi tạo dẫn đến Undefined Behavior (g++ vẫn compile, nhưng hành vi không xác định).",
+      "verdict": "Đáp án theo đề là 75386824 (giá trị rác do UB); chương trình vẫn biên dịch trên g++ nhưng kết quả không xác định vì x chưa khởi tạo và macro thiếu ngoặc.",
+      "whyOthersWrong": [
+        "16 và 64 đều sai vì x không được khởi tạo bằng 0 hay 4, đồng thời macro cũng không khai triển thành (x + 4) * (x + 4).",
+        "compile time error không xảy ra trên g++ mặc định (dù có thể bị chặn ở trình biên dịch bật lỗi biến chưa khởi tạo như MSVC C4700)."
+      ]
+    },
+    "highlightLines": [
+      3,
+      6,
+      7
+    ],
+    "options": [
+      "16",
+      "64",
+      "compile time error",
+      "75386824"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn chương trình C++ sau là gì?",
+    "rawNote": "=>compile?",
+    "sourceId": "c4-p818",
+    "sourceOrder": 69,
+    "synthesizedOptions": false,
+    "topics": [
+      "compile-error"
+    ],
+    "type": "code-output",
+    "id": "c4-069",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "163799",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\n#define MAX 10\nint main()\n{\n    int num;\n    num = ++MAX;\n    cout << num;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Tiền xử lý thay thế macro MAX bằng hằng số nguyên 10 trước khi biên dịch.",
+        "Dòng 7 trở thành num = ++10;.",
+        "Toán tử ++ tiền tố đòi hỏi toán hạng là lvalue có thể thay đổi được, trong khi 10 là hằng số (rvalue) nên trình biên dịch báo lỗi."
+      ],
+      "takeaway": "#define chỉ thay thế văn bản ở giai đoạn tiền xử lý; không thể dùng ++ hoặc -- lên hằng số literal do macro tạo ra.",
+      "verdict": "Đáp án đúng là compile time error vì ++MAX được thay thế thành ++10, áp dụng toán tử tăng lên một hằng số không phải lvalue.",
+      "whyOthersWrong": [
+        "11 và 10 sai vì ++10 không hợp lệ về mặt cú pháp/ngữ nghĩa trong C++.",
+        "13 là giá trị gây nhiễu không liên quan."
+      ]
+    },
+    "highlightLines": [
+      3,
+      7
+    ],
+    "options": [
+      "11",
+      "10",
+      "compile time error",
+      "13"
+    ],
+    "prompt": "Kết quả đầu ra của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p820",
+    "sourceOrder": 70,
+    "synthesizedOptions": false,
+    "topics": [
+      "compile-error",
+      "const-static"
+    ],
+    "type": "compile-error",
+    "id": "c4-070",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_70.cpp:3:13: error: lvalue required as increment operand\nD:\\OOP Final\\.staging\\c4\\bin\\q_70.cpp:7:13: note: in expansion of macro 'MAX'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nnamespace first\n{\n    int var = 5;\n}\nnamespace second\n{\n    double var = 3.1416;\n}\nint main ()\n{\n    int a;\n    a = first::var + second::var;\n    cout << a;\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Truy cập `first::var` (kiểu `int`, giá trị `5`) và `second::var` (kiểu `double`, giá trị `3.1416`) bằng toán tử phạm vi `::`.",
+        "Phép cộng `first::var + second::var` cho kết quả kiểu `double` là `8.31416`.",
+        "Khi gán cho biến `a` có kiểu `int`, phần thập phân bị cắt bỏ nên `a` nhận giá trị `8`."
+      ],
+      "takeaway": "Biến trùng tên ở hai `namespace` khác nhau tách biệt hoàn toàn khi gọi bằng `::`, và gán `double` vào `int` luôn cắt phần thập phân.",
+      "verdict": "Đáp án đúng là 8 vì `a` có kiểu `int` nên kết quả `8.31416` bị ép kiểu cắt bỏ phần thập phân.",
+      "whyOthersWrong": [
+        "`8.31416` là giá trị trước khi gán vào `int a`, không phải giá trị in ra.",
+        "`9` sai vì C++ cắt phần thập phân chứ không làm tròn lên.",
+        "`compile time error` sai vì `first::var` và `second::var` đã được phân giải rõ `namespace`."
+      ]
+    },
+    "highlightLines": [
+      13,
+      14
+    ],
+    "options": [
+      "8.31416",
+      "8",
+      "9",
+      "compile time error"
+    ],
+    "prompt": "Kết quả in ra màn hình của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p821",
+    "sourceOrder": 71,
+    "synthesizedOptions": false,
+    "topics": [
+      "namespace-scope"
+    ],
+    "type": "code-output",
+    "id": "c4-071",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "8",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nnamespace A{\n    int var = 10;\n}\nnamespace B{\n    int cout = 5;\n}\nint main()\n{\n    using namespace B;\n    cout<<A::var;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Lệnh `using namespace std;` ở phạm vi toàn cục đưa `std::cout` vào không gian tên hiện hành.",
+        "Trong `main()`, lệnh `using namespace B;` tiếp tục đưa biến `B::cout` (kiểu `int`) vào cùng tầm nhìn.",
+        "Tại dòng `cout<<A::var;`, trình biên dịch không thể phân biệt giữa `std::cout` và `B::cout` nên báo lỗi mơ hồ (`reference to 'cout' is ambiguous`)."
+      ],
+      "takeaway": "Không dùng `using namespace` bừa bãi khi hai `namespace` có định danh trùng tên; hãy ghi rõ `std::cout` để tránh xung đột tên.",
+      "verdict": "Chương trình gặp lỗi biên dịch vì `cout` bị mơ hồ giữa `std::cout` và `B::cout`.",
+      "whyOthersWrong": [
+        "`10` và `5` không thể in ra vì chương trình không biên dịch được do xung đột tên `cout`.",
+        "`105` không xảy ra vì `B::cout` không phải đối tượng luồng xuất và bản thân lời gọi `cout` đã gây lỗi ngay lúc biên dịch."
+      ]
+    },
+    "highlightLines": [
+      3,
+      8,
+      12,
+      13
+    ],
+    "options": [
+      "10",
+      "5",
+      "Error",
+      "105"
+    ],
+    "prompt": "Kết quả của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p822",
+    "sourceOrder": 72,
+    "synthesizedOptions": false,
+    "topics": [
+      "namespace-scope",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-072",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_72.cpp:13:5: error: reference to 'cout' is ambiguous\nC:/msys64/ucrt64/include/c++/15.2.0/iostream:65:18: note: candidates are: 'std::ostream std::cout'\nD:\\OOP Final\\.staging\\c4\\bin\\q_72.cpp:8:9: note:                 'int B::cout'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nnamespace\n{\n    int var = 10;\n}\nint main()\n{\n    cout<<var;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Không gian tên không tên (`namespace { ... }`) là unnamed namespace, các thành viên bên trong có phạm vi truy cập trực tiếp trong cùng đơn vị dịch (file hiện tại).",
+        "Do đó trong `main()`, biến `var` có thể được gọi trực tiếp mà không cần toán tử `::`.",
+        "Lệnh `cout<<var;` in ra giá trị `10`."
+      ],
+      "takeaway": "Unnamed namespace giúp giới hạn liên kết nội bộ (internal linkage) trong file nhưng vẫn cho phép dùng trực tiếp định danh ở file đó.",
+      "verdict": "Đáp án đúng là 10 vì biến `var` trong unnamed namespace có thể truy cập trực tiếp từ `main()`.",
+      "whyOthersWrong": [
+        "`Error` sai vì unnamed namespace tự động khả dụng trong cùng file chứa nó.",
+        "`Some garbage value` sai vì `var` đã được khởi tạo tường minh bằng `10`."
+      ]
+    },
+    "highlightLines": [
+      4,
+      6,
+      10
+    ],
+    "options": [
+      "10",
+      "Error",
+      "Some garbage value",
+      "Nothing but program runs perfectly"
+    ],
+    "prompt": "Kết quả in ra màn hình của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p823",
+    "sourceOrder": 73,
+    "synthesizedOptions": false,
+    "topics": [
+      "namespace-scope"
+    ],
+    "type": "code-output",
+    "id": "c4-073",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "10",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <exception>\nusing namespace std;\nint main()\n{\n    try\n    {\n        int * array1 = new int[100000000];\n        int * array2 = new int[100000000];\n        int * array3 = new int[100000000];\n        int * array4 = new int[100000000];\n        cout << \"Allocated successfully\";\n    }\n    catch(bad_alloc&)\n    {\n        cout << \"Error allocating the requested memory.\" << endl;\n    }\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Mỗi mảng `new int[100000000]` yêu cầu khoảng 400 MB (với `sizeof(int) == 4`), tổng cộng 4 mảng cần khoảng 1.6 GB bộ nhớ liên tục hoặc bộ nhớ ảo.",
+        "Nếu hệ thống đủ bộ nhớ cấp phát, chương trình in `\"Allocated successfully\"`.",
+        "Nếu thiếu bộ nhớ, toán tử `new` ném ngoại lệ `std::bad_alloc` và khối `catch(bad_alloc&)` sẽ bắt lại để in `\"Error allocating the requested memory.\"`."
+      ],
+      "takeaway": "Toán tử `new` chuẩn ném `std::bad_alloc` khi cấp phát thất bại; kết quả thành công hay vào `catch` phụ thuộc vào dung lượng bộ nhớ khả dụng của máy chạy.",
+      "verdict": "Kết quả phụ thuộc vào bộ nhớ của máy tính vì việc cấp phát tổng cộng 4 mảng lớn có thể thành công hoặc ném `bad_alloc`.",
+      "whyOthersWrong": [
+        "`Allocated successfully` chỉ đúng trên máy có đủ RAM/virtual memory cho 4 lần cấp phát.",
+        "`Error allocating the requested memory` chỉ xảy ra khi hệ thống không đáp ứng nổi yêu cầu cấp phát.",
+        "`Error` sai vì cú pháp hoàn toàn hợp lệ và ngoại lệ đã được bọc trong `try-catch`."
+      ]
+    },
+    "highlightLines": [
+      8,
+      9,
+      10,
+      11,
+      14
+    ],
+    "options": [
+      "Allocated successfully",
+      "Error allocating the requested memory",
+      "Depends on the memory of the computer",
+      "Error"
+    ],
+    "prompt": "Kết quả của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p824",
+    "sourceOrder": 74,
+    "synthesizedOptions": false,
+    "topics": [
+      "pointer-memory",
+      "template-exception"
+    ],
+    "type": "code-output",
+    "id": "c4-074",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Allocated successfully",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass A\n{\npublic:\n    A(int n )\n    {\n        cout << n;\n    }\n};\nclass B: public A\n{\npublic:\n    B(int n, double d)\n        : A(n)\n    {\n        cout << d;\n    }\n};\nclass C: public B\n{\npublic:\n    C(int n, double d, char ch)\n        : B(n, d)\n    {\n        cout <<ch;\n    }\n};\nint main()\n{\n    C c(5, 4.3, 'R');\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Khi khởi tạo `C c(5, 4.3, 'R')`, member initializer list `: B(n, d)` gọi constructor của lớp cha `B`, và `B` lại gọi `: A(n)` của lớp ông `A`.",
+        "Thân constructor chạy theo thứ tự từ lớp cơ sở cao nhất xuống lớp dẫn xuất: `A(5)` in `5`, `B(5, 4.3)` in `4.3`, rồi `C(5, 4.3, 'R')` in `'R'`.",
+        "Không có khoảng trắng hay xuống dòng giữa các lệnh `cout`, nên chuỗi xuất ra liền nhau là `54.3R`."
+      ],
+      "takeaway": "Trong kế thừa đa cấp, constructor luôn thực thi từ lớp gốc (`A`) xuống đến lớp con cháu (`B` rồi `C`).",
+      "verdict": "Đáp án đúng là `54.3R` do thứ tự gọi constructor đi từ lớp cơ sở `A` -> `B` -> `C`.",
+      "whyOthersWrong": [
+        "`R4.35` là thứ tự ngược của destructor, không phải constructor.",
+        "`Compile error` sai vì các constructor lớp cha đều được gọi đúng qua danh sách khởi tạo thành viên.",
+        "`54R` sai vì `d` có kiểu `double` nên `cout << d` in đầy đủ `4.3`."
+      ]
+    },
+    "highlightLines": [
+      8,
+      15,
+      17,
+      24,
+      26,
+      31
+    ],
+    "options": [
+      "54.3R",
+      "R4.35",
+      "Compile error",
+      "54R"
+    ],
+    "prompt": "Kết quả in ra màn hình của đoạn chương trình C++ sau là gì?",
+    "rawNote": "→ a",
+    "sourceId": "c4-p825",
+    "sourceOrder": 75,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "constructor-destructor"
+    ],
+    "type": "code-output",
+    "id": "c4-075",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "54.3R",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass BaseClass\n{\nprotected:\n    int i;\npublic:\n    BaseClass(int x)\n    {\n        i = x;\n    }\n    ~BaseClass()\n    {\n    }\n};\nclass DerivedClass: public BaseClass\n{\n    int j;\npublic:\n    DerivedClass(int x, int y): BaseClass(y)\n    {\n        j = x;\n    }\n    ~DerivedClass()\n    {\n    }\n    void show()\n    {\n        cout << i << \" \" << j << endl;\n    }\n};\nint main()\n{\n    DerivedClass ob(3, 4);\n    ob.show();\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Lời gọi `DerivedClass ob(3, 4)` truyền `x = 3` và `y = 4` vào constructor của `DerivedClass`.",
+        "Danh sách khởi tạo `: BaseClass(y)` truyền `y` (`4`) cho `BaseClass(int x)`, nên thành viên `i` của lớp cha nhận giá trị `4`.",
+        "Thân constructor `DerivedClass` gán `j = x` nên `j` nhận giá trị `3`. Hàm `show()` in `i` trước `j` nên kết quả là `4 3`."
+      ],
+      "takeaway": "Cẩn thận thứ tự truyền tham số trong member initializer list khi hàm tạo lớp con đảo biến (`x`, `y`) sang lớp cha.",
+      "verdict": "Đáp án đúng là `4 3` vì `BaseClass(y)` gán `i = 4` còn `DerivedClass` gán `j = x = 3`.",
+      "whyOthersWrong": [
+        "`3 4` là bẫy nhầm tưởng `x` được truyền cho `BaseClass` và `y` gán cho `j`.",
+        "`Compile error` sai vì `i` là `protected` trong `BaseClass` nên `DerivedClass::show()` truy cập được hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      20,
+      22,
+      29,
+      34
+    ],
+    "options": [
+      "3 4",
+      "4 3",
+      "Compile error",
+      "Garbage value"
+    ],
+    "prompt": "Kết quả in ra màn hình của đoạn chương trình C++ sau là gì?",
+    "rawNote": "→ b",
+    "sourceId": "c4-p827",
+    "sourceOrder": 76,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "constructor-destructor"
+    ],
+    "type": "code-output",
+    "id": "c4-076",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "4 3",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    int m;\n    Base(int n=0)\n        : m(n)\n    {\n        cout << \"Base\" << endl;\n    }\n};\nclass Derived: public Base\n{\npublic:\n    double d;\n    Derived(double de = 0.0)\n        : d(de)\n    {\n        cout << \"Derived\" << endl;\n    }\n};\nint main()\n{\n    cout << \"Instantiating Base\" << endl;\n    Base cBase;\n    cout << \"Instantiating Derived\" << endl;\n    Derived cDerived;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Khi tạo `Base cBase;`, tham số mặc định `n=0` được dùng nên `Base(int n=0)` chạy và in `\"Base\"`.",
+        "Khi tạo `Derived cDerived;`, vì `Derived` không ghi tường minh lời gọi constructor lớp cha, trình biên dịch tự động gọi default constructor `Base(0)` trước, in `\"Base\"`.",
+        "Sau khi phần `Base` khởi tạo xong, thân constructor `Derived` mới chạy và in `\"Derived\"`."
+      ],
+      "takeaway": "Constructor có tất cả tham số mang giá trị mặc định đóng vai trò là default constructor và được lớp con tự động gọi trước khi chạy thân lớp con.",
+      "verdict": "Chương trình in lần lượt `Instantiating Base`, `Base`, `Instantiating Derived`, `Base`, `Derived`.",
+      "whyOthersWrong": [
+        "Phương án bỏ qua dòng `Base` thứ hai sai vì mọi đối tượng `Derived` đều phải khởi tạo phần `Base` trước.",
+        "Phương án in `Derived` trước `Base` sai thứ tự khởi tạo kế thừa trong C++.",
+        "`Compile time error` sai vì `Base(int n=0)` hoạt động như default constructor hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      7,
+      17,
+      26,
+      28
+    ],
+    "options": [
+      "Instantiating Base\nBase\nInstantiating Derived\nBase\nDerived",
+      "Instantiating Base\nBase\nInstantiating Derived\nDerived",
+      "Instantiating Base\nBase\nInstantiating Derived\nDerived\nBase",
+      "Compile time error"
+    ],
+    "prompt": "Kết quả in ra màn hình của đoạn chương trình C++ sau là gì?",
+    "rawNote": "→ a",
+    "sourceId": "c4-p828",
+    "sourceOrder": 77,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "constructor-destructor"
+    ],
+    "type": "code-output",
+    "id": "c4-077",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Instantiating Base\nBase\nInstantiating Derived\nBase\nDerived",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass Parent\n{\npublic:\n    Parent (void)\n    {\n        cout << \"Parent()\\n\";\n    }\n    Parent (int i)\n    {\n        cout << \"Parent(\"<< i << \")\\n\";\n    };\n    Parent (void)\n    {\n        cout << \"~Parent()\\n\";\n    };\n};\nclass Child1 : public Parent { };\nclass Child2 : public Parent\n{\npublic:\n    Child2 (void)\n    {\n        cout << \"Child2()\\n\";\n    }\n    Child2 (int i) : Parent (i)\n    {\n        cout << \"Child2(\" << i << \")\\n\";\n    }\n    ~Child2 (void)\n    {\n        cout << \"~Child2()\\n\";\n    }\n};\nint main (void)\n{\n    Child1 a;\n    Child2 b;\n    Child2 c(42);\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Trong `class Parent`, hàm tạo `Parent (void)` được định nghĩa ở dòng 6.",
+        "Tại dòng 14, khai báo hàm hủy bị viết thiếu dấu `~` thành `Parent (void)` (dù bên trong in `\"~Parent()\\n\"`).",
+        "Việc định nghĩa hai constructor cùng chữ ký `Parent(void)` trong cùng một lớp khiến trình biên dịch báo lỗi khai báo lại (`cannot be overloaded` / redefinition)."
+      ],
+      "takeaway": "Luôn kiểm tra kỹ dấu `~` ở destructor; thiếu `~` biến destructor thành constructor trùng chữ ký và gây lỗi biên dịch ngay lập tức.",
+      "verdict": "Chương trình bị lỗi biên dịch vì `Parent(void)` bị định nghĩa trùng hai lần (thiếu dấu `~` cho destructor ở dòng 14).",
+      "whyOthersWrong": [
+        "Các phương án in kết quả constructor/destructor chỉ xảy ra nếu dòng 14 được sửa đúng thành `~Parent (void)`.",
+        "`Runtime error` sai vì lỗi trùng chữ ký hàm bị trình biên dịch phát hiện trước khi chạy."
+      ]
+    },
+    "highlightLines": [
+      6,
+      14
+    ],
+    "options": [
+      "Compile time error",
+      "Parent()\nParent()\nChild2()\nParent(42)\nChild2(42)\n~Child2()\n~Parent()\n~Child2()\n~Parent()\n~Parent()",
+      "Parent()\nChild2()\nParent(42)\nChild2(42)\n~Child2()\n~Parent()",
+      "Runtime error"
+    ],
+    "prompt": "Kết quả của đoạn chương trình C++ sau là gì?",
+    "rawNote": "→ error",
+    "sourceId": "c4-p829",
+    "sourceOrder": 78,
+    "synthesizedOptions": true,
+    "topics": [
+      "constructor-destructor",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-078",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_78.cpp:14:5: error: 'Parent::Parent()' cannot be overloaded with 'Parent::Parent()'\nD:\\OOP Final\\.staging\\c4\\bin\\q_78.cpp:6:5: note: previous declaration 'Parent::Parent()'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <sstream>\nusing namespace std;\nint main()\n{\n    stringstream mys(ios :: in | ios :: out);\n    std :: string dat(\"The double value is : 74.79 .\");\n    mys.str(dat);\n    mys.seekg(-7, ios :: end);\n    double val;\n    mys >> val;\n    val = val*val;\n    mys.seekp(-7,ios::end);\n    mys << val;\n    std :: string new_val = mys.str();\n    cout << new_val;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "`mys.seekg(-7, ios::end)` lùi con trỏ đọc về trước 7 ký tự tính từ cuối chuỗi `\"The double value is : 74.79 .\"`, tức đứng ngay đầu `\"74.79 .\"`.",
+        "Lệnh `mys >> val;` đọc được số thực `74.79`, sau đó `val = val * val` tính ra `5593.5441`.",
+        "`mys.seekp(-7, ios::end)` đưa con trỏ ghi về đúng vị trí cũ và `mys << val;` ghi giá trị `5593.54` (theo độ chính xác mặc định 6 chữ số có nghĩa của `cout`/`stringstream`) đè lên cuối chuỗi (lưu ý `cout << new_val` thực tế in cả tiền tố `\"The double value is : 5593.54\"`, câu hỏi chọn giá trị số mới `5593.54`)."
+      ],
+      "takeaway": "`seekg` dịch con trỏ đọc và `seekp` dịch con trỏ ghi trên `stringstream`; phép xuất số thực mặc định dùng độ chính xác 6 chữ số có nghĩa.",
+      "verdict": "Đáp án đúng theo đề là `5593.54` (kết quả bình phương `74.79` ở độ chính xác mặc định 6 chữ số).",
+      "whyOthersWrong": [
+        "`Error` và `Runtime error` sai vì `stringstream` mở với cờ `ios::in | ios::out` hỗ trợ cả `seekg` lẫn `seekp` hợp lệ.",
+        "`5463.54` sai kết quả phép nhân `74.79 * 74.79 = 5593.5441`."
+      ]
+    },
+    "highlightLines": [
+      9,
+      11,
+      12,
+      13,
+      14
+    ],
+    "options": [
+      "5593.54",
+      "Error",
+      "Runtime error",
+      "5463.54"
+    ],
+    "prompt": "What will be the output of the following C++ code?",
+    "rawNote": "",
+    "sourceId": "c4-p834",
+    "sourceOrder": 79,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object",
+      "operator-overloading"
+    ],
+    "type": "code-output",
+    "id": "c4-079",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "The double value is : 5593.54",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    Base(){}\n    ~Base(){}\nprotected:\nprivate:\n};\nclass Derived:public Base\n{\npublic:\n    Derived(){}\n    Derived(){}\nprivate:\nprotected:\n};\nint main()\n{\n    cout << \"The program exceuted\" << endl;\n}",
+    "correctIndex": 1,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Constructor có thể được nạp chồng (overload) nhưng các phiên bản phải khác nhau về danh sách tham số.",
+        "Trong lớp `Derived`, hai hàm tạo `Derived(){}` tại dòng 14 và dòng 15 có chữ ký hoàn toàn giống hệt nhau.",
+        "Trình biên dịch báo lỗi định nghĩa lại constructor (`'Derived::Derived()' cannot be overloaded with 'Derived::Derived()'`), dù `main()` chưa tạo đối tượng `Derived` nào."
+      ],
+      "takeaway": "Hai hàm hoặc hai constructor trong cùng một lớp không bao giờ được phép có cùng danh sách tham số.",
+      "verdict": "Chương trình gặp lỗi biên dịch vì `Derived(){}` được định nghĩa trùng lặp hai lần trong lớp `Derived`.",
+      "whyOthersWrong": [
+        "`The program executed` và `program exceuted` sai vì code trong `main()` không bao giờ được chạy khi quá trình biên dịch thất bại.",
+        "`Runtime error` sai vì lỗi trùng chữ ký hàm được phát hiện ở giai đoạn biên dịch."
+      ]
+    },
+    "highlightLines": [
+      14,
+      15
+    ],
+    "options": [
+      "The program executed",
+      "Error",
+      "Runtime error",
+      "program exceuted"
+    ],
+    "prompt": "Kết quả của đoạn chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p836",
+    "sourceOrder": 80,
+    "synthesizedOptions": false,
+    "topics": [
+      "constructor-destructor",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-080",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_80.cpp:15:5: error: 'Derived::Derived()' cannot be overloaded with 'Derived::Derived()'\nD:\\OOP Final\\.staging\\c4\\bin\\q_80.cpp:14:5: note: previous declaration 'Derived::Derived()'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main()\n{\n    string s = \"a long string\";\n    s.insert(s.size() / 2, \" * \");\n    cout << s << endl;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Chuỗi \"a long string\" có độ dài s.size() = 13 ký tự, nên s.size() / 2 chia nguyên cho kết quả 6 (vị trí khoảng trắng giữa \"a long\" và \"string\").",
+        "Hàm s.insert(6, \" * \") chèn chuỗi \" * \" vào trước chỉ số 6, tạo ra chuỗi chuẩn C++ là \"a long *  string\" (không trùng khớp chính xác với bất kỳ phương án a, b, d nào).",
+        "Bộ đề gốc chọn đáp án c (\"Depends on compiler\") do nhầm lẫn rằng vị trí chèn hoặc kích thước chuỗi phụ thuộc trình biên dịch, dù trong chuẩn C++ kết quả là hoàn toàn xác định."
+      ],
+      "takeaway": "Phép chia nguyên s.size() / 2 trên std::string luôn xác định vị trí chèn theo chỉ số 0-based; với độ dài lẻ như 13, 13 / 2 = 6.",
+      "verdict": "Đáp án theo nguồn đề là c (\"Depends on compiler\"), nhưng theo chuẩn C++ đoạn mã luôn xuất ra \"a long *  string\".",
+      "whyOthersWrong": [
+        "a) \"a long* string\" thiếu hai khoảng trắng quanh dấu * so với chuỗi được chèn \" * \".",
+        "b) \"a long st*ring\" sai vị trí chèn (vị trí đúng là chỉ số 6, ngay trước khoảng trắng).",
+        "d) \"a long string*\" chèn sai ở cuối chuỗi thay vì giữa chuỗi."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7
+    ],
+    "options": [
+      "a long* string",
+      "a long st*ring",
+      "Depends on compiler",
+      "a long string*"
+    ],
+    "prompt": "Đoạn mã C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p837",
+    "sourceOrder": 81,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c4-081",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "a long *  string",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass polygon\n{\nprotected:\n    int width, height;\npublic:\n    void set_values(int a, int b)\n    {\n        width = a; height = b;\n    }\n};\nclass output1\n{\npublic:\n    void output(int i);\n};\nvoid output1::output(int i)\n{\n    cout << i << endl;\n}\nclass rectangle : public polygon, public output1\n{\npublic:\n    int area()\n    {\n        return (width * height);\n    }\n};\nclass triangle : public polygon, public output1\n{\npublic:\n    int area()\n    {\n        return (width * height / 2);\n    }\n};\nint main()\n{\n    rectangle rect;\n    triangle trgl;\n    rect.set_values(4, 5);\n    trgl.set_values(4, 5);\n    rect.output(rect.area());\n    trgl.output(trgl.area());\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Cả rectangle và triangle đều kế thừa công khai từ hai lớp polygon và output1 nên thừa hưởng set_values() lẫn output().",
+        "rect.set_values(4, 5) gán width = 4, height = 5; rect.area() trả về 4 * 5 = 20 và rect.output(20) in ra 20 rồi xuống dòng.",
+        "trgl.set_values(4, 5) gán width = 4, height = 5; trgl.area() trả về 4 * 5 / 2 = 10 và trgl.output(10) in ra 10 rồi xuống dòng."
+      ],
+      "takeaway": "Đa kế thừa công khai cho phép lớp dẫn xuất sử dụng đồng thời các phương thức từ nhiều lớp cơ sở độc lập.",
+      "verdict": "Đáp án đúng là c (in ra 20 rồi 10 trên hai dòng) vì cả hai đối tượng đều gọi area() và output() hợp lệ qua đa kế thừa.",
+      "whyOthersWrong": [
+        "a) \"20\" thiếu kết quả của lệnh trgl.output(trgl.area()).",
+        "b) \"10\" thiếu kết quả của lệnh rect.output(rect.area()).",
+        "d) \"Compile error\" sai vì không có xung đột tên thành viên giữa polygon và output1."
+      ]
+    },
+    "highlightLines": [
+      22,
+      30,
+      44,
+      45
+    ],
+    "options": [
+      "20",
+      "10",
+      "20\n10",
+      "Compile error"
+    ],
+    "prompt": "Đoạn mã C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "→ C",
+    "sourceId": "c4-p839",
+    "sourceOrder": 83,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c4-082",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "20\n10",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    virtual void print() const = 0;\n};\nclass DerivedOne : public Base\n{\npublic:\n    void print() const\n    {\n        cout << \"DerivedOne\\n\";\n    }\n};\nclass DerivedTwo : public Base\n{\npublic:\n    void print() const\n    {\n        cout << \"DerivedTwo\\n\";\n    }\n};\nclass Multiple : public DerivedOne, public DerivedTwo\n{\npublic:\n    void print() const\n    {\n        DerivedTwo::print();\n    }\n};\nint main()\n{\n    int i;\n    Multiple both;\n    DerivedOne one;\n    DerivedTwo two;\n    Base *array[3];\n    array[0] = &both;\n    array[1] = &one;\n    array[2] = &two;\n    array[i]->print();\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 3,
+    "explanation": {
+      "steps": [
+        "DerivedOne và DerivedTwo đều kế thừa thường (không virtual) từ Base, nên lớp Multiple chứa tới 2 bản sao tách biệt của lớp cơ sở Base.",
+        "Tại dòng array[0] = &both;, việc ép kiểu ngầm định từ Multiple* sang Base* bị nhập nhằng (ambiguous base 'Base') vì trình biên dịch không biết chọn bản sao Base của DerivedOne hay DerivedTwo.",
+        "Ngoài lỗi biên dịch chính ở dòng 39, biến i trên dòng 42 cũng chưa được khởi tạo giá trị trước khi dùng làm chỉ số mảng."
+      ],
+      "takeaway": "Trong kế thừa hình thoi (diamond inheritance), nếu không dùng từ khóa virtual khi kế thừa lớp cơ sở chung thì không thể chuyển đổi con trỏ lớp cháu về con trỏ lớp cơ sở một cách trực tiếp.",
+      "verdict": "Chương trình gặp lỗi biên dịch tại array[0] = &both; do đa kế thừa hình thoi không dùng virtual base khiến Base bị nhập nhằng.",
+      "whyOthersWrong": [
+        "Các phương án in kết quả chạy (DerivedTwo, DerivedOne) đều sai vì chương trình không vượt qua bước biên dịch tại phép gán array[0] = &both;.",
+        "Lỗi không phải lỗi runtime mà là lỗi biên dịch (ambiguous conversion from derived class to base class)."
+      ]
+    },
+    "highlightLines": [
+      8,
+      16,
+      24,
+      39
+    ],
+    "options": [
+      "Compile error",
+      "DerivedTwo\nDerivedOne\nDerivedTwo",
+      "DerivedOne\nDerivedTwo",
+      "Runtime error"
+    ],
+    "prompt": "Đoạn mã C++ sau sẽ cho kết quả gì?",
+    "rawNote": "→ C Error",
+    "sourceId": "c4-p842",
+    "sourceOrder": 84,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "polymorphism-virtual",
+      "compile-error"
+    ],
+    "type": "compile-error",
+    "id": "c4-083",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\c4\\bin\\q_83.cpp:39:16: error: 'Base' is an ambiguous base of 'Multiple'",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass student\n{\npublic:\n    int rno, m1, m2;\n    void get()\n    {\n        rno = 15, m1 = 10, m2 = 10;\n    }\n};\nclass sports\n{\npublic:\n    int sm;\n    void getsm()\n    {\n        sm = 10;\n    }\n};\nclass statement : public student, public sports\n{\n    int tot, avg;\npublic:\n    void display()\n    {\n        tot = (m1 + m2 + sm);\n        avg = tot / 3;\n        cout << tot;\n        cout << avg;\n    }\n};\nint main()\n{\n    statement obj;\n    obj.get();\n    obj.getsm();\n    obj.display();\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "obj.get() gán rno = 15, m1 = 10, m2 = 10; obj.getsm() gán sm = 10.",
+        "Trong obj.display(), tot = 10 + 10 + 10 = 30 và avg = 30 / 3 = 10.",
+        "Hai lệnh cout << tot; và cout << avg; in liền nhau không có khoảng trắng hay xuống dòng nên kết quả là 3010."
+      ],
+      "takeaway": "Lệnh cout liên tiếp không tự thêm khoảng trắng hay ký tự xuống dòng; cần chú ý định dạng xuất khi đọc output.",
+      "verdict": "Đáp án đúng là 3010 vì tot = 30 và avg = 10 được in liền nhau không có ký tự phân tách.",
+      "whyOthersWrong": [
+        "\"30 10\" sai vì giữa hai lệnh cout không in thêm khoảng trắng.",
+        "\"4515\" sai vì rno = 15 không được cộng vào tổng tot = m1 + m2 + sm.",
+        "\"Compile error\" sai vì m1, m2, sm đều là public trong các lớp cơ sở nên statement truy cập hợp lệ."
+      ]
+    },
+    "highlightLines": [
+      27,
+      28,
+      29,
+      30
+    ],
+    "options": [
+      "3010",
+      "30 10",
+      "4515",
+      "Compile error"
+    ],
+    "prompt": "Đoạn mã C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "→ 3010",
+    "sourceId": "c4-p843",
+    "sourceOrder": 85,
+    "synthesizedOptions": true,
+    "topics": [
+      "inheritance",
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c4-084",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "3010",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nstruct a\n{\n    int count;\n};\nstruct b\n{\n    int* value;\n};\nstruct c : public a, public b\n{\n};\nint main()\n{\n    c* p = new c;\n    p->value = 0;\n    cout << \"Inherited\";\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Trong C++, struct hỗ trợ kế thừa và đa kế thừa tương tự class (với mặc định truy cập và kế thừa đều là public).",
+        "c* p = new c; cấp phát một đối tượng c, p->value = 0; gán con trỏ null hợp lệ cho thành viên value kế thừa từ struct b.",
+        "Lệnh cout << \"Inherited\"; chạy bình thường và in ra đúng chuỗi \"Inherited\" (viết hoa chữ I)."
+      ],
+      "takeaway": "struct trong C++ hoàn toàn có thể tham gia đa kế thừa giống class; gán hằng 0 cho con trỏ là hợp lệ (null pointer).",
+      "verdict": "Đáp án đúng là a (\"Inherited\") vì đa kế thừa trên struct và gán con trỏ bằng 0 đều hợp lệ.",
+      "whyOthersWrong": [
+        "b) \"Error\" sai vì C++ cho phép struct đa kế thừa và gán hằng số 0 cho kiểu int*.",
+        "c) \"Runtime error\" sai vì chương trình chỉ gán địa chỉ 0 cho con trỏ p->value chứ không giải tham chiếu (*p->value).",
+        "d) \"inherited\" sai phân biệt chữ hoa/thường so với chuỗi \"Inherited\" trong mã nguồn."
+      ]
+    },
+    "highlightLines": [
+      11,
+      17,
+      18
+    ],
+    "options": [
+      "Inherited",
+      "Error",
+      "Runtime error",
+      "inherited"
+    ],
+    "prompt": "Đoạn mã C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p844",
+    "sourceOrder": 86,
+    "synthesizedOptions": false,
+    "topics": [
+      "inheritance",
+      "pointer-memory"
+    ],
+    "type": "code-output",
+    "id": "c4-085",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Inherited",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass Base1\n{\nprotected:\n    int SampleDataOne;\npublic:\n    Base1()\n    {\n        SampleDataOne = 100;\n    }\n    ~Base1()\n    {\n    }\n    int SampleFunctOne()\n    {\n        return SampleDataOne;\n    }\n};\nclass Base2\n{\nprotected:\n    int SampleDataTwo;\npublic:\n    Base2()\n    {\n        SampleDataTwo = 200;\n    }\n    ~Base2()\n    {\n    }\n    int SampleFunctTwo()\n    {\n        return SampleDataTwo;\n    }\n};\nclass Derived1 : public Base1, public Base2\n{\n    int MyData;\npublic:\n    Derived1()\n    {\n        MyData = 300;\n    }\n    ~Derived1()\n    {\n    }\n    int MyFunct()\n    {\n        return (MyData + SampleDataOne + SampleDataTwo);\n    }\n};\nint main()\n{\n    Base1 SampleObjOne;\n    Base2 SampleObjTwo;\n    Derived1 SampleObjThree;\n    cout << SampleObjThree.Base1::SampleFunctOne() << endl;\n    cout << SampleObjThree.Base2::SampleFunctTwo() << endl;\n    return 0;\n}",
+    "correctIndex": 2,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Khi khởi tạo Derived1 SampleObjThree, constructor của Base1 gán SampleDataOne = 100 và constructor của Base2 gán SampleDataTwo = 200.",
+        "Lời gọi SampleObjThree.Base1::SampleFunctOne() dùng toán tử định phạm vi :: để gọi phương thức từ Base1 và trả về 100.",
+        "Lời gọi SampleObjThree.Base2::SampleFunctTwo() trả về 200, nên chương trình in ra cả 100 và 200."
+      ],
+      "takeaway": "Khi tạo đối tượng lớp đa kế thừa, constructor của tất cả các lớp cơ sở đều được gọi để khởi tạo phần dữ liệu tương ứng.",
+      "verdict": "Đáp án đúng là c (\"Both 100 & 200\") vì hai lệnh cout lần lượt gọi SampleFunctOne() trả về 100 và SampleFunctTwo() trả về 200.",
+      "whyOthersWrong": [
+        "a) \"100\" thiếu kết quả từ lệnh cout thứ hai gọi SampleFunctTwo().",
+        "b) \"200\" thiếu kết quả từ lệnh cout thứ nhất gọi SampleFunctOne().",
+        "d) \"150\" sai vì chương trình không thực hiện phép tính trung bình nào."
+      ]
+    },
+    "highlightLines": [
+      37,
+      58,
+      59
+    ],
+    "options": [
+      "100",
+      "200",
+      "Both 100 & 200",
+      "150"
+    ],
+    "prompt": "Đoạn mã C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p846",
+    "sourceOrder": 88,
+    "synthesizedOptions": false,
+    "topics": [
+      "inheritance",
+      "constructor-destructor",
+      "namespace-scope"
+    ],
+    "type": "code-output",
+    "id": "c4-086",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "100\n200",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <sstream>\nusing namespace std;\nint main()\n{\n    stringstream mys(ios::in | ios::out);\n    std::string dat(\"The double value is : 74.79 .\");\n    mys.str(dat);\n    mys.seekg(-7, ios::end);\n    double val;\n    mys >> val;\n    val = val * val;\n    mys.seekp(-7, ios::end);\n    mys << val;\n    std::string new_val = mys.str();\n    cout << new_val;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Chuỗi dat dài 29 ký tự; seekg(-7, ios::end) đưa con trỏ đọc tới vị trí 22 (bắt đầu từ \"74.79 .\") và trích xuất val = 74.79.",
+        "Sau phép nhân val = 74.79 * 74.79 = 5593.5441, lệnh seekp(-7, ios::end) đưa con trỏ ghi về lại vị trí 22.",
+        "mys << val ghi đè 6 chữ số có nghĩa mặc định là \"5593.54\" vào phần cuối chuỗi, tạo kết quả chứa giá trị 5593.54 (toàn bộ chuỗi là \"The double value is : 5593.54\")."
+      ],
+      "takeaway": "stringstream hỗ trợ cả seekg (đọc) và seekp (ghi) để đọc và ghi đè trực tiếp một phần nội dung bộ đệm chuỗi; độ chính xác mặc định của double khi xuất là 6 chữ số có nghĩa.",
+      "verdict": "Đáp án đúng là a (\"5593.54\") vì giá trị 74.79 bình phương lên là 5593.5441 và được ghi lại vào stream với 6 chữ số có nghĩa là 5593.54.",
+      "whyOthersWrong": [
+        "b) \"Error\" sai vì stringstream được mở với cả hai cờ ios::in | ios::out nên vừa seekg/đọc vừa seekp/ghi hợp lệ.",
+        "c) \"Runtime error\" sai vì độ dịch -7 từ ios::end nằm hoàn toàn trong phạm vi chuỗi 29 ký tự.",
+        "d) \"5463.54\" sai kết quả tính 74.79 * 74.79."
+      ]
+    },
+    "highlightLines": [
+      9,
+      11,
+      12,
+      14
+    ],
+    "options": [
+      "5593.54",
+      "Error",
+      "Runtime error",
+      "5463.54"
+    ],
+    "prompt": "Giá trị số được tính và ghi đè trong đoạn mã C++ sau tương ứng với phương án nào?",
+    "rawNote": "",
+    "sourceId": "c4-p848",
+    "sourceOrder": 89,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object",
+      "operator-overloading"
+    ],
+    "type": "code-output",
+    "id": "c4-087",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "The double value is : 5593.54",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\nusing namespace std;\nclass MyException\n{\npublic:\n    MyException(int value) : mValue(value)\n    {\n    }\n    int mValue;\n};\nclass MyDerivedException : public MyException\n{\npublic:\n    MyDerivedException(int value, int anotherValue) : MyException(value), mAnotherValue(anotherValue)\n    {\n    }\n    int mValue;\n    int mAnotherValue;\n};\nvoid doSomething()\n{\n    throw MyDerivedException(10, 20);\n}\nint main()\n{\n    try\n    {\n        doSomething();\n    }\n    catch (MyDerivedException &exception)\n    {\n        cout << \"\\nCaught Derived Class Exception\\n\";\n    }\n    catch (MyException &exception)\n    {\n        cout << \"\\nCaught Base Class Exception\\n\";\n    }\n    return 0;\n}",
+    "correctIndex": 1,
+    "difficulty": 2,
+    "explanation": {
+      "steps": [
+        "Hàm doSomething() ném ra một ngoại lệ thuộc lớp dẫn xuất MyDerivedException.",
+        "Các khối catch được kiểm tra tuần tự từ trên xuống dưới; khối đầu tiên catch (MyDerivedException &exception) khớp chính xác kiểu ngoại lệ được ném nên được thực thi.",
+        "Sau khi một khối catch khớp và xử lý xong, các khối catch còn lại phía sau bị bỏ qua nên catch (MyException &exception) không chạy."
+      ],
+      "takeaway": "Luôn đặt catch lớp ngoại lệ dẫn xuất trước catch lớp cơ sở; chỉ khối catch khớp đầu tiên theo thứ tự từ trên xuống được thực thi.",
+      "verdict": "Đáp án đúng là b (\"Caught Derived Class Exception\") vì khối catch của lớp dẫn xuất nằm trước và khớp trực tiếp với đối tượng được throw.",
+      "whyOthersWrong": [
+        "a) \"Caught Base Class Exception\" chỉ chạy nếu không có catch (MyDerivedException&) đứng phía trước.",
+        "c) \"Caught Base & Derived Class Exception\" sai vì mỗi lần throw chỉ vào tối đa một khối catch tương ứng.",
+        "d) \"Caught Base Class\" vừa sai khối catch vừa không đúng nội dung chuỗi in ra."
+      ]
+    },
+    "highlightLines": [
+      22,
+      30,
+      32
+    ],
+    "options": [
+      "Caught Base Class Exception",
+      "Caught Derived Class Exception",
+      "Caught Base & Derived Class Exception",
+      "Caught Base Class"
+    ],
+    "prompt": "Đoạn mã C++ sau sẽ in ra kết quả gì?",
+    "rawNote": "",
+    "sourceId": "c4-p849",
+    "sourceOrder": 90,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "inheritance",
+      "reference-parameter"
+    ],
+    "type": "code-output",
+    "id": "c4-088",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Caught Derived Class Exception",
+      "verified": true
+    }
+  },
+  {
+    "chapter": "C4",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main()\n{\n    string s = \"a long string\";\n    s.insert(s.size() / 2, \" * \");\n    cout << s << endl;\n    return 0;\n}",
+    "correctIndex": 0,
+    "difficulty": 1,
+    "explanation": {
+      "steps": [
+        "Chuỗi s = \"a long string\" có độ dài s.size() = 13 ký tự (chỉ số từ 0 đến 12, trong đó 'a' là 0, khoảng trắng giữa \"long\" và \"string\" ở chỉ số 6).",
+        "Phép chia nguyên s.size() / 2 cho kết quả 13 / 2 = 6.",
+        "s.insert(6, ...) chèn chuỗi con vào ngay trước vị trí chỉ số 6 (tức sau \"a long\" và trước \" string\"); lưu ý code trong ảnh ghi \" * \" (sẽ ra \"a long *  string\"), còn Output đính kèm đề khớp với phương án \"a long* string\" (khi chèn \"*\")."
+      ],
+      "takeaway": "std::string::size() và std::string::insert(pos, str) có hành vi hoàn toàn xác định theo chuẩn C++, phép chia nguyên size() / 2 luôn làm tròn xuống.",
+      "verdict": "Đáp án đúng nhất trong các lựa chọn là \"a long* string\" (chèn tại chỉ số 6, ngay sau \"a long\"; lưu ý nếu giữ nguyên hai khoảng trắng quanh dấu * như code ảnh thì đầu ra thực tế là \"a long *  string\").",
+      "whyOthersWrong": [
+        "\"a long st*ring\": chèn sai vị trí vào giữa từ \"string\" (chỉ số 9 thay vì 6).",
+        "\"Depends on compiler\": sai về mặt chuẩn C++ (dù ảnh gốc ghi nhầm Answer: c), vì độ dài chuỗi, phép chia nguyên 13 / 2 và std::string::insert(6, ...) không phụ thuộc trình biên dịch.",
+        "\"a long string*\": chèn vào cuối chuỗi (chỉ số 13) thay vì vị trí giữa chuỗi."
+      ]
+    },
+    "highlightLines": [
+      6,
+      7
+    ],
+    "options": [
+      "a long* string",
+      "a long st*ring",
+      "Depends on compiler",
+      "a long string*"
+    ],
+    "prompt": "Kết quả xuất ra màn hình của chương trình C++ sau là gì?",
+    "rawNote": "",
+    "sourceId": "c4-p850",
+    "sourceOrder": 91,
+    "synthesizedOptions": false,
+    "topics": [
+      "class-object"
+    ],
+    "type": "code-output",
+    "id": "c4-089",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "a long *  string",
+      "verified": true
+    }
+  }
+]

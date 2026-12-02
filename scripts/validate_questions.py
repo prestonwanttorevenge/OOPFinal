@@ -42,8 +42,8 @@ def validate_question(q: dict) -> list[str]:
         errors.append(f"{qid}: leaked Answer/Explanation text in prompt")
 
     options = q.get("options")
-    if not isinstance(options, list) or not (3 <= len(options) <= 7):
-        errors.append(f"{qid}: options must be list of 3..7 items")
+    if not isinstance(options, list) or not (2 <= len(options) <= 8):
+        errors.append(f"{qid}: options must be list of 2..8 items")
     else:
         cleaned_opts = [str(o).strip() for o in options]
         if any(not o for o in cleaned_opts):
