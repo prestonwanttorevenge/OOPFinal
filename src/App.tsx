@@ -1,0 +1,32 @@
+import { AchievementToastContainer } from './components/AchievementToast/AchievementToast';
+import { AchievementsView } from './components/Achievements/AchievementsView';
+import { DashboardView } from './components/Dashboard/DashboardView';
+import { AppHeader } from './components/Header/AppHeader';
+import { MockExamView } from './components/MockExam/MockExamView';
+import { PracticeView } from './components/Practice/PracticeView';
+import { ArenaProvider, useArena } from './context/ArenaContext';
+
+function ArenaShell() {
+  const { activeTab } = useArena();
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <AppHeader />
+      <AchievementToastContainer />
+      <main className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6">
+        {activeTab === 'dashboard' && <DashboardView />}
+        {activeTab === 'practice' && <PracticeView />}
+        {activeTab === 'exam' && <MockExamView />}
+        {activeTab === 'achievements' && <AchievementsView />}
+      </main>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ArenaProvider>
+      <ArenaShell />
+    </ArenaProvider>
+  );
+}

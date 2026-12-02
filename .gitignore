@@ -1,0 +1,19 @@
+# Large source document & staging artifacts
+*.docx
+.staging/
+
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Compiled binaries & Python cache
+*.exe
+*.out
+__pycache__/
+*.pyc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.local
