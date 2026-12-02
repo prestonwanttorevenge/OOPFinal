@@ -1,4 +1,5 @@
 import {
+  ArrowUpDown,
   Bookmark,
   CheckCircle2,
   ChevronLeft,
@@ -13,6 +14,12 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CHAPTERS_META } from '../../data/chapters';
 import { useArena } from '../../context/ArenaContext';
+import {
+  OPTION_LETTERS,
+  getOptionOrder,
+  loadShuffleOptionsPref,
+  saveShuffleOptionsPref,
+} from '../../lib/optionShuffle';
 import { isDueForReview, isWeakQuestion } from '../../lib/spacedRepetition';
 import {
   TOPIC_LABELS,
@@ -22,8 +29,6 @@ import {
 } from '../../types/quiz';
 import { CodeSpecimen } from '../CodeSpecimen/CodeSpecimen';
 import { ExplanationPanel } from '../ExplanationPanel/ExplanationPanel';
-
-const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 const FILTER_LABELS: { id: PracticeFilterMode; label: string }[] = [
   { id: 'all', label: 'Tất cả' },
@@ -48,6 +53,7 @@ export function PracticeView() {
     recordAnswer,
     toggleFlag,
     updatePersonalNote,
+    setLastQuestion,
   } = useArena();
 
   const [chapterFilter, setChapterFilter] = useState<string>('ALL');
@@ -56,6 +62,8 @@ export function PracticeView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [shuffled, setShuffled] = useState(false);
   const [shuffleSeed, setShuffleSeed] = useState(0);
+  const [shuffleOptions, setShuffleOptions] = useState<boolean>(() => loadShuffleOptionsPref());
+  const [optionSeed, setOptionSeed] = useState(1);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [lastOutcomeXp, setLastOutcomeXp] = useState<number | undefined>(undefined);
@@ -65,15 +73,51 @@ export function PracticeView() {
 
   const questionStartRef = useRef<number>(Date.now());
   const noteInputRef = useRef<HTMLTextAreaElement>(null);
+  const pendingTargetIdRef = useRef<string | null>(null);
+  const hasCommittedFilteredRef = useRef<boolean>(false);
+  const lastQuestionMapRef = useRef(profile.lastQuestionByChapter);
+  lastQuestionMapRef.current = profile.lastQuestionByChapter;
 
   useEffect(() => {
     if (!practicePreset) return;
-    if (practicePreset.chapterId) setChapterFilter(practicePreset.chapterId.toUpperCase());
-    if (practicePreset.filterMode) setFilterMode(practicePreset.filterMode);
-    if (practicePreset.topicFilter) setTopicFilter(practicePreset.topicFilter);
+    const nextChapter = practicePreset.chapterId?.toUpperCase() ?? 'ALL';
+    const nextFilter = practicePreset.filterMode ?? 'all';
+    const nextTopic = practicePreset.topicFilter ?? 'all';
+
+    if (practicePreset.questionId) {
+      pendingTargetIdRef.current = practicePreset.questionId;
+      setChapterFilter(nextChapter);
+      setFilterMode(nextFilter);
+      setTopicFilter(nextTopic);
+      setSearchQuery('');
+      setShuffled(false);
+
+      const alreadyMatching =
+        chapterFilter === nextChapter &&
+        filterMode === nextFilter &&
+        topicFilter === nextTopic &&
+        searchQuery === '' &&
+        !shuffled;
+      if (hasCommittedFilteredRef.current && alreadyMatching) {
+        const idx = activeList.findIndex((q) => q.id === practicePreset.questionId);
+        if (idx >= 0) {
+          setCurrentIndex(idx);
+          setSelectedOption(null);
+          setLastOutcomeXp(undefined);
+          pendingTargetIdRef.current = null;
+        }
+      }
+      return;
+    }
+
+    pendingTargetIdRef.current = null;
+    if (practicePreset.chapterId) setChapterFilter(nextChapter);
+    if (practicePreset.filterMode) setFilterMode(nextFilter);
+    if (practicePreset.topicFilter) setTopicFilter(nextTopic);
     setCurrentIndex(0);
     setSelectedOption(null);
     setLastOutcomeXp(undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [practicePreset]);
 
   const availableTopics = useMemo(() => {
@@ -119,9 +163,38 @@ export function PracticeView() {
 
   useEffect(() => {
     setLockedSessionIds(computedFiltered.map((q) => q.id));
-    setCurrentIndex(0);
+    let nextIdx = 0;
+
+    if (pendingTargetIdRef.current) {
+      const targetIdx = computedFiltered.findIndex(
+        (q) => q.id === pendingTargetIdRef.current
+      );
+      if (targetIdx >= 0) {
+        nextIdx = targetIdx;
+      }
+      if (computedFiltered.length > 0) {
+        pendingTargetIdRef.current = null;
+      }
+    } else if (
+      filterMode === 'all' &&
+      topicFilter === 'all' &&
+      !searchQuery.trim() &&
+      !shuffled
+    ) {
+      const savedId = lastQuestionMapRef.current?.[chapterFilter];
+      if (savedId) {
+        const savedIdx = computedFiltered.findIndex((q) => q.id === savedId);
+        if (savedIdx >= 0) nextIdx = savedIdx;
+      }
+    }
+
+    setCurrentIndex(nextIdx);
     setSelectedOption(null);
     setLastOutcomeXp(undefined);
+    if (computedFiltered.length > 0) {
+      hasCommittedFilteredRef.current = true;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [computedFiltered]);
 
   const activeList = useMemo(() => {
@@ -137,11 +210,45 @@ export function PracticeView() {
     ? profile.questionProgress[currentQuestion.id]
     : undefined;
 
+  const optionOrder = useMemo(
+    () =>
+      currentQuestion
+        ? getOptionOrder(
+            currentQuestion.id,
+            currentQuestion.options,
+            optionSeed,
+            shuffleOptions
+          )
+        : [],
+    [currentQuestion, optionSeed, shuffleOptions]
+  );
+
   useEffect(() => {
     questionStartRef.current = Date.now();
     setNoteDraft(currentProgress?.personalNote ?? '');
     setShowNoteEditor(false);
   }, [currentQuestion?.id]);
+
+  useEffect(() => {
+    if (
+      currentQuestion &&
+      filterMode === 'all' &&
+      topicFilter === 'all' &&
+      !searchQuery.trim() &&
+      !shuffled &&
+      !pendingTargetIdRef.current
+    ) {
+      setLastQuestion(chapterFilter, currentQuestion.id);
+    }
+  }, [
+    currentQuestion,
+    chapterFilter,
+    filterMode,
+    topicFilter,
+    searchQuery,
+    shuffled,
+    setLastQuestion,
+  ]);
 
   const handleSelectOption = (optionIdx: number) => {
     if (!currentQuestion || selectedOption !== null) return;
@@ -166,10 +273,10 @@ export function PracticeView() {
       if (!currentQuestion) return;
 
       if (selectedOption === null && ['1', '2', '3', '4', '5', '6', '7', '8'].includes(e.key)) {
-        const idx = Number(e.key) - 1;
-        if (idx < currentQuestion.options.length) {
+        const displayIdx = Number(e.key) - 1;
+        if (displayIdx < optionOrder.length) {
           e.preventDefault();
-          handleSelectOption(idx);
+          handleSelectOption(optionOrder[displayIdx]);
         }
         return;
       }
@@ -275,11 +382,12 @@ export function PracticeView() {
                 if (!shuffled) {
                   setShuffled(true);
                   setShuffleSeed((s) => s + 1);
+                  setOptionSeed((s) => s + 1);
                 } else {
                   setShuffled(false);
                 }
               }}
-              title={shuffled ? 'Đang trộn ngẫu nhiên — bấm để về thứ tự' : 'Trộn ngẫu nhiên'}
+              title={shuffled ? 'Đang trộn ngẫu nhiên — bấm để về thứ tự' : 'Trộn ngẫu nhiên câu hỏi'}
               className={`pressable inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
                 shuffled
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
@@ -288,6 +396,32 @@ export function PracticeView() {
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span>Trộn</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShuffleOptions((prev) => {
+                  const next = !prev;
+                  saveShuffleOptionsPref(next);
+                  if (next) setOptionSeed((s) => s + 1);
+                  return next;
+                });
+              }}
+              aria-pressed={shuffleOptions}
+              title={
+                shuffleOptions
+                  ? 'Đang đảo vị trí đáp án A–D để tránh học vẹt'
+                  : 'Giữ nguyên thứ tự đáp án gốc'
+              }
+              className={`pressable inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                shuffleOptions
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" />
+              <span>Đảo A–D</span>
             </button>
 
             <button
@@ -518,9 +652,10 @@ export function PracticeView() {
 
             {/* Tactile Options */}
             <div className="mt-4 space-y-2" role="radiogroup" aria-label="Các phương án trả lời">
-              {currentQuestion.options.map((opt, idx) => {
-                const isSelected = selectedOption === idx;
-                const isAnswer = idx === currentQuestion.correctIndex;
+              {optionOrder.map((originalIdx, displayIdx) => {
+                const opt = currentQuestion.options[originalIdx];
+                const isSelected = selectedOption === originalIdx;
+                const isAnswer = originalIdx === currentQuestion.correctIndex;
 
                 let containerCls =
                   'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--text-primary)]';
@@ -543,17 +678,17 @@ export function PracticeView() {
 
                 return (
                   <button
-                    key={idx}
+                    key={originalIdx}
                     type="button"
                     disabled={isAnswered}
-                    onClick={() => handleSelectOption(idx)}
+                    onClick={() => handleSelectOption(originalIdx)}
                     className={`pressable flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-3 text-left ${containerCls}`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded font-mono text-xs font-semibold ${keyCls}`}
                       >
-                        {OPTION_LETTERS[idx] ?? idx + 1}
+                        {OPTION_LETTERS[displayIdx] ?? displayIdx + 1}
                       </span>
                       <span className="font-mono text-sm break-words">{opt}</span>
                     </div>

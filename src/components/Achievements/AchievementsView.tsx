@@ -1,4 +1,5 @@
 import {
+  Calendar,
   CheckCircle2,
   Download,
   Flame,
@@ -8,9 +9,9 @@ import {
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useArena } from '../../context/ArenaContext';
 import { RANKS } from '../../lib/achievements';
+import { computeStudyPlan, formatShortDateVi } from '../../lib/schedule';
 import {
   exportProfileJson,
-  getLocalDateKey,
   parseImportedProfile,
 } from '../../lib/storage';
 import type { AchievementCategory } from '../../types/quiz';
@@ -30,6 +31,7 @@ export function AchievementsView() {
     questions,
     achievementStates,
     rankInfo,
+    setExamDate,
     replaceProfile,
     resetAllProgress,
   } = useArena();
@@ -63,79 +65,23 @@ export function AchievementsView() {
     [filteredAchievements]
   );
 
-  // 10-day, 3-stage sprint plan covering the entire C1–C6 bank
-  const c1Count = useMemo(
-    () => questions.filter((q) => q.chapter === 'C1').length || 211,
-    [questions]
-  );
-  const c23Count = useMemo(
-    () => questions.filter((q) => q.chapter === 'C2' || q.chapter === 'C3').length || 287,
-    [questions]
-  );
-  const c46Count = useMemo(
-    () =>
-      questions.filter((q) => ['C4', 'C5', 'C6'].includes(q.chapter)).length || 147,
-    [questions]
+  const studyPlan = useMemo(
+    () => computeStudyPlan(profile, questions),
+    [profile, questions]
   );
 
-  const stage1Goal = Math.ceil(c1Count / 3);
-  const stage2Goal = Math.ceil(c23Count / 4);
-  const stage3Goal = Math.max(45, Math.ceil(c46Count / 3));
-
-  const sprintDays = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const todayKey = getLocalDateKey(today.getTime());
-
-    const activeKeys = Object.keys(profile.activityByDate).sort();
-    let startDate = new Date(today);
-    if (activeKeys.length > 0) {
-      const [y, m, d] = activeKeys[0].split('-').map(Number);
-      const firstDate = new Date(y, m - 1, d);
-      const diffDays = Math.round(
-        (today.getTime() - firstDate.getTime()) / (24 * 60 * 60 * 1000)
-      );
-      if (diffDays >= 0 && diffDays <= 9) {
-        startDate = firstDate;
-      } else if (diffDays > 9) {
-        startDate = new Date(today);
-        startDate.setDate(today.getDate() - 9);
-      }
-    }
-
-    return Array.from({ length: 10 }, (_, i) => {
-      const dayNum = i + 1;
-      const stage = dayNum <= 3 ? 1 : dayNum <= 7 ? 2 : 3;
-      const goal = stage === 1 ? stage1Goal : stage === 2 ? stage2Goal : stage3Goal;
-      const dt = new Date(startDate);
-      dt.setDate(startDate.getDate() + i);
-      const key = getLocalDateKey(dt.getTime());
-      const act = profile.activityByDate[key];
-      const count = act?.answered ?? 0;
-      const correct = act?.correct ?? 0;
-      const shortDate = `${String(dt.getDate()).padStart(2, '0')}/${String(
-        dt.getMonth() + 1
-      ).padStart(2, '0')}`;
-      return {
-        dayNum,
-        stage,
-        goal,
-        key,
-        shortDate,
-        isToday: key === todayKey,
-        isFuture: dt.getTime() > today.getTime(),
-        count,
-        correct,
-        pct: Math.min(100, Math.round((count / Math.max(1, goal)) * 100)),
-      };
-    });
-  }, [profile.activityByDate, stage1Goal, stage2Goal, stage3Goal]);
-
-  const sprintGoalHitDays = sprintDays.filter((d) => d.count >= d.goal).length;
+  const sprintGoalHitDays = studyPlan.sprintDays.filter((d) => d.count >= d.goal).length;
   const accuracyPct =
     profile.totalAnswered > 0
       ? Math.round((profile.totalCorrect / profile.totalAnswered) * 100)
       : 0;
+  const examDateShort = formatShortDateVi(studyPlan.examDateKey);
+  const sprintCountdownLabel =
+    studyPlan.daysUntilExam > 0
+      ? `Còn ${studyPlan.daysUntilExam} ngày (${examDateShort})`
+      : studyPlan.daysUntilExam === 0
+      ? `Hôm nay thi (${examDateShort})`
+      : `Đã qua (${examDateShort})`;
 
   const handleImportFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -237,13 +183,45 @@ export function AchievementsView() {
       {/* 10-Day 3-Stage Vertical Pillar Sprint Tracker */}
       <section className="space-y-5 border-b border-[var(--border-subtle)] pb-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
+          <div className="space-y-1.5">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Lộ trình nước rút 10 ngày ({sprintGoalHitDays}/10 ngày đạt chỉ tiêu)
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Chặng 1 (N1–N3): C1 · {stage1Goal} câu/ngày &nbsp;·&nbsp; Chặng 2 (N4–N7): C2–C3 · {stage2Goal} câu/ngày &nbsp;·&nbsp; Chặng 3 (N8–N10): C4–C6 &amp; Thi thật 45 câu/60p
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Chặng 1 (N1–N3): C1 · {studyPlan.stage1Goal} câu/ngày &nbsp;·&nbsp; Chặng 2 (N4–N7): C2–C3 · {studyPlan.stage2Goal} câu/ngày &nbsp;·&nbsp; Chặng 3 (N8–N10): C4–C6 &amp; Thi thật 45 câu/60p
             </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)]">
+                <Calendar className="h-3.5 w-3.5" />
+                <span>{sprintCountdownLabel}</span>
+              </span>
+              <span className="text-[var(--text-muted)]">·</span>
+              <span className="tabular-nums text-[var(--text-secondary)]">
+                Mục tiêu động hôm nay:{' '}
+                <strong className="font-mono text-[var(--text-primary)]">
+                  {studyPlan.dynamicDailyTarget} câu/ngày
+                </strong>
+              </span>
+              <label className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
+                <span>Ngày thi:</span>
+                <input
+                  type="date"
+                  aria-label="Chọn ngày thi chính thức"
+                  value={studyPlan.examDateKey}
+                  onChange={(e) => setExamDate(e.target.value || null)}
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--text-primary)]"
+                />
+              </label>
+              {studyPlan.hasCustomExamDate && (
+                <button
+                  type="button"
+                  onClick={() => setExamDate(null)}
+                  className="text-[11px] text-[var(--text-muted)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline"
+                >
+                  Mặc định 10 ngày
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-6 text-xs">
@@ -270,7 +248,7 @@ export function AchievementsView() {
 
         {/* 10 Vertical Pillars */}
         <div className="grid grid-cols-5 gap-3 sm:grid-cols-10">
-          {sprintDays.map((day) => {
+          {studyPlan.sprintDays.map((day) => {
             const doneGoal = day.count >= day.goal;
             const fillColor = doneGoal
               ? 'var(--semantic-pass)'
@@ -290,7 +268,11 @@ export function AchievementsView() {
 
                 <div
                   className={`relative flex h-24 w-full max-w-[38px] items-end overflow-hidden rounded-md bg-[var(--bg-elevated)] ${
-                    day.isToday ? 'ring-1 ring-[var(--accent-primary)]' : ''
+                    day.isToday
+                      ? 'ring-1 ring-[var(--accent-primary)]'
+                      : day.isExamDay
+                      ? 'ring-1 ring-[var(--semantic-pass)]'
+                      : ''
                   }`}
                 >
                   <div
@@ -304,13 +286,17 @@ export function AchievementsView() {
 
                 <span
                   className={`mt-2 tabular-nums font-mono text-xs font-semibold ${
-                    day.isToday ? 'text-[var(--accent-primary)]' : 'text-[var(--text-primary)]'
+                    day.isToday
+                      ? 'text-[var(--accent-primary)]'
+                      : day.isExamDay
+                      ? 'text-[var(--semantic-pass)]'
+                      : 'text-[var(--text-primary)]'
                   }`}
                 >
                   N{day.dayNum}
                 </span>
                 <span className="tabular-nums text-[10px] text-[var(--text-muted)]">
-                  {day.isToday ? 'Hôm nay' : day.shortDate}
+                  {day.isToday ? 'Hôm nay' : day.isExamDay ? 'Ngày thi' : day.shortDate}
                 </span>
               </div>
             );

@@ -12,6 +12,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CHAPTERS_META } from '../../data/chapters';
 import { useArena } from '../../context/ArenaContext';
+import { OPTION_LETTERS, getOptionOrder } from '../../lib/optionShuffle';
 import { isWeakQuestion } from '../../lib/spacedRepetition';
 import { TOPIC_LABELS, type ExamAttempt, type Question } from '../../types/quiz';
 import { CodeSpecimen } from '../CodeSpecimen/CodeSpecimen';
@@ -19,8 +20,6 @@ import { ExplanationPanel } from '../ExplanationPanel/ExplanationPanel';
 
 type ExamPhase = 'setup' | 'active' | 'results';
 type ExamSource = 'balanced-all' | 'weak-unseen';
-
-const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 const EXAM_PRESETS = [
   { id: 'real', label: 'Đề thi thật', count: 45, minutes: 60, note: 'Chuẩn đề cuối kỳ · 45 câu / 60 phút' },
@@ -54,6 +53,7 @@ export function MockExamView() {
   const [strictTimer, setStrictTimer] = useState<boolean>(true);
 
   const [examQuestions, setExamQuestions] = useState<Question[]>([]);
+  const [examOptionSeed, setExamOptionSeed] = useState<number>(1);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [currentIdx, setCurrentIdx] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -116,6 +116,7 @@ export function MockExamView() {
     }
 
     setExamQuestions(chosen);
+    setExamOptionSeed(Date.now());
     setAnswers({});
     setCurrentIdx(0);
     setSecondsLeft(durationMin * 60);
@@ -190,6 +191,14 @@ export function MockExamView() {
   const answeredCount = Object.keys(answers).length;
   const activeQuestion = examQuestions[currentIdx] ?? null;
 
+  const activeOptionOrder = useMemo(
+    () =>
+      activeQuestion
+        ? getOptionOrder(activeQuestion.id, activeQuestion.options, examOptionSeed, true)
+        : [],
+    [activeQuestion, examOptionSeed]
+  );
+
   const reviewQuestions = useMemo(() => {
     if (reviewFilter === 'all') return examQuestions;
     return examQuestions.filter((q) => answers[q.id] !== q.correctIndex);
@@ -217,7 +226,7 @@ export function MockExamView() {
                 Thi thử cuối kỳ
               </h1>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                Không hiện đáp án giữa chừng. Chấm điểm hệ 10 và phân tích chi tiết sau khi nộp bài.
+                Không hiện đáp án giữa chừng. Đáp án A–D tự động đảo vị trí để tránh học vẹt chữ cái, chấm điểm hệ 10 sau khi nộp bài.
               </p>
             </div>
             <span className="tabular-nums font-mono text-xs text-[var(--text-muted)]">
@@ -502,14 +511,15 @@ export function MockExamView() {
             </h2>
 
             <div className="mt-4 space-y-2">
-              {activeQuestion.options.map((opt, idx) => {
-                const chosen = answers[activeQuestion.id] === idx;
+              {activeOptionOrder.map((originalIdx, displayIdx) => {
+                const opt = activeQuestion.options[originalIdx];
+                const chosen = answers[activeQuestion.id] === originalIdx;
                 return (
                   <button
-                    key={idx}
+                    key={originalIdx}
                     type="button"
                     onClick={() =>
-                      setAnswers((prev) => ({ ...prev, [activeQuestion.id]: idx }))
+                      setAnswers((prev) => ({ ...prev, [activeQuestion.id]: originalIdx }))
                     }
                     className={`pressable flex w-full items-center gap-3 rounded-lg border px-3.5 py-3 text-left ${
                       chosen
@@ -524,7 +534,7 @@ export function MockExamView() {
                           : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
                       }`}
                     >
-                      {OPTION_LETTERS[idx] ?? idx + 1}
+                      {OPTION_LETTERS[displayIdx] ?? displayIdx + 1}
                     </span>
                     <span className="font-mono text-sm break-words">{opt}</span>
                   </button>
@@ -662,6 +672,16 @@ export function MockExamView() {
         {reviewQuestions.map((q) => {
           const userAns = answers[q.id];
           const ok = userAns === q.correctIndex;
+          const order = getOptionOrder(q.id, q.options, examOptionSeed, true);
+          const userDisplayIdx = typeof userAns === 'number' ? order.indexOf(userAns) : -1;
+          const correctDisplayIdx = order.indexOf(q.correctIndex);
+          const shortOpt = (txt: string) => (txt.length > 48 ? `${txt.slice(0, 45)}...` : txt);
+          const userLabel =
+            userDisplayIdx >= 0
+              ? `${OPTION_LETTERS[userDisplayIdx] ?? userDisplayIdx + 1} ("${shortOpt(q.options[userAns])}")`
+              : '';
+          const correctLabel = `${OPTION_LETTERS[correctDisplayIdx] ?? correctDisplayIdx + 1} ("${shortOpt(q.options[q.correctIndex])}")`;
+
           return (
             <article
               key={q.id}
@@ -673,14 +693,14 @@ export function MockExamView() {
                 </span>
                 {ok ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--semantic-pass)]">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Chọn đúng ({OPTION_LETTERS[userAns]})
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Chọn đúng {userLabel}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--semantic-fail)]">
                     <XCircle className="h-3.5 w-3.5" />
-                    {typeof userAns === 'number'
-                      ? `Chọn ${OPTION_LETTERS[userAns]} · Đáp án đúng: ${OPTION_LETTERS[q.correctIndex]}`
-                      : `Bỏ trống · Đáp án đúng: ${OPTION_LETTERS[q.correctIndex]}`}
+                    {userLabel
+                      ? `Chọn ${userLabel} · Đáp án đúng: ${correctLabel}`
+                      : `Bỏ trống · Đáp án đúng: ${correctLabel}`}
                   </span>
                 )}
               </div>

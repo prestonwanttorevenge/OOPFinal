@@ -3511,54 +3511,6 @@
   },
   {
     "chapter": "C4",
-    "code": "#include <iostream>\n#include <sstream>\nusing namespace std;\nint main()\n{\n    stringstream mys(ios :: in | ios :: out);\n    std :: string dat(\"The double value is : 74.79 .\");\n    mys.str(dat);\n    mys.seekg(-7, ios :: end);\n    double val;\n    mys >> val;\n    val = val*val;\n    mys.seekp(-7,ios::end);\n    mys << val;\n    std :: string new_val = mys.str();\n    cout << new_val;\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "`mys.seekg(-7, ios::end)` lùi con trỏ đọc về trước 7 ký tự tính từ cuối chuỗi `\"The double value is : 74.79 .\"`, tức đứng ngay đầu `\"74.79 .\"`.",
-        "Lệnh `mys >> val;` đọc được số thực `74.79`, sau đó `val = val * val` tính ra `5593.5441`.",
-        "`mys.seekp(-7, ios::end)` đưa con trỏ ghi về đúng vị trí cũ và `mys << val;` ghi giá trị `5593.54` (theo độ chính xác mặc định 6 chữ số có nghĩa của `cout`/`stringstream`) đè lên cuối chuỗi (lưu ý `cout << new_val` thực tế in cả tiền tố `\"The double value is : 5593.54\"`, câu hỏi chọn giá trị số mới `5593.54`)."
-      ],
-      "takeaway": "`seekg` dịch con trỏ đọc và `seekp` dịch con trỏ ghi trên `stringstream`; phép xuất số thực mặc định dùng độ chính xác 6 chữ số có nghĩa.",
-      "verdict": "Đáp án đúng theo đề là `5593.54` (kết quả bình phương `74.79` ở độ chính xác mặc định 6 chữ số).",
-      "whyOthersWrong": [
-        "`Error` và `Runtime error` sai vì `stringstream` mở với cờ `ios::in | ios::out` hỗ trợ cả `seekg` lẫn `seekp` hợp lệ.",
-        "`5463.54` sai kết quả phép nhân `74.79 * 74.79 = 5593.5441`."
-      ]
-    },
-    "highlightLines": [
-      9,
-      11,
-      12,
-      13,
-      14
-    ],
-    "options": [
-      "5593.54",
-      "Error",
-      "Runtime error",
-      "5463.54"
-    ],
-    "prompt": "What will be the output of the following C++ code?",
-    "rawNote": "",
-    "sourceId": "c4-p834",
-    "sourceOrder": 79,
-    "synthesizedOptions": false,
-    "topics": [
-      "class-object",
-      "operator-overloading"
-    ],
-    "type": "code-output",
-    "id": "c4-079",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "The double value is : 5593.54",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C4",
     "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    Base(){}\n    ~Base(){}\nprotected:\nprivate:\n};\nclass Derived:public Base\n{\npublic:\n    Derived(){}\n    Derived(){}\nprivate:\nprotected:\n};\nint main()\n{\n    cout << \"The program exceuted\" << endl;\n}",
     "correctIndex": 1,
     "difficulty": 1,

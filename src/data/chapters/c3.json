@@ -98,53 +98,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass ClassA\n{\nprotected:\n    int x;\npublic:\n    ClassA();\n    friend void Show();\n};\nClassA::ClassA()\n{\n    this->x = 0;\n}\nclass ClassB: public ClassA\n{\npublic:\n    ClassB();\nprivate:\n    int y;\n};\nClassB::ClassB() : y(0)\n{ }\nvoid Show()\n{\n    ClassA obj1;\n    ClassB obj2;\n    cout << obj1.x << obj2.y;\n}\nint main()\n{\n    Show();\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Hàm Show() được khai báo friend trong ClassA nên truy cập được thành viên protected x của obj1.",
-        "Tính chất friend trong C++ không được kế thừa xuống lớp con ClassB.",
-        "Biến y là thành viên private của ClassB nên biểu thức obj2.y trong Show() gây lỗi biên dịch."
-      ],
-      "takeaway": "Quan hệ friend của lớp cha không truyền sang lớp con; hàm bạn của cha không truy cập được thành viên private/protected riêng của con.",
-      "verdict": "Chương trình bị Compile Error vì hàm Show() chỉ là friend của ClassA nên không thể truy cập thành viên private y của ClassB.",
-      "whyOthersWrong": [
-        "00 sai vì compiler chặn truy cập obj2.y ngay lúc biên dịch trước khi chương trình có thể chạy.",
-        "Runtime Error sai vì lỗi phạm vi truy cập được kiểm tra tĩnh lúc biên dịch."
-      ]
-    },
-    "highlightLines": [
-      9,
-      20,
-      28
-    ],
-    "options": [
-      "Another Answer",
-      "00",
-      "Compile Error",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "compile error vi y la private cua lop con",
-    "sourceId": "c3-p423",
-    "sourceOrder": 3,
-    "synthesizedOptions": true,
-    "topics": [
-      "friend-access",
-      "inheritance",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-003",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_3.cpp:28:28: error: 'int ClassB::y' is private within this context\nD:\\OOP Final\\.staging\\c3\\bin\\q_3.cpp:20:9: note: declared private here",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int var_i = -12;\n    try\n    {\n        cout << \"Inside try\" << endl;\n        if (var_i < 0)\n        {\n            throw var_i;\n            cout << \"After throw\" << endl;\n        }\n    }\n    catch (char var_i)\n    {\n        cout << \"Exception Caught\" << endl;\n    }\n    cout << \"After catch\" << endl;\n    return 0;\n}",
     "correctIndex": 0,
     "difficulty": 2,
@@ -366,7 +319,7 @@
       "Error!"
     ],
     "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "",
+    "rawNote": "49.\nIn ra Error",
     "sourceId": "c3-p433",
     "sourceOrder": 8,
     "synthesizedOptions": false,
@@ -530,51 +483,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "111.2",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass A\n{\n    public:\n        void print();\n};\nvoid A::print()\n{\n    cout << \"A::print()\";\n}\nclass B : private A\n{\n    public:\n        void print();\n};\nvoid B::print()\n{\n    cout << \"B::print()\";\n}\nclass C : public B\n{\n    public:\n        void print();\n};\nvoid C::print()\n{\n    A::print();\n}\nint main()\n{\n    C b;\n    system(\"pause\");\n    b.print();\n}",
-    "correctIndex": 1,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Lớp `B` kế thừa `private A`, khiến toàn bộ thành viên `public`/`protected` của `A` và bản thân lớp cơ sở `A` trở thành `private` trong `B`.",
-        "Lớp `C` kế thừa `public B` nên không thể nhìn thấy hay truy cập lớp cơ sở gián tiếp `A`.",
-        "Lời gọi `A::print()` bên trong `C::print()` vi phạm quyền truy cập vào lớp cơ sở `private`, dẫn đến lỗi biên dịch."
-      ],
-      "takeaway": "Khi một lớp trung gian kế thừa `private`, các lớp cháu chắt không thể truy cập trực tiếp lớp ông bà thông qua toán tử `::`.",
-      "verdict": "Đáp án đúng là `Compile Error` vì `B` kế thừa `private A`, nên `C::print()` không thể gọi `A::print()`.",
-      "whyOthersWrong": [
-        "`A::print()` không thể chạy được vì trình biên dịch chặn ngay lỗi access control khi biên dịch `C::print()`.",
-        "`B::print()` không được gọi ở đâu trong `C::print()` hay `main()`."
-      ]
-    },
-    "highlightLines": [
-      12,
-      28
-    ],
-    "options": [
-      "Another Answer",
-      "Compile Error",
-      "A::print()",
-      "B::print()"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "compile Vì kế thừa private\ncứ có kế thừa private là lỗi 🙂",
-    "sourceId": "c3-p442",
-    "sourceOrder": 12,
-    "synthesizedOptions": true,
-    "topics": [
-      "inheritance",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-012",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_12.cpp:28:5: error: 'class A A::A' is private within this context\nD:\\OOP Final\\.staging\\c3\\bin\\q_12.cpp:12:7: note: declared private here\nD:\\OOP Final\\.staging\\c3\\bin\\q_12.cpp:28:13: error: 'A' is not an accessible base of 'C'",
       "verified": true
     }
   },
@@ -815,55 +723,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "ITF",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\ntemplate <typename T, int count>\nvoid Func(T var_x)\n{\n    T arr[count];\n    for (int i = 0; i < count; ++i)\n    {\n        arr[i] = var_x++;\n        cout << arr[i];\n    }\n}\nint main()\n{\n    double var_x = 2.1;\n    Func<double, 3>(var_x);\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "`Func<double, 3>(var_x)` truyền tham số non-type `count = 3` (hằng biên dịch nên `double arr[3]` hợp lệ) và `var_x = 2.1`.",
-        "Toán tử hậu tố `var_x++` gán giá trị hiện tại vào `arr[i]` rồi mới tăng `var_x` thêm `1.0`.",
-        "Qua 3 vòng lặp (`i = 0, 1, 2`), các giá trị được gán và in liên tiếp không dấu cách là `2.1`, `3.1`, `4.1`."
-      ],
-      "takeaway": "Tham số template non-type kiểu `int` là hằng số lúc biên dịch nên dùng được làm kích thước mảng tĩnh, và `x++` trả về giá trị trước khi tăng.",
-      "verdict": "Đáp án đúng là B (`2.13.14.1`) do vòng lặp 3 lần gán và in giá trị hậu tăng của `2.1` liên tiếp không có khoảng trắng.",
-      "whyOthersWrong": [
-        "`2.1`, `3.1`, `4.1` chỉ là giá trị của một vòng lặp đơn lẻ.",
-        "`Compile Error` sai vì `count` là non-type template parameter nên `T arr[count]` hợp lệ trong C++."
-      ]
-    },
-    "highlightLines": [
-      3,
-      9,
-      10,
-      16
-    ],
-    "options": [
-      "Another Answer",
-      "2.13.14.1",
-      "2.1",
-      "4.1",
-      "Runtime Error",
-      "Compile Error",
-      "3.1"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "2.13.14.1, trùng",
-    "sourceId": "c3-p449",
-    "sourceOrder": 18,
-    "synthesizedOptions": false,
-    "topics": [
-      "template-exception"
-    ],
-    "type": "code-output",
-    "id": "c3-018",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "2.13.14.1",
       "verified": true
     }
   },
@@ -1325,7 +1184,7 @@
       "2.1378.229"
     ],
     "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "",
+    "rawNote": "55.\nC",
     "sourceId": "c3-p460",
     "sourceOrder": 28,
     "synthesizedOptions": false,
@@ -1578,50 +1437,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\ntemplate <typename T, typename U>\nvoid Func(T var_x, U var_y)\n{\n    cout << var_x << var_x * var_x << var_y << var_y * var_y;\n};\nint main()\n{\n    int var_x = 2;\n    double var_y = 2.1;\n    Func<int, double>(var_x, var_y);\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Hàm template Func<int, double>(var_x, var_y) nhận T = int (var_x = 2) và U = double (var_y = 2.1).",
-        "cout in liền nhau không có khoảng trắng: var_x là 2, var_x * var_x là 4, var_y là 2.1, var_y * var_y là 4.41.",
-        "Ghép các giá trị lại cho kết quả 242.14.41."
-      ],
-      "takeaway": "Chú ý tính nhẩm chính xác (2.1 * 2.1 = 4.41) và để ý cout không tự chèn khoảng trắng giữa các toán hạng.",
-      "verdict": "Đáp án đúng là 242.14.41 do cout in liền 2, 4, 2.1 và 4.41.",
-      "whyOthersWrong": [
-        "242.13.41 là bẫy tính sai 2.1 * 2.1 thành 3.41.",
-        "Runtime Error và Compile Error sai vì hàm template được định nghĩa và gọi đúng kiểu tường minh."
-      ]
-    },
-    "highlightLines": [
-      6,
-      12
-    ],
-    "options": [
-      "Runtime Error",
-      "242.13.41",
-      "242.14.41",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "242.14.41",
-    "sourceId": "c3-p482",
-    "sourceOrder": 34,
-    "synthesizedOptions": true,
-    "topics": [
-      "template-exception"
-    ],
-    "type": "code-output",
-    "id": "c3-034",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "242.14.41",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main()\n{\n    vector<int> a(3, 0);\n    vector<int> b(5, 0);\n    b = a;\n    a = vector<int>();\n    cout << int(a.size()) << int(b.size());\n    return 0;\n}",
     "correctIndex": 2,
     "difficulty": 1,
@@ -1851,51 +1666,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "0",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int _x;\npublic:\n    Base(int x) : _x(x)\n    {\n        cout << \"A\";\n    }\n};\nclass Child : public Base\n{\n    int _y;\npublic:\n    Child(int x, int y) : Base (x), _y(y)\n    {\n        cout << \"B\";\n    }\n};\nint main()\n{\n    Child c1;\n    Child c2(1, 2);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Lớp Child đã tự định nghĩa constructor có tham số Child(int x, int y) nên trình biên dịch không tự sinh constructor mặc định Child().",
-        "Ngoài ra lớp Base cũng chỉ có Base(int x) mà không có constructor mặc định Base().",
-        "Tại dòng Child c1;, việc gọi constructor mặc định không tồn tại làm trình biên dịch báo lỗi Compile Error."
-      ],
-      "takeaway": "Khi lớp đã khai báo constructor có tham số, trình biên dịch không tự tạo constructor mặc định không tham số nữa.",
-      "verdict": "Chương trình bị Compile Error tại dòng Child c1; do lớp Child (và Base) không có constructor mặc định.",
-      "whyOthersWrong": [
-        "B và AB sai vì chương trình không biên dịch được để chạy dòng Child c2(1, 2);."
-      ]
-    },
-    "highlightLines": [
-      16,
-      23
-    ],
-    "options": [
-      "Compile Error",
-      "Another Answer",
-      "B",
-      "AB"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Compile error vi c1 khong co tham so nen mac dinh no khong co ham dung. Con c2 thi du ca 2 nen no chap nhan duoc\nCo ham dung Tham so thi nen co them ham dung mac dinh,\nChild c1 goi ham dung mac dinh nhung lai ko co nen compile error",
-    "sourceId": "c3-p489",
-    "sourceOrder": 40,
-    "synthesizedOptions": true,
-    "topics": [
-      "constructor-destructor",
-      "inheritance",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-040",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_40.cpp:23:11: error: no matching function for call to 'Child::Child()'\nD:\\OOP Final\\.staging\\c3\\bin\\q_40.cpp:23:11: note: there are 3 candidates\nD:\\OOP Final\\.staging\\c3\\bin\\q_40.cpp:16:5: note: candidate 1: 'Child::Child(int, int)'\nD:\\OOP Final\\.staging\\c3\\bin\\q_40.cpp:16:5: note: candidate expects 2 arguments, 0 provided",
       "verified": true
     }
   },
@@ -2184,54 +1954,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    public:\n        virtual void Func();\n};\nvoid Base::Func()\n{\n    cout << \"A\";\n}\nclass DerivedA : public Base\n{\n    public:\n        virtual void Func();\n};\nvoid DerivedA::Func()\n{\n    cout << \"B\";\n}\nclass DerivedB : public DerivedA\n{\n    public:\n        virtual void Func();\n};\nvoid DerivedB::Func()\n{\n    cout << \"C\";\n}\nint main()\n{\n    Base* ptr_x = new DerivedB;\n    Base* ptr_y = new DerivedA;\n    ptr_x->Func();\n    ptr_y->Func();\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Hàm Base::Func() được khai báo virtual và được ghi đè ở cả DerivedA (in \"B\") và DerivedB (in \"C\").",
-        "ptr_x có kiểu tĩnh Base* nhưng trỏ tới đối tượng động DerivedB nên ptr_x->Func() gọi DerivedB::Func(), in ra \"C\".",
-        "ptr_y có kiểu tĩnh Base* nhưng trỏ tới đối tượng động DerivedA nên ptr_y->Func() gọi DerivedA::Func(), in ra \"B\"; kết quả là CB."
-      ],
-      "takeaway": "Với hàm virtual, lời gọi qua con trỏ lớp cơ sở luôn điều phối động (dynamic dispatch) theo kiểu đối tượng thực tế lúc chạy.",
-      "verdict": "Đáp án đúng là CB vì ptr_x trỏ tới DerivedB và ptr_y trỏ tới DerivedA đều kích hoạt hàm ảo Func() tương ứng.",
-      "whyOthersWrong": [
-        "AA sai vì Func() là hàm ảo nên không gọi hàm của lớp cơ sở Base.",
-        "BC và AB sai thứ tự gọi hàm của ptr_x (DerivedB) trước rồi mới tới ptr_y (DerivedA)."
-      ]
-    },
-    "highlightLines": [
-      6,
-      32,
-      33,
-      34,
-      35
-    ],
-    "options": [
-      "CB",
-      "AA",
-      "BC",
-      "AB"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "CB",
-    "sourceId": "c3-p502",
-    "sourceOrder": 47,
-    "synthesizedOptions": true,
-    "topics": [
-      "polymorphism-virtual",
-      "inheritance"
-    ],
-    "type": "code-output",
-    "id": "c3-047",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "CB",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include<iostream>\nusing namespace std;\nclass A\n{\n    public:\n        A();\n        A(const A &);\n};\nA::A()\n{\n    cout << \"1\";\n}\nA::A(const A &obj)\n{\n    cout << \"2\";\n}\nclass B : virtual A\n{\n    public:\n        B();\n        B(const B &);\n};\nB::B()\n{\n    cout << \"3\";\n}\nB::B(const B & obj)\n{\n    cout << \"4\";\n}\nclass C : virtual A\n{\n    public:\n        C();\n        C(const C &);\n};\nC::C()\n{\n    cout << \"5\";\n}\nC::C(const C & obj)\n{\n    cout << \"6\";\n}\nclass D : B, C\n{\n    public:\n        D();\n        D(const D &);\n};\nD::D()\n{\n    cout << \"7\";\n}\nD::D(const D & obj)\n{\n    cout << \"8\";\n}\nint main()\n{\n    D d1;\n    D d(d1);\n    system(\"pause\");\n    return 0;\n}",
     "correctIndex": 0,
     "difficulty": 3,
@@ -2329,52 +2051,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\ntemplate <class T>\nT Func(T& var_x, T& var_y)\n{\n    cout << \"1\";\n    return (var_x > var_y) ? var_x : var_y;\n}\ntemplate <>\nint Func<int>(int& var_x, int& var_y)\n{\n    cout << \"2\";\n    return (var_x > var_y) ? var_x : var_y;\n}\nint main()\n{\n    int var_x = 10, var_y = 20;\n    cout << Func<int>(var_x, var_y);\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Hàm Func<int>(var_x, var_y) gọi trực tiếp bản đặc biệt hóa tường minh (explicit specialization) template <> int Func<int>(int&, int&).",
-        "Bên trong Func<int>, lệnh cout << \"2\"; thực thi trước nên in ra \"2\".",
-        "Hàm trả về giá trị lớn hơn giữa 10 và 20 là 20, sau đó lệnh cout << ... ở main() in tiếp 20, tạo thành \"220\"."
-      ],
-      "takeaway": "Explicit specialization (template <>) luôn được ưu tiên hơn template tổng quát khi khớp kiểu, và lệnh in bên trong hàm được thực hiện trước khi trả giá trị về cho cout ở hàm gọi.",
-      "verdict": "Đáp án đúng là 220 vì lời gọi Func<int>(var_x, var_y) khớp với bản đặc biệt hóa tường minh (template <>) in ra \"2\" rồi trả về 20.",
-      "whyOthersWrong": [
-        "120 sai vì hàm tổng quát in \"1\" không được gọi khi đã có explicit specialization cho int.",
-        "Compile Error và Runtime Error sai vì cú pháp explicit specialization và truyền tham chiếu lvalue hoàn toàn hợp lệ."
-      ]
-    },
-    "highlightLines": [
-      10,
-      12,
-      18
-    ],
-    "options": [
-      "Another Answer",
-      "Compile Error",
-      "Runtime Error",
-      "220",
-      "120"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "220",
-    "sourceId": "c3-p506",
-    "sourceOrder": 51,
-    "synthesizedOptions": false,
-    "topics": [
-      "template-exception"
-    ],
-    "type": "code-output",
-    "id": "c3-050",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "220",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "Derived::Derived(int prop_b, int prop_d)\n    : Base(prop_b), prop_d(prop_d)\n{\n\n}\nvoid Func()\n{\n    throw Derived(10, 20);\n}\nint main()\n{\n    try\n    {\n        Func();\n    }\n    catch (Derived & e)\n    {\n        cout << \"D\";\n    }\n    catch (Base & e)\n    {\n        cout << \"B\";\n    }\n    return 0;\n}",
     "correctIndex": 5,
     "difficulty": 1,
@@ -2423,53 +2099,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\n#include <exception>\nusing namespace std;\nstruct MyException : public exception\n{\n    const char* what() const throw ()\n    {\n        return \"C++ Exception\";\n    }\n};\nint main()\n{\n    try\n    {\n        throw MyException();\n    }\n    catch (MyException & e)\n    {\n        cout << \"Exception caught: \" << e.what();\n    }\n    catch (std::exception & e)\n    {\n\n    }\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Struct MyException kế thừa public từ std::exception và nạp đè phương thức what() trả về chuỗi \"C++ Exception\".",
-        "Trong main(), khối try ném ra đối tượng MyException() và khớp ngay với catch (MyException & e) đầu tiên.",
-        "Lệnh cout in ra \"Exception caught: \" nối với kết quả e.what() là \"C++ Exception\"."
-      ],
-      "takeaway": "Kế thừa std::exception và override hàm what() giúp trả về thông điệp lỗi chuẩn hóa khi bắt ngoại lệ theo tham chiếu.",
-      "verdict": "Đáp án đúng là \"Exception caught: C++ Exception\" do khối catch (MyException & e) bắt được ngoại lệ và gọi e.what().",
-      "whyOthersWrong": [
-        "Exception caught: thiếu phần chuỗi trả về từ e.what().",
-        "Compile Error sai vì throw() (hoặc noexcept) khi override std::exception::what() hoàn toàn hợp lệ."
-      ]
-    },
-    "highlightLines": [
-      8,
-      15,
-      17,
-      19
-    ],
-    "options": [
-      "Compile Error",
-      "Another Answer",
-      "Exception caught:",
-      "Exception caught: C++ Exception"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Exception caught: C++ Exception",
-    "sourceId": "c3-p508",
-    "sourceOrder": 53,
-    "synthesizedOptions": true,
-    "topics": [
-      "template-exception",
-      "inheritance"
-    ],
-    "type": "code-output",
-    "id": "c3-052",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "Exception caught: C++ Exception",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include<iostream>\nusing namespace std;\ndouble Func(double var_d)\n{\n    if (var_d < 0.0)\n        throw \"Error!\";\n    return sqrt(var_d);\n}\nint main()\n{\n    double var_d = 5;\n    cout << Func(var_d);\n    return 0;\n}",
     "correctIndex": 2,
     "difficulty": 2,
@@ -2512,55 +2141,6 @@
     "compilerCheck": {
       "status": "compile-error",
       "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_53.cpp:7:12: error: 'sqrt' was not declared in this scope",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    public:\n        virtual void print() const = 0;\n};\nclass DerivedA : public Base\n{\n    public:\n        void print() const;\n};\nvoid DerivedA::print() const\n{\n    cout << \"1\";\n}\nclass DerivedB : public Base\n{\n    public:\n        void print() const;\n};\nvoid DerivedB::print() const\n{\n    cout << \"2\";\n}\nclass DerivedC : public DerivedA, public DerivedB\n{\n    public:\n        void print() const;\n};\nvoid DerivedC::print() const\n{\n    DerivedB::print();\n}\nint main()\n{\n    int i;\n    DerivedC obj_c;\n    DerivedA obj_a;\n    DerivedB obj_b;\n    Base* array[3];\n    array[0] = &obj_c;\n    array[1] = &obj_a;\n    array[2] = &obj_b;\n    array[i]->print();\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "DerivedA và DerivedB kế thừa thường (không dùng virtual) từ Base, nên DerivedC kế thừa đa bội từ cả hai sẽ chứa hai bản sao Base riêng biệt (lỗi kim cương).",
-        "Tại lệnh array[0] = &obj_c;, trình biên dịch không thể chuyển đổi kiểu DerivedC* sang Base* do mơ hồ ('Base' is an ambiguous base of 'DerivedC'), gây Compile Error.",
-        "Ngoài ra trong main(), biến cục bộ i chưa được khởi tạo trước khi dùng trong array[i]->print()."
-      ],
-      "takeaway": "Trong kế thừa hình thoi (diamond inheritance), muốn ép kiểu con trỏ lớp cháu về lớp ông (Base*) không bị mơ hồ thì lớp cha trung gian phải kế thừa virtual public Base.",
-      "verdict": "Đáp án đúng là Compile Error vì lỗi mơ hồ khi chuyển DerivedC* sang Base* do thiếu kế thừa ảo (virtual inheritance).",
-      "whyOthersWrong": [
-        "1 và 2 sai vì chương trình không thể biên dịch thành công tại dòng gán array[0] = &obj_c;.",
-        "Runtime Error sai vì lỗi mơ hồ lớp cơ sở bị trình biên dịch bắt ngay ở bước compile-time (dù i chưa khởi tạo cũng là lỗi logic tiềm ẩn ở runtime)."
-      ]
-    },
-    "highlightLines": [
-      8,
-      17,
-      26,
-      42,
-      45
-    ],
-    "options": [
-      "Compile Error",
-      "Runtime Error",
-      "1",
-      "2"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Compile error vi trong C co chua ham trung ten print lam cho trinh dien dich khong biet chon cai nao(xung dot) . Vi vay de co the sua duoc thi cho cac lop ke thua A,B la ke thua ao. Va sai o cho array[i] dung nhma chua gan i bang bao nhieu",
-    "sourceId": "c3-p511",
-    "sourceOrder": 55,
-    "synthesizedOptions": true,
-    "topics": [
-      "inheritance",
-      "polymorphism-virtual",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-054",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_54.cpp:42:16: error: 'Base' is an ambiguous base of 'DerivedC'",
       "verified": true
     }
   },
@@ -2711,53 +2291,6 @@
     "difficulty": 1,
     "explanation": {
       "steps": [
-        "Base khai báo virtual void Func(), và Derived kế thừa public từ Base đồng thời định nghĩa lại void Func().",
-        "Đối tượng obj có kiểu Derived, nên lệnh obj.Func() gọi phiên bản Derived::Func().",
-        "Hàm Derived::Func() thực thi lệnh cout << \"2\"; và in ra 2."
-      ],
-      "takeaway": "Khi gọi phương thức trực tiếp qua đối tượng lớp dẫn xuất (obj.Func()), phiên bản override ở lớp dẫn xuất luôn được gọi.",
-      "verdict": "Đáp án đúng là 2 vì obj có kiểu Derived nên obj.Func() gọi hàm Derived::Func().",
-      "whyOthersWrong": [
-        "1 sai vì Base::Func() không được gọi khi đối tượng là Derived và đã override Func().",
-        "Compile Error sai vì khởi tạo thành viên trong lớp (int prop_d = 15;) hợp lệ từ chuẩn C++11 trở đi."
-      ]
-    },
-    "highlightLines": [
-      17,
-      21,
-      26
-    ],
-    "options": [
-      "1",
-      "Another Answer",
-      "Compile Error",
-      "Runtime Error",
-      "2"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "2 Vi khi ke thua no se co chuc nang bi lo la an ham trung ten, nen no se in ra 2, mac khac do virtual nen cung la lien ket dong",
-    "sourceId": "c3-p515",
-    "sourceOrder": 59,
-    "synthesizedOptions": true,
-    "topics": [
-      "inheritance",
-      "polymorphism-virtual"
-    ],
-    "type": "code-output",
-    "id": "c3-058",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "2",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    double prop_b;\n    public:\n        virtual void Func();\n};\nvoid Base::Func()\n{\n    cout << \"1\";\n}\nclass Derived : public Base\n{\n    int prop_d = 15;\n    public:\n        void Func();\n};\nvoid Derived::Func()\n{\n    cout << \"2\";\n}\nint main()\n{\n    Derived obj;\n    obj.Func();\n    return 0;\n}",
-    "correctIndex": 4,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
         "Base khai báo virtual void Func(), và Derived kế thừa public từ Base đồng thời override hàm Func().",
         "Trong main(), obj được khai báo thuộc kiểu Derived và gọi obj.Func().",
         "Phiên bản Derived::Func() được thực thi, in ra chuỗi \"2\"."
@@ -2792,54 +2325,6 @@
     ],
     "type": "code-output",
     "id": "c3-059",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "2",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    double prop_b;\npublic:\n    virtual void Func();\n};\nvoid Base::Func()\n{\n    cout << \"1\";\n}\nclass Derived : public Base\n{\n    int prop_d = 15;\npublic:\n    void Func();\n};\nvoid Derived::Func()\n{\n    cout << \"2\";\n}\nint main()\n{\n    Derived obj;\n    obj.Func();\n    return 0;\n}",
-    "correctIndex": 4,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "`Derived` kế thừa công khai từ `Base` và ghi đè phương thức ảo `Func()`.",
-        "Trong `main()`, đối tượng `obj` có kiểu trực tiếp là `Derived`, nên `obj.Func()` gọi `Derived::Func()`.",
-        "Khai báo `int prop_d = 15;` trong lớp hợp lệ từ chuẩn C++11 trở lên, không gây lỗi biên dịch."
-      ],
-      "takeaway": "Khi gọi hàm thành viên qua đối tượng lớp dẫn xuất (không qua con trỏ/tham chiếu lớp cơ sở), phiên bản ghi đè ở lớp dẫn xuất luôn được gọi.",
-      "verdict": "Đáp án đúng là `2` vì `obj` có kiểu `Derived` nên `obj.Func()` gọi `Derived::Func()`.",
-      "whyOthersWrong": [
-        "`1`: Chỉ xảy ra nếu gọi `Base::Func()` hoặc đối tượng thuộc lớp `Base`.",
-        "`Compile Error`: Code hợp lệ hoàn toàn theo chuẩn C++11+ (hỗ trợ khởi tạo trực tiếp thuộc tính `prop_d = 15`)."
-      ]
-    },
-    "highlightLines": [
-      19,
-      21,
-      25,
-      26
-    ],
-    "options": [
-      "1",
-      "Another Answer",
-      "Compile Error",
-      "Runtime Error",
-      "2"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình C++ sau là gì?",
-    "rawNote": "2 tuong tu",
-    "sourceId": "c3-p517",
-    "sourceOrder": 61,
-    "synthesizedOptions": false,
-    "topics": [
-      "inheritance",
-      "polymorphism-virtual"
-    ],
-    "type": "code-output",
-    "id": "c3-060",
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "2",
@@ -2946,51 +2431,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass A\n{\npublic:\n    void print();\n};\nvoid A::print()\n{\n    cout << \"A::print()\";\n}\nclass B : private A\n{\npublic:\n    void print();\n};\nvoid B::print()\n{\n    cout << \"B::print()\";\n}\nclass C : public B\n{\npublic:\n    void print();\n};\nvoid C::print()\n{\n    A::print();\n}\nint main()\n{\n    C b;\n    system(\"pause\");\n    b.print();\n}",
-    "correctIndex": 1,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "`class B : private A` kế thừa riêng tư (`private`) từ `A`, khiến toàn bộ thành phần của `A` trở thành `private` trong `B` và lớp cơ sở `A` bị ẩn khỏi các lớp kế thừa tiếp theo.",
-        "`class C : public B` kế thừa từ `B` nên không có quyền truy cập vào lớp cơ sở `A` của `B`.",
-        "Lời gọi `A::print();` bên trong `C::print()` truy cập trực tiếp vào lớp `A` không khả dụng, gây lỗi biên dịch."
-      ],
-      "takeaway": "Kế thừa `private` ngăn mọi lớp cháu (`C`) truy cập trực tiếp vào lớp ông (`A`), kể cả các thành viên `public` của `A`.",
-      "verdict": "Chương trình báo `Compile Error` vì `B` kế thừa `private` từ `A` nên `C::print()` không thể gọi `A::print()`.",
-      "whyOthersWrong": [
-        "`A::print()` / `B::print()` / `B`: Chương trình không thể biên dịch thành công để chạy ra kết quả.",
-        "`Runtime Error`: Vi phạm phạm vi truy cập kế thừa được trình biên dịch phát hiện ngay lúc compile."
-      ]
-    },
-    "highlightLines": [
-      12,
-      28
-    ],
-    "options": [
-      "B",
-      "Compile Error",
-      "A::print()",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình C++ sau là gì?",
-    "rawNote": "compile vi private nen khong the truy cap truc tiep vao A, câu nào dính kế thừa private đều sai:))",
-    "sourceId": "c3-p520",
-    "sourceOrder": 64,
-    "synthesizedOptions": true,
-    "topics": [
-      "inheritance",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-063",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_63.cpp:28:5: error: 'class A A::A' is private within this context\nD:\\OOP Final\\.staging\\c3\\bin\\q_63.cpp:12:7: note: declared private here\nD:\\OOP Final\\.staging\\c3\\bin\\q_63.cpp:28:13: error: 'A' is not an accessible base of 'C'",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\nusing namespace std;\nclass ExamA\n{\n    mutable int prop;\npublic:\n    ExamA();\n    ~ExamA();\n};\nExamA::ExamA()\n{\n    cout << \"IT\";\n}\nExamA::~ExamA()\n{\n    cout << \"ITF\";\n}\nclass ExamB : public ExamA\n{\npublic:\n    ExamB();\n    ~ExamB();\n};\nExamB::ExamB()\n{\n    cout << \"DUT\";\n}\nExamB::~ExamB()\n{\n    cout << \"DHBK\";\n}\nint main()\n{\n    ExamB obj;\n    return 0;\n}",
     "correctIndex": 3,
     "difficulty": 2,
@@ -3080,102 +2520,6 @@
     "compilerCheck": {
       "status": "compile-error",
       "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_65.cpp:19:5: error: 'Derived::Derived()' cannot be overloaded with 'Derived::Derived()'\nD:\\OOP Final\\.staging\\c3\\bin\\q_65.cpp:18:5: note: previous declaration 'Derived::Derived()'",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\ntemplate <class T>\nT Func(T& var_x, T& var_y)\n{\n    cout << \"1\";\n    return (var_x > var_y) ? var_x : var_y;\n}\ntemplate <>\nint Func <int>(int& var_x, int& var_y)\n{\n    cout << \"2\";\n    return (var_x > var_y) ? var_x : var_y;\n}\nint main()\n{\n    int var_x = 10, var_y = 20;\n    cout << Func<int>(var_x, var_y);\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Chương trình có hàm template tổng quát `Func<T>` (in `\"1\"`) và bản đặc tả tường minh `template <> int Func<int>` (in `\"2\"`).",
-        "Trong `main()`, lời gọi `Func<int>(var_x, var_y)` với `var_x = 10, var_y = 20` khớp trực tiếp với bản đặc tả cho kiểu `int`.",
-        "Hàm đặc tả thực thi `cout << \"2\";` rồi trả về giá trị lớn hơn là `20`, sau đó `cout` trong `main()` in tiếp `20` thành `220`."
-      ],
-      "takeaway": "Khi có cả template tổng quát và bản đặc tả tường minh (`template <>`) khớp kiểu đối số, C++ ưu tiên gọi bản đặc tả tường minh.",
-      "verdict": "Đáp án đúng là `220` vì `Func<int>` gọi bản đặc tả tường minh in `2` rồi trả về `20`.",
-      "whyOthersWrong": [
-        "`120`: Sẽ xảy ra nếu gọi template tổng quát thay vì bản đặc tả `int`.",
-        "`Compile Error`: Cú pháp đặc tả hàm template `template <> int Func<int>(...)` hoàn toàn hợp lệ."
-      ]
-    },
-    "highlightLines": [
-      9,
-      10,
-      12,
-      18
-    ],
-    "options": [
-      "Another Answer",
-      "120",
-      "220",
-      "Runtime Error",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình C++ sau là gì?",
-    "rawNote": "220",
-    "sourceId": "c3-p523",
-    "sourceOrder": 67,
-    "synthesizedOptions": false,
-    "topics": [
-      "template-exception"
-    ],
-    "type": "code-output",
-    "id": "c3-066",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "220",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\nprotected:\n    int prop;\npublic:\n    Base(int);\n    ~Base();\n    int getProp();\n};\nBase::Base(int prop)\n    : prop(prop)\n{\n}\nBase::~Base()\n{\n}\nint Base::getProp()\n{\n    return this->prop;\n}\nclass Derived : public Base\n{\n    int prop;\npublic:\n    Derived(int, int);\n    ~Derived();\n    void Func();\n};\nDerived::Derived(int var_x, int var_y)\n    : Base(var_y), prop(var_x)\n{\n}\nDerived::~Derived()\n{\n}\nvoid Derived::Func()\n{\n    cout << this->prop;\n}\nint main()\n{\n    Derived obj(3, 4);\n    obj.Func();\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Cả `Base` và `Derived` đều khai báo thuộc tính tên `prop`, nên `Derived::prop` che khuất (name hiding) `Base::prop` trong phạm vi lớp `Derived`.",
-        "Lời gọi `Derived obj(3, 4);` truyền `var_x = 3, var_y = 4`, khởi tạo `Base(4)` (`Base::prop = 4`) và `Derived::prop = 3`.",
-        "Trong `Derived::Func()`, `this` có kiểu `Derived*`, nên `this->prop` truy xuất `Derived::prop` và in ra `3`."
-      ],
-      "takeaway": "Thuộc tính trùng tên ở lớp dẫn xuất sẽ che khuất thuộc tính ở lớp cơ sở; muốn truy cập thuộc tính của lớp cơ sở phải dùng `Base::prop`.",
-      "verdict": "Đáp án đúng là `3` vì `this->prop` trong `Derived::Func()` truy cập `Derived::prop` được khởi tạo bằng `var_x = 3`.",
-      "whyOthersWrong": [
-        "`4`: Là giá trị của `Base::prop` (do `Base(var_y)` khởi tạo), chỉ in ra nếu gọi `getProp()` hoặc `this->Base::prop`.",
-        "`Compile Error`: Việc khai báo thuộc tính trùng tên giữa lớp dẫn xuất và lớp cơ sở là hợp lệ (gây name hiding, không phải lỗi biên dịch)."
-      ]
-    },
-    "highlightLines": [
-      25,
-      32,
-      40,
-      44
-    ],
-    "options": [
-      "Compile Error",
-      "3",
-      "4",
-      "Another Answer",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình C++ sau là gì?",
-    "rawNote": "3 → prop o day no nhan gia tri cua x, ma x ban dau la 3",
-    "sourceId": "c3-p524",
-    "sourceOrder": 68,
-    "synthesizedOptions": false,
-    "topics": [
-      "inheritance",
-      "constructor-destructor",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c3-067",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "3",
       "verified": true
     }
   },
@@ -3720,56 +3064,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nstruct Base\n{\n    virtual void Func()\n    {\n        cout << \"Base\";\n    }\n};\nstruct DerivedA : Base\n{\n    virtual void Func()\n    {\n        cout << \"DerivedA\";\n    }\n};\nstruct DerivedB : Base\n{\n    virtual void Func()\n    {\n        cout << \"DerivedB\";\n    }\n};\nvoid Func(Base* ptr)\n{\n    DerivedA* ptr_a = dynamic_cast<DerivedA*>(ptr);\n    DerivedB* ptr_b = dynamic_cast<DerivedB*>(ptr);\n    if (ptr_a)\n        ptr_a->Func();\n    else if (ptr_b)\n        ptr_b->Func();\n    else\n        ptr->Func();\n};\nint main()\n{\n    Base obj_b;\n    DerivedB obj_db;\n    Base* ptr_x = &obj_db;\n    Base* ptr_y = &obj_b;\n    Func(ptr_x);\n    Func(ptr_y);\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "`Base` có hàm ảo `virtual void Func()` nên là kiểu đa hình (polymorphic), cho phép sử dụng `dynamic_cast` để ép kiểu xuống (downcast) an toàn lúc chạy.",
-        "Khi gọi `Func(ptr_x)` với `ptr_x = &obj_db` (kiểu thực tế `DerivedB`), `dynamic_cast<DerivedA*>(ptr_x)` trả về `nullptr`, còn `dynamic_cast<DerivedB*>(ptr_x)` thành công và in `\"DerivedB\"`.",
-        "Khi gọi `Func(ptr_y)` với `ptr_y = &obj_b` (kiểu thực tế `Base`), cả hai `dynamic_cast` đều trả về `nullptr`, nên nhánh `else` gọi `ptr->Func()` và in `\"Base\"`."
-      ],
-      "takeaway": "`dynamic_cast` trên con trỏ trả về `nullptr` nếu đối tượng thực tế không thuộc kiểu đích, và chỉ dùng được khi lớp cơ sở có ít nhất một hàm `virtual`.",
-      "verdict": "Đáp án đúng là `DerivedBBase` vì `dynamic_cast` nhận diện đúng kiểu thực tế `DerivedB` cho `ptr_x` và `Base` cho `ptr_y`.",
-      "whyOthersWrong": [
-        "`BaseBase` sai vì `dynamic_cast<DerivedB*>(ptr_x)` thành công do `ptr_x` đang trỏ tới `obj_db`.",
-        "`DerivedABase` sai vì `obj_db` có kiểu `DerivedB`, không phải `DerivedA`.",
-        "`Compile Error` sai vì `Base` có hàm `virtual` nên thỏa điều kiện dùng `dynamic_cast`."
-      ]
-    },
-    "highlightLines": [
-      26,
-      27,
-      30,
-      33,
-      41,
-      42
-    ],
-    "options": [
-      "DerivedBBase",
-      "BaseBase",
-      "DerivedABase",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "DerivedBBase",
-    "sourceId": "c3-p540",
-    "sourceOrder": 80,
-    "synthesizedOptions": true,
-    "topics": [
-      "polymorphism-virtual",
-      "inheritance"
-    ],
-    "type": "code-output",
-    "id": "c3-079",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "DerivedBBase",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    char S, A, M;\n    Base(char x, char y)\n    {\n        S = y - y; A = x + x; M = x * x;\n    }\n    Base(char, char y = 'A', char z = 'B')\n    {\n        S = y; A = y + 1 - 1; M = z - 1;\n    }\n    void Display(void)\n    {\n        cout << S << A << M;\n    }\n};\nclass Derived : public Base\n{\n    char x, y, z;\npublic:\n    Derived(char xx = 65, char yy = 66, char zz = 65) : Base(x)\n    {\n        x = xx; y = yy; z = zz;\n    }\n    void Display(int n)\n    {\n        if (n) Base::Display();\n        else cout << x << y << z;\n    }\n};\nint main()\n{\n    Derived objDev;\n    objDev.Display(0 - 1);\n    system(\"pause\");\n    return 0;\n}",
     "correctIndex": 0,
     "difficulty": 2,
@@ -3958,151 +3252,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base1\n{\npublic:\n    Base1()\n    {\n        cout << \"1\";\n    }\n};\nBase1::Base1()\n{\n    cout << \"1\";\n}\nclass Base2\n{\npublic:\n    Base2();\n};\nBase2::Base2()\n{\n    cout << \"2\";\n}\nclass Derived : public Base1, public Base2\n{\npublic:\n    Derived();\n};\nDerived::Derived()\n{\n    cout << \"3\";\n}\nint main()\n{\n    Derived d;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Trong `class Base1`, constructor `Base1()` đã có thân hàm định nghĩa inline ngay trong lớp.",
-        "Bên ngoài lớp lại định nghĩa thêm `Base1::Base1()`, dẫn đến lỗi định nghĩa lại hàm tạo (redefinition).",
-        "Chương trình thất bại ở bước biên dịch nên không thể tạo tệp thực thi."
-      ],
-      "takeaway": "Không được định nghĩa cùng một constructor cả bên trong lẫn bên ngoài khai báo lớp.",
-      "verdict": "Đáp án đúng là Compile Error vì `Base1::Base1()` bị định nghĩa hai lần.",
-      "whyOthersWrong": [
-        "`123` chỉ đúng nếu bên trong `class Base1` chỉ viết khai báo `Base1();` không có thân hàm.",
-        "`Runtime Error` sai vì trình biên dịch bắt lỗi trùng định nghĩa ngay lúc compile."
-      ]
-    },
-    "highlightLines": [
-      6,
-      11
-    ],
-    "options": [
-      "123",
-      "Runtime Error",
-      "Compile Error",
-      "Another Answer"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "compile vi Base1() dinh nghia tan 2 lan",
-    "sourceId": "c3-p545",
-    "sourceOrder": 85,
-    "synthesizedOptions": true,
-    "topics": [
-      "constructor-destructor",
-      "inheritance",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-084",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_84.cpp:11:1: error: redefinition of 'Base1::Base1()'\nD:\\OOP Final\\.staging\\c3\\bin\\q_84.cpp:6:5: note: 'Base1::Base1()' previously defined here",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    double prop_b;\npublic:\n    virtual void Func();\n};\nvoid Base::Func()\n{\n    cout << \"1\";\n}\nclass Derived : public Base\n{\n    int prop_d = 15;\npublic:\n    void Func();\n};\nvoid Derived:;Func()\n{\n    cout << \"2\";\n}\nint main()\n{\n    Base* ptr;\n    ptr->Func();\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Dòng định nghĩa hàm `void Derived:;Func()` viết sai toán tử `::` thành `:;` (dấu chấm phẩy), làm trình biên dịch báo lỗi cú pháp ngay lập tức.",
-        "Bên cạnh đó, trong `main()`, `Base* ptr;` không được cấp phát đối tượng (`new`) trước khi gọi `ptr->Func()`, nên nếu không có lỗi `:;` thì chương trình cũng sẽ sập ở runtime khi giải tham chiếu con trỏ chưa khởi tạo để tra vtable."
-      ],
-      "takeaway": "Phải phân biệt lỗi cú pháp khiến code không biên dịch được (như `:;`) với lỗi logic con trỏ lúc chạy.",
-      "verdict": "Đáp án đúng là Compile Error vì dòng `void Derived:;Func()` chứa lỗi cú pháp `:;` thay cho `::`.",
-      "whyOthersWrong": [
-        "`Runtime Error` chỉ xảy ra nếu lỗi cú pháp `:;` được sửa thành `::`, khi đó `ptr->Func()` trên con trỏ chưa khởi tạo mới gây lỗi lúc chạy.",
-        "`1` và `2` đều sai vì chương trình không biên dịch được, và `ptr` cũng chưa trỏ tới đối tượng hợp lệ nào."
-      ]
-    },
-    "highlightLines": [
-      19,
-      25,
-      26
-    ],
-    "options": [
-      "2",
-      "Another Answer",
-      "Runtime Error",
-      "Compile Error",
-      "1"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "loi runtime vi chua tao doi tuong khi cap phat dong",
-    "sourceId": "c3-p546",
-    "sourceOrder": 86,
-    "synthesizedOptions": false,
-    "topics": [
-      "polymorphism-virtual",
-      "pointer-memory",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-085",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_85.cpp:19:13: error: expected initializer before ':' token",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\ntemplate <class T>\nclass Exam\n{\npublic:\n    void putPropY();\n    static T prop_x;\nprivate:\n    static T prop_y;\n};\ntemplate <class T>\nvoid Exam<T>::putPropY()\n{\n    cout << Exam<T>::prop_y++;\n}\ntemplate <class T>\nT Exam<T>::prop_x = 1;\ntemplate <class T>\nT Exam<T>::prop_y = 1.2;\nint main()\n{\n    Exam<int> obj_i;\n    Exam<double> obj_d;\n    obj_i.putPropY();\n    cout << obj_i.prop_x;\n    obj_d.putPropY();\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Mỗi thể hiện template `Exam<int>` và `Exam<double>` có bộ biến `static` riêng biệt.",
-        "Với `Exam<int>`, `prop_x = 1` và `prop_y = 1.2` bị ép kiểu sang `int` thành `1`; `obj_i.putPropY()` dùng hậu tố `prop_y++` nên in `1` (rồi `prop_y` mới tăng thành `2`), tiếp theo `cout << obj_i.prop_x;` in `1`.",
-        "Với `Exam<double>`, `prop_y` giữ nguyên kiểu `double` là `1.2`, nên `obj_d.putPropY()` in `1.2` (rồi tăng thành `2.2`), ghép lại thành `111.2`."
-      ],
-      "takeaway": "Các biến `static` trong class template độc lập theo từng kiểu `T` được khởi tạo, và giá trị khởi tạo `1.2` bị cắt phần thập phân khi `T = int`.",
-      "verdict": "Đáp án đúng là 111.2 vì `obj_i` in ra `1` và `1`, còn `obj_d` in ra `1.2`.",
-      "whyOthersWrong": [
-        "`11.2` bỏ sót một trong hai giá trị `1` của `obj_i.putPropY()` hoặc `obj_i.prop_x`.",
-        "`1.2` hoặc `1` chỉ là kết quả của một lệnh in đơn lẻ.",
-        "`Compile Error` sai vì `static` member của class template được phép định nghĩa và khởi tạo bên ngoài lớp kèm `template <class T>`."
-      ]
-    },
-    "highlightLines": [
-      18,
-      20,
-      25,
-      26,
-      27
-    ],
-    "options": [
-      "Another Answer",
-      "1.2",
-      "Compile Error",
-      "111.2",
-      "11.2",
-      "1",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "111.2",
-    "sourceId": "c3-p547",
-    "sourceOrder": 87,
-    "synthesizedOptions": false,
-    "topics": [
-      "template-exception",
-      "const-static"
-    ],
-    "type": "code-output",
-    "id": "c3-086",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "111.2",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\npublic:\n    virtual ~Exam();\n};\nExam::~Exam()\n{ }\nint main()\n{\n    system(\"pause\");\n    return 0;\n}",
     "correctIndex": 0,
     "difficulty": 1,
@@ -4140,53 +3289,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    int prop_b;\n    Base(int);\n};\nBase::Base(int prop_b)\n    : prop_b(prop_b)\n{\n}\nclass Derived : public Base\n{\npublic:\n    int prop_b;\n    int prop_d;\n    Derived(int, int);\n};\nDerived::Derived(int prop_b, int prop_d)\n    : Base(prop_b), prop_d(prop_d)\n{\n}\nvoid Func()\n{\n    throw Derived(10, 20);\n}\nint main()\n{\n    try\n    {\n        Func();\n    }\n    catch (Derived & e)\n    {\n        cout << \"D\";\n    }\n    catch (Base & e)\n    {\n        cout << \"B\";\n    }\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Hàm `Func()` ném ra một ngoại lệ kiểu `Derived`.",
-        "Các khối `catch` được kiểm tra tuần tự từ trên xuống dưới; `catch (Derived & e)` đứng trước và khớp chính xác với kiểu `Derived` được ném ra.",
-        "Khối `catch (Derived & e)` thực thi và in `\"D\"`, sau đó thoát khỏi chuỗi `try-catch` mà không chạy `catch (Base & e)`."
-      ],
-      "takeaway": "Khi bắt ngoại lệ có kế thừa, phải đặt `catch` lớp con trước `catch` lớp cha để lớp con không bị lớp cha bắt mất.",
-      "verdict": "Đáp án đúng là D vì `catch (Derived & e)` đứng trước `catch (Base & e)` và khớp trực tiếp với đối tượng `Derived` được ném.",
-      "whyOthersWrong": [
-        "`B` chỉ được in ra nếu đặt `catch (Base & e)` lên trước `catch (Derived & e)`.",
-        "`DB` sai vì trong một lần ném ngoại lệ chỉ có tối đa một khối `catch` được thực thi.",
-        "`Compile Error` sai vì `Derived` kế thừa `public Base` và thứ tự `catch` lớp con trước lớp cha hoàn toàn hợp lệ."
-      ]
-    },
-    "highlightLines": [
-      27,
-      35,
-      39
-    ],
-    "options": [
-      "D",
-      "B",
-      "DB",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "D",
-    "sourceId": "c3-p549",
-    "sourceOrder": 89,
-    "synthesizedOptions": true,
-    "topics": [
-      "template-exception",
-      "inheritance"
-    ],
-    "type": "code-output",
-    "id": "c3-088",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "D",
       "verified": true
     }
   },
@@ -4425,50 +3527,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\ndouble Func(int var_x, int var_y)\n{\n    if (var_y == 0)\n    {\n        throw \"Error!\";\n    }\n    return (var_x / var_y);\n}\nint main()\n{\n    int var_x = 50;\n    int var_y = 0;\n    double var_z = 0;\n    try\n    {\n        var_z = Func(var_x, var_y);\n        cout << var_z;\n    }\n    catch (const e)\n    {\n        cerr << e;\n    }\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Tại nhánh bắt ngoại lệ viết catch (const e), thiếu hoàn toàn kiểu dữ liệu của tham số (ví dụ const char* e).",
-        "C++ không cho phép bỏ qua kiểu dữ liệu khi chỉ có từ khóa const (không có quy tắc ngầm định int cho catch).",
-        "Trình biên dịch báo lỗi cú pháp ngay tại dòng catch (const e)."
-      ],
-      "takeaway": "Tham số trong khối catch bắt buộc phải ghi rõ kiểu dữ liệu cụ thể (hoặc dùng catch (...)).",
-      "verdict": "Chương trình gặp lỗi biên dịch (Compile Error) do catch (const e) thiếu kiểu dữ liệu cho tham số e.",
-      "whyOthersWrong": [
-        "Error! là bẫy phổ biến nếu không để ý thiếu kiểu char* trong catch (const e).",
-        "0 sai vì chương trình không thể biên dịch để chạy được đến khối try/catch."
-      ]
-    },
-    "highlightLines": [
-      21
-    ],
-    "options": [
-      "Error!",
-      "0",
-      "Another Answer",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "44.\nRTE  , compile chứ ,const gì?",
-    "sourceId": "c3-p560",
-    "sourceOrder": 96,
-    "synthesizedOptions": true,
-    "topics": [
-      "template-exception",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-094",
-    "compilerCheck": {
-      "status": "timeout",
-      "output": "Execution timed out (2s)",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    virtual Base();\n};\nBase::Base()\n{\n    cout << \"1\";\n}\nint main()\n{\n    Base obj;\n    system(\"pause\");\n    return 0;\n}",
     "correctIndex": 4,
     "difficulty": 1,
@@ -4563,51 +3621,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int _x;\npublic:\n    Base(int x) : _x(x)\n    {\n        cout << \"A\";\n    }\n};\nclass Child : public Base\n{\n    int _y;\npublic:\n    Child(int x, int y) :_x(x), _y(y)\n    {\n        cout << \"B\";\n    }\n};\nint main()\n{\n    Child c1(1, 2);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Trong danh sách khởi tạo thành viên của Child(int x, int y), lập trình viên viết :_x(x), _y(y).",
-        "_x là thành viên (private) của lớp Base chứ không phải thành viên trực tiếp của Child, nên Child không được phép khởi tạo trực tiếp _x trong member initializer list.",
-        "Ngoài ra Base không có hàm dựng mặc định Base(), nên Child bắt buộc phải gọi Base(x) thay vì _x(x) mới biên dịch được (khi sửa thành : Base(x), _y(y) sẽ in ra \"AB\")."
-      ],
-      "takeaway": "Lớp dẫn xuất phải gọi hàm dựng của lớp cơ sở trong initializer list (Base(x)) chứ không thể khởi tạo trực tiếp thuộc tính của lớp cơ sở.",
-      "verdict": "Chương trình bị lỗi biên dịch (Compile Error) vì _x không phải thành viên trực tiếp của Child để khởi tạo trong danh sách khởi tạo của Child.",
-      "whyOthersWrong": [
-        "B sai vì chương trình không biên dịch được, và kể cả khi sửa đúng thành Base(x) thì kết quả cũng là AB chứ không phải B.",
-        "Runtime Error sai vì lỗi vi phạm quy tắc khởi tạo thành viên bị bắt ngay lúc biên dịch."
-      ]
-    },
-    "highlightLines": [
-      16
-    ],
-    "options": [
-      "B",
-      "Another Answer",
-      "Runtime Error",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "47.\nLỗi biên dịch. Vì x không phải là thành viên của child (thay _x bằng Base => AB)",
-    "sourceId": "c3-p567",
-    "sourceOrder": 99,
-    "synthesizedOptions": true,
-    "topics": [
-      "constructor-destructor",
-      "inheritance",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-097",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_97.cpp:16:26: error: 'int Base::_x' is private within this context\nD:\\OOP Final\\.staging\\c3\\bin\\q_97.cpp:5:9: note: declared private here\nD:\\OOP Final\\.staging\\c3\\bin\\q_97.cpp:16:26: error: class 'Child' does not have any field named '_x'\nD:\\OOP Final\\.staging\\c3\\bin\\q_97.cpp:16:37: error: no matching function for call to 'Base::Base()'",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\n#include <exception>\nusing namespace std;\nvoid FuncExp()\n{\n    cout << \"Exception:\";\n    throw;\n}\nvoid Func() throw (int, bad_exception)\n{\n    throw 'x';\n}\nint main(void)\n{\n    set_unexpected(FuncExp);\n    try\n    {\n        Func();\n    }\n    catch (int)\n    {\n        cout << \"int\";\n    }\n    catch (bad_exception be)\n    {\n        cout << \"bad_exception\";\n    }\n    catch (...)\n    {\n        cout << \"other exception\";\n    }\n    return 0;\n}",
     "correctIndex": 0,
     "difficulty": 3,
@@ -4651,52 +3664,6 @@
     "compilerCheck": {
       "status": "compile-error",
       "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_98.cpp:9:13: error: ISO C++17 does not allow dynamic exception specifications\nC:/msys64/ucrt64/include/c++/15.2.0/exception:94:22: note: declared here",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nvoid Func(int var_x, int var_y)\n{\n    if (var_y == 0)\n        throw \"Error!\";\n    else\n        cout << var_x << var_y;\n}\nint main()\n{\n    try\n    {\n        Func(5, 0);\n    }\n    catch (const char* e)\n    {\n        cout << e;\n    }\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Hàm Func(5, 0) nhận var_y == 0 nên thực thi lệnh throw \"Error!\";, ném ra một chuỗi hằng kiểu const char*.",
-        "Luồng thực thi thoát khỏi khối try và nhảy vào khối catch (const char* e) khớp chính xác kiểu ngoại lệ được ném.",
-        "Lệnh cout << e; in ra nội dung chuỗi \"Error!\"."
-      ],
-      "takeaway": "Chuỗi hằng literal trong C++ có kiểu const char*, do đó có thể được bắt trực tiếp bởi catch (const char* e).",
-      "verdict": "Chương trình in ra \"Error!\" vì hàm Func ném ngoại lệ chuỗi const char* khi var_y bằng 0 và được khối catch tương ứng bắt lại.",
-      "whyOthersWrong": [
-        "\"50\" chỉ được in nếu var_y != 0 và rơi vào nhánh else.",
-        "\"Compile Error\" sai vì cú pháp try/throw/catch hoàn toàn hợp lệ.",
-        "\"Runtime Error\" sai vì ngoại lệ đã được bắt và xử lý trong khối catch, không gây terminate."
-      ]
-    },
-    "highlightLines": [
-      6,
-      16,
-      18
-    ],
-    "options": [
-      "Error!",
-      "50",
-      "Compile Error",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "49.\nIn ra Error",
-    "sourceId": "c3-p599",
-    "sourceOrder": 101,
-    "synthesizedOptions": true,
-    "topics": [
-      "template-exception"
-    ],
-    "type": "code-output",
-    "id": "c3-099",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "Error!",
       "verified": true
     }
   },
@@ -4943,53 +3910,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\ntemplate <typename T = double, int count = 3>\nT Func(T var_x)\n{\n    for (int i = 0; i < count; ++i)\n    {\n        var_x = var_x * var_x;\n    }\n    return var_x;\n};\nint main()\n{\n    double var_x = 2.1;\n    cout << var_x << Func<>(var_x);\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Lời gọi Func<>(var_x) sử dụng các tham số template mặc định: T = double và count = 3.",
-        "Vòng lặp chạy 3 lần với var_x = 2.1: lần 1 cho 4.41, lần 2 cho 19.4481, lần 3 cho 378.22859361.",
-        "Với độ chính xác mặc định 6 chữ số có nghĩa của cout, giá trị trả về được làm tròn thành 378.229, ghép sau 2.1 thành \"2.1378.229\"."
-      ],
-      "takeaway": "cout mặc định hiển thị 6 chữ số có nghĩa (làm tròn chữ số cuối) khi in số thực double.",
-      "verdict": "Chương trình in ra \"2.1378.229\" vì Func<> lặp bình phương 2.1 ba lần được 378.22859... và cout làm tròn 6 chữ số có nghĩa thành 378.229.",
-      "whyOthersWrong": [
-        "\"378.228\" sai vì thiếu phần 2.1 in trước và làm tròn cắt cụt thay vì làm tròn lên (.22859 -> .229).",
-        "\"Compile Error\" sai vì từ C++11 cho phép tham số template mặc định đối với function template."
-      ]
-    },
-    "highlightLines": [
-      3,
-      8,
-      15
-    ],
-    "options": [
-      "Compile Error",
-      "Another Answer",
-      "2.1378.229",
-      "Runtime Error",
-      "2.1",
-      "378.228"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "55.\nC",
-    "sourceId": "c3-p613",
-    "sourceOrder": 107,
-    "synthesizedOptions": false,
-    "topics": [
-      "template-exception"
-    ],
-    "type": "code-output",
-    "id": "c3-105",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "2.1378.229",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\nusing namespace std;\ntemplate<typename T>\nT Func(T var_x, T var_y)\n{\n    return var_x > var_y ? var_x : var_y;\n}\nint main()\n{\n    int var_x;\n    var_x = Func(100, 200);\n    cout << var_x;\n    return 0;\n}",
     "correctIndex": 2,
     "difficulty": 1,
@@ -5031,54 +3951,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "200",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include<iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    virtual void show() = 0;\n};\nclass Derived : public Base\n{\npublic:\n    void show();\n};\nvoid Derived::show()\n{\n    cout << \"Derived\";\n}\nint main(void)\n{\n    Derived d;\n    Base &br = d;\n    br.show();\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 4,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Base là lớp trừu tượng vì chứa hàm thuần ảo virtual void show() = 0;, nhưng Derived đã ghi đè đầy đủ show() nên có thể tạo đối tượng d.",
-        "Tuy không thể tạo đối tượng kiểu Base, C++ hoàn toàn cho phép khai báo tham chiếu Base &br = d; trỏ tới đối tượng lớp con.",
-        "Lời gọi br.show() sử dụng liên kết động (dynamic dispatch) gọi Derived::show() và in ra \"Derived\"."
-      ],
-      "takeaway": "Không thể khởi tạo đối tượng của lớp trừu tượng, nhưng có thể dùng con trỏ hoặc tham chiếu kiểu lớp trừu tượng để trỏ tới đối tượng lớp dẫn xuất.",
-      "verdict": "Chương trình in ra \"Derived\" nhờ đa hình động thông qua tham chiếu Base &br trỏ tới đối tượng Derived d.",
-      "whyOthersWrong": [
-        "\"Compiler Error in line \\\"Base &br = d;\\\"\" sai vì chỉ cấm tạo biến giá trị kiểu Base, còn tham chiếu/con trỏ Base& vẫn hợp lệ.",
-        "\"Empty Output\" và \"Runtime Error\" sai vì Derived::show() được gọi thành công và in ra chuỗi \"Derived\"."
-      ]
-    },
-    "highlightLines": [
-      6,
-      20,
-      21
-    ],
-    "options": [
-      "Runtime Error",
-      "Another Answer",
-      "Compiler Error in line \"Base &br = d;\"",
-      "Empty Output",
-      "Derived"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "57.\nE. Dervied",
-    "sourceId": "c3-p617",
-    "sourceOrder": 109,
-    "synthesizedOptions": false,
-    "topics": [
-      "polymorphism-virtual",
-      "inheritance",
-      "reference-parameter"
-    ],
-    "type": "code-output",
-    "id": "c3-107",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "Derived",
       "verified": true
     }
   },
@@ -5416,52 +4288,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "AB",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nvoid Func(int var_x, int var_y)\n{\n    if (var_y == 0)\n        throw \"Error!\";\n    else\n        cout << var_x << var_y;\n}\nint main()\n{\n    try\n    {\n        Func(5, 0);\n    }\n    catch (char* e)\n    {\n        cout << e;\n    }\n    return 0;\n}",
-    "correctIndex": 4,
-    "difficulty": 3,
-    "explanation": {
-      "steps": [
-        "`Func(5, 0)` ném ra chuỗi hằng `\"Error!\"`, có kiểu `const char[7]` và suy biến thành `const char*`.",
-        "Khối `catch (char* e)` chỉ bắt con trỏ không `const` (`char*`). Trong cơ chế bắt ngoại lệ của C++, phép chuyển đổi bỏ `const` không được thực hiện tự động.",
-        "Do không có khối `catch (const char*)` khớp kiểu, ngoại lệ không được bắt và chương trình gọi `std::terminate()`, dẫn đến Runtime Error."
-      ],
-      "takeaway": "Ném chuỗi hằng (`const char*`) sẽ không khớp với `catch (char*)`, gây ngoại lệ chưa được xử lý (Runtime Error).",
-      "verdict": "Đáp án đúng là E (`Runtime Error`) vì ngoại lệ kiểu `const char*` không khớp với `catch (char* e)`.",
-      "whyOthersWrong": [
-        "`Error!` sai vì khối `catch (char* e)` không bắt được ngoại lệ kiểu `const char*`.",
-        "`Compile Error` sai vì không khớp kiểu giữa `throw` và `catch` vẫn biên dịch hợp lệ."
-      ]
-    },
-    "highlightLines": [
-      6,
-      16
-    ],
-    "options": [
-      "Another Answer",
-      "Error!",
-      "50",
-      "Compile Error",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "65.\nRTE",
-    "sourceId": "c3-p635",
-    "sourceOrder": 117,
-    "synthesizedOptions": false,
-    "topics": [
-      "template-exception",
-      "const-static"
-    ],
-    "type": "code-output",
-    "id": "c3-115",
-    "compilerCheck": {
-      "status": "timeout",
-      "output": "Execution timed out (2s)",
       "verified": true
     }
   },
@@ -6457,54 +5283,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\ntemplate<class T, class U = char>\nclass Exam\n{\n    T prop_x;\n    U prop_y;\n    public:\n        Exam(T prop_x, char prop_y = '$')\n        {\n            this->prop_x = prop_x;\n            this->prop_y = prop_y;\n        }\n        void Func()\n        {\n            cout << this->prop_x << this->prop_y;\n        }\n};\nint main()\n{\n    Exam<int, int> obj_ii(5, 10);\n    Exam<int> obj_i(5);\n    Exam<double> obj_d(10.0);\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Lớp template Exam có tham số kiểu mặc định U = char và hàm tạo có giá trị mặc định prop_y = '$', nên cả 3 khai báo obj_ii, obj_i, obj_d trong main() đều biên dịch hợp lệ.",
-        "Tuy nhiên, main() chỉ khởi tạo 3 đối tượng mà không hề gọi obj_ii.Func(), obj_i.Func() hay obj_d.Func().",
-        "Không có lệnh cout nào được thực thi, nên chương trình kết thúc với đầu ra rỗng (Empty output)."
-      ],
-      "takeaway": "Luôn kiểm tra trong main() xem phương thức in dữ liệu có thực sự được gọi hay không trước khi nhẩm kết quả.",
-      "verdict": "Đáp án đúng là D (\"Empty output\") vì hàm main() chỉ tạo đối tượng mà không gọi hàm Func().",
-      "whyOthersWrong": [
-        "\"5105$10$\" là bẫy tính nhẩm nếu giả định Func() được gọi trên cả 3 đối tượng.",
-        "\"Compile Error\" sai vì tham số 10 (int) ngầm chuyển sang char ở constructor rồi gán lại cho prop_y (int) hoàn toàn hợp lệ, còn tham số U mặc định char cũng hợp lệ."
-      ]
-    },
-    "highlightLines": [
-      21,
-      22,
-      23,
-      24
-    ],
-    "options": [
-      "Another Answer",
-      "Runtime Error",
-      "5105$10$",
-      "Empty output",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "D",
-    "sourceId": "c3-p670",
-    "sourceOrder": 139,
-    "synthesizedOptions": false,
-    "topics": [
-      "template-exception",
-      "constructor-destructor"
-    ],
-    "type": "code-output",
-    "id": "c3-137",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\nusing namespace std;\nclass BaseA\n{\n    protected:\n        int x;\n    public:\n        BaseA();\n        void Show();\n};\nBaseA::BaseA()\n{\n    this->x = 5;\n}\nvoid BaseA::Show()\n{\n    cout << this->x;\n}\nclass BaseB\n{\n    protected:\n        int x;\n    public:\n        BaseB();\n        void Show();\n};\nBaseB::BaseB()\n{\n    this->x = 10;\n}\nvoid BaseB::Show()\n{\n    cout << this->x;\n}\nclass Derive : public BaseA, public BaseB\n{ };\nint main()\n{\n    Derive obj;\n    obj.BaseA::Show();\n    system(\"pause\");\n    return 0;\n}",
     "correctIndex": 5,
     "difficulty": 1,
@@ -6548,55 +5326,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "5",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\nprotected:\n    int prop;\npublic:\n    Base(int);\n    ~Base();\n    int getProp();\n};\nBase::Base(int prop)\n    : prop(prop)\n{\n}\nBase::~Base()\n{\n}\nint Base::getProp()\n{\n    return this->prop;\n}\nclass Derived : public Base\n{\n    int prop;\npublic:\n    Derived(int, int);\n    ~Derived();\n    void Func();\n};\nDerived::Derived(int var_x, int var_y)\n    : Base(var_y), prop(var_x)\n{\n}\nDerived::~Derived()\n{\n}\nvoid Derived::Func()\n{\n    cout << this->prop;\n}\nint main()\n{\n    Derived obj(3, 4);\n    obj.Func();\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Derived::Derived(3, 4) khởi tạo lớp cơ sở Base với var_y = 4 (gán Base::prop = 4) và khởi tạo thành viên Derived::prop với var_x = 3.",
-        "Derived khai báo lại biến prop nên che khuất (name hiding) Base::prop trong phạm vi lớp Derived.",
-        "Hàm Derived::Func() là phương thức của Derived, nên this->prop tham chiếu tới Derived::prop và in ra 3."
-      ],
-      "takeaway": "Khi lớp con khai báo thuộc tính trùng tên với lớp cha, mọi truy cập qua this-> trong lớp con sẽ trỏ tới thuộc tính của lớp con trừ khi chỉ rõ Base::prop.",
-      "verdict": "Kết quả là 3 vì Derived::Func() truy cập thành viên prop của chính lớp Derived (đã che khuất prop của Base).",
-      "whyOthersWrong": [
-        "4 là giá trị của Base::prop, chỉ được trả về nếu gọi obj.getProp().",
-        "Chương trình hợp lệ về cú pháp kế thừa và khởi tạo thành viên (giả định đã include iostream)."
-      ]
-    },
-    "highlightLines": [
-      25,
-      32,
-      40,
-      44
-    ],
-    "options": [
-      "4",
-      "Compile Error",
-      "3",
-      "Runtime Error",
-      "Another Answer"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "3",
-    "sourceId": "c3-p672",
-    "sourceOrder": 141,
-    "synthesizedOptions": false,
-    "topics": [
-      "inheritance",
-      "constructor-destructor",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c3-139",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "3",
       "verified": true
     }
   },
@@ -6993,52 +5722,6 @@
   },
   {
     "chapter": "C3",
-    "code": "#include <iostream>\n#include <limits>\nusing namespace std;\nvoid Func(int c)\n{\n    if (c < numeric_limits<char>::max())\n        throw invalid_argument(\"Error!\");\n    else\n    {\n        cout << \"Executed\";\n    }\n}\nint main()\n{\n    try\n    {\n        Func(256);\n    }\n    catch (invalid_argument & e)\n    {\n        cerr << e.what();\n        return -1;\n    }\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Hàm main gọi Func(256) trong khối try với tham số c = 256.",
-        "numeric_limits<char>::max() cho giá trị lớn nhất của kiểu char (127 nếu char có dấu, hoặc 255 nếu char không dấu); cả hai trường hợp đều nhỏ hơn 256 nên phép so sánh 256 < numeric_limits<char>::max() là sai.",
-        "Chương trình đi vào nhánh else và in ra Executed (lưu ý: trên trình biên dịch chuẩn chặt như GCC/Clang cần thêm #include <limits> và <stdexcept>, nhưng đề thi chạy theo môi trường MSVC kéo gián tiếp từ <iostream>)."
-      ],
-      "takeaway": "Giá trị cực đại của signed char là 127 (và unsigned char là 255), nên 256 không nhỏ hơn numeric_limits<char>::max().",
-      "verdict": "Kết quả là Executed vì điều kiện c < numeric_limits<char>::max() với c = 256 là sai nên không ném ngoại lệ.",
-      "whyOthersWrong": [
-        "Error! chỉ xảy ra khi truyền giá trị nhỏ hơn 127 (với signed char) để kích hoạt lệnh throw invalid_argument.",
-        "Runtime Error sai vì giả sử có ném ngoại lệ thì khối catch (invalid_argument & e) cũng đã bắt được."
-      ]
-    },
-    "highlightLines": [
-      6,
-      10,
-      17
-    ],
-    "options": [
-      "Runtime Error",
-      "Compile Error",
-      "Executed",
-      "Error!",
-      "Another Answer"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì ?",
-    "rawNote": "Executed vi max cua char la 256 = 256 → False\nGiá trị lớn nhất của kiểu char (numeric_limits<char>::max()) là 127.\nt nghi la 256 > 127 thi dung hon",
-    "sourceId": "c3-p683",
-    "sourceOrder": 150,
-    "synthesizedOptions": false,
-    "topics": [
-      "template-exception"
-    ],
-    "type": "code-output",
-    "id": "c3-148",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "Executed",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
     "code": "#include <iostream>\nusing namespace std;\n\nclass Base\n{\npublic:\n    int prop_a;\n    Base();\n};\n\nBase::Base()\n    : prop_a(1)\n{\n}\n\nclass Derived : public Base\n{\npublic:\n    int prop_b;\n    Derived();\n};\n\nDerived::Derived()\n    : prop_b(2)\n{\n}\n\nvoid Func()\n{\n    Derived obj;\n    throw obj;\n}\n\nint main()\n{\n    try\n    {\n        Func();\n    }\n    catch (Derived *e)\n    {\n        cout << e->prop_b;\n    }\n    catch (Base e)\n    {\n        cout << e.prop_a;\n    }\n    return 0;\n}",
     "correctIndex": 1,
     "difficulty": 2,
@@ -7324,52 +6007,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "BB",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\n\nstruct a\n{\n    int count;\n};\n\nstruct b\n{\n    int* value;\n};\n\nstruct c : public a, public b\n{\n};\n\nint main()\n{\n    c* p = new c;\n    p->value = 0;\n    cout << \"DUT\";\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "struct c đa kế thừa public từ cả struct a và struct b.",
-        "Thành viên value chỉ tồn tại trong struct b nên p->value không bị mơ hồ (ambiguous) và gán giá trị 0 (null pointer) cho con trỏ int* là hợp lệ.",
-        "Lệnh cout << \"DUT\" thực thi bình thường và in ra chuỗi DUT."
-      ],
-      "takeaway": "Trong đa kế thừa, truy cập thành viên chỉ gây lỗi mơ hồ nếu hai lớp cơ sở cùng có thành viên trùng tên.",
-      "verdict": "Đáp án đúng là DUT vì struct c đa kế thừa hợp lệ và lệnh gán p->value = 0 không gây lỗi biên dịch hay thực thi.",
-      "whyOthersWrong": [
-        "Compile Error sai vì các thành viên count và value có tên khác nhau ở hai struct cơ sở.",
-        "Runtime Error sai vì p->value = 0 chỉ gán con trỏ thành null chứ không dereference con trỏ null."
-      ]
-    },
-    "highlightLines": [
-      14,
-      21,
-      22
-    ],
-    "options": [
-      "Compile Error",
-      "Runtime Error",
-      "DUT",
-      "None of the mentioned"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "DUT",
-    "sourceId": "c3-p693",
-    "sourceOrder": 157,
-    "synthesizedOptions": false,
-    "topics": [
-      "inheritance",
-      "pointer-memory"
-    ],
-    "type": "code-output",
-    "id": "c3-155",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "DUT",
       "verified": true
     }
   },
@@ -7825,48 +6462,6 @@
     "compilerCheck": {
       "status": "timeout",
       "output": "Execution timed out (2s)",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C3",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\npublic:\n    virtual static void fun();\n};\nvoid Exam::fun()\n{ }\nint main()\n{\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Hàm thành viên `static` gắn với lớp chứ không gắn với đối tượng cụ thể nên không có con trỏ `this`.",
-        "Ngược lại, hàm `virtual` yêu cầu cơ chế điều phối động qua bảng hàm ảo (`vtable` / `vptr`) của từng đối tượng cụ thể.",
-        "Do hai cơ chế loại trừ nhau, chuẩn C++ cấm khai báo một hàm vừa `virtual` vừa `static`, dẫn đến lỗi biên dịch tại `virtual static void fun();`."
-      ],
-      "takeaway": "Trong C++, một hàm thành viên không thể vừa là `virtual` vừa là `static`.",
-      "verdict": "Chương trình không biên dịch được vì từ khóa `virtual` không thể kết hợp với `static`.",
-      "whyOthersWrong": [
-        "`Có` sai vì trình biên dịch C++ báo lỗi cú pháp/ngữ nghĩa ngay tại khai báo `virtual static void fun();`."
-      ]
-    },
-    "highlightLines": [
-      6
-    ],
-    "options": [
-      "Không",
-      "Có"
-    ],
-    "prompt": "Chương trình sau có biên dịch hay không?",
-    "rawNote": "khong, virtual kh dung cho static",
-    "sourceId": "c3-p705",
-    "sourceOrder": 168,
-    "synthesizedOptions": false,
-    "topics": [
-      "polymorphism-virtual",
-      "const-static",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c3-166",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c3\\bin\\q_166.cpp:6:5: error: member 'fun' cannot be declared both 'virtual' and 'static'",
       "verified": true
     }
   },

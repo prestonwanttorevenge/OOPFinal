@@ -117,6 +117,8 @@ export interface UserProfile {
   unlockedAchievements: Record<string, number>;
   examHistory: ExamAttempt[];
   activityByDate: Record<string, DailyActivity>;
+  lastQuestionByChapter?: Record<string, string>;
+  examDate?: string | null;
 }
 
 export type AchievementCategory = 'starter' | 'streak' | 'mastery' | 'habit';
@@ -155,7 +157,7 @@ export interface RankDef {
   badgeColor: string;
 }
 
-export type AppTab = 'dashboard' | 'practice' | 'exam' | 'achievements';
+export type AppTab = 'dashboard' | 'practice' | 'exam' | 'cheatsheet' | 'achievements';
 
 export type PracticeFilterMode = 'all' | 'unseen' | 'wrong' | 'due' | 'flagged';
 

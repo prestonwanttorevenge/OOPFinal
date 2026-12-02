@@ -70,6 +70,8 @@ interface ArenaContextValue {
   recordAnswer: (question: Question, selectedIndex: number, elapsedMs: number) => AnswerOutcome;
   toggleFlag: (questionId: string) => void;
   updatePersonalNote: (questionId: string, note: string) => void;
+  setLastQuestion: (scopeKey: string, questionId: string) => void;
+  setExamDate: (dateKey: string | null) => void;
   recordExamAttempt: (attempt: Omit<ExamAttempt, 'id' | 'timestamp' | 'xpEarned'> & {
     answersMap: Record<string, number>;
     questionList: Question[];
@@ -104,7 +106,7 @@ function updateStreakFields(profile: UserProfile, todayKey: string): {
 
 export function ArenaProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => loadTheme());
-  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
+  const [activeTab, setActiveTabState] = useState<AppTab>('dashboard');
   const [practicePreset, setPracticePreset] = useState<PracticePreset | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [isLoadingQuestions, setIsLoadingQuestions] = useState(true);
@@ -182,9 +184,14 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.uid !== uid));
   }, []);
 
+  const setActiveTab = useCallback((tab: AppTab) => {
+    setPracticePreset(null);
+    setActiveTabState(tab);
+  }, []);
+
   const launchPractice = useCallback((preset: Omit<PracticePreset, 'nonce'>) => {
     setPracticePreset({ ...preset, nonce: Date.now() });
-    setActiveTab('practice');
+    setActiveTabState('practice');
   }, []);
 
   const recordAnswer = useCallback(
@@ -328,6 +335,35 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
     [questions]
   );
 
+  const setLastQuestion = useCallback((scopeKey: string, questionId: string) => {
+    setProfile((prev) => {
+      if (prev.lastQuestionByChapter?.[scopeKey] === questionId) return prev;
+      const next: UserProfile = {
+        ...prev,
+        lastQuestionByChapter: {
+          ...(prev.lastQuestionByChapter ?? {}),
+          [scopeKey]: questionId,
+        },
+      };
+      profileRef.current = next;
+      return next;
+    });
+  }, []);
+
+  const setExamDate = useCallback((dateKey: string | null) => {
+    setProfile((prev) => {
+      const normalized =
+        dateKey && /^\d{4}-\d{2}-\d{2}$/.test(dateKey) ? dateKey : null;
+      if ((prev.examDate ?? null) === normalized) return prev;
+      const next: UserProfile = {
+        ...prev,
+        examDate: normalized,
+      };
+      profileRef.current = next;
+      return next;
+    });
+  }, []);
+
   const recordExamAttempt = useCallback(
     (
       payload: Omit<ExamAttempt, 'id' | 'timestamp' | 'xpEarned'> & {
@@ -468,6 +504,8 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
       recordAnswer,
       toggleFlag,
       updatePersonalNote,
+      setLastQuestion,
+      setExamDate,
       recordExamAttempt,
       replaceProfile,
       resetAllProgress,
@@ -476,6 +514,7 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
       theme,
       toggleTheme,
       activeTab,
+      setActiveTab,
       practicePreset,
       launchPractice,
       questions,
@@ -489,6 +528,8 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
       recordAnswer,
       toggleFlag,
       updatePersonalNote,
+      setLastQuestion,
+      setExamDate,
       recordExamAttempt,
       replaceProfile,
       resetAllProgress,

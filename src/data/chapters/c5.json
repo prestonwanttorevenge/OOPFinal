@@ -49,55 +49,6 @@
   },
   {
     "chapter": "C5",
-    "code": "#include <iostream>\nusing namespace std;\nclass student\n{\npublic:\n    int rno , m1 , m2 ;\n    void get()\n    {\n        rno = 15, m1 = 10, m2 = 10;\n    }\n};\nclass sports\n{\npublic:\n    int sm;\n    void getsm()\n    {\n        sm = 10;\n    }\n};\nclass statement:public student,public sports\n{\n    int tot,avg;\npublic:\n    void display()\n    {\n        tot = (m1 + m2 + sm);\n        avg = tot / 3;\n        cout << tot;\n        cout << avg;\n    }\n};\nint main()\n{\n    statement obj;\n    obj.get();\n    obj.getsm();\n    obj.display();\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Lớp statement đa kế thừa công khai từ student và sports nên truy cập trực tiếp được các thành viên public m1, m2 và sm.",
-        "obj.get() gán m1 = 10, m2 = 10; obj.getsm() gán sm = 10.",
-        "obj.display() tính tot = 10 + 10 + 10 = 30 và avg = 30 / 3 = 10, sau đó in liền nhau không khoảng trắng thành 3010."
-      ],
-      "takeaway": "Đa kế thừa public cho phép lớp con gọi trực tiếp các phương thức và thuộc tính public của tất cả lớp cha; chú ý cout liên tiếp không tự thêm khoảng trắng.",
-      "verdict": "Đáp án là 3010 vì tổng bằng 30, trung bình bằng 10 và hai lệnh cout in liền nhau.",
-      "whyOthersWrong": [
-        "30 10 sai vì giữa cout << tot và cout << avg không có ký tự khoảng trắng hay xuống dòng.",
-        "3511 sai vì rno = 15 không tham gia vào phép tính tot = m1 + m2 + sm.",
-        "Compile error sai vì không có xung đột tên thành viên giữa student và sports."
-      ]
-    },
-    "highlightLines": [
-      21,
-      27,
-      28,
-      29,
-      30
-    ],
-    "options": [
-      "3010",
-      "30 10",
-      "3511",
-      "Compile error"
-    ],
-    "prompt": "Kết quả in ra màn hình của đoạn chương trình C++ sau là gì?",
-    "rawNote": "3010",
-    "sourceId": "c5-p856",
-    "sourceOrder": 3,
-    "synthesizedOptions": true,
-    "topics": [
-      "inheritance",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c5-002",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "3010",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C5",
     "code": "#include <iostream>\n#include <string>\nusing namespace std;\nclass A\n{\n    float d;\npublic:\n    virtual void func(){\n        cout<<\"Hello this is class A\\n\";\n    }\n};\n\nclass B: public A\n{\n    int a = 15;\npublic:\n    void func(){\n        cout<<\"Hello this is class B\\n\";\n    }\n};\n\nint main(int argc, char const *argv[])\n{\n    A *a;\n    a->func();\n    return 0;\n}",
     "correctIndex": 3,
     "difficulty": 2,
@@ -672,55 +623,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "600",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C5",
-    "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main ()\n{\n    vector<int> myvector (5);\n    int* p = myvector.data();\n    *p = 10;\n    ++p;\n    *p = 20;\n    p[2] = 100;\n    for (unsigned i = 0; i < myvector.size(); ++i)\n        cout << ' ' << myvector[i];\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "`vector<int> myvector(5)` tạo 5 phần tử khởi tạo mặc định bằng `0`: `[0, 0, 0, 0, 0]`.",
-        "`p = myvector.data()` trỏ tới phần tử chỉ số `0`; `*p = 10` gán `myvector[0] = 10`.",
-        "`++p` dịch con trỏ `p` sang chỉ số `1`, nên `*p = 20` gán `myvector[1] = 20`.",
-        "Do `p` đang đứng ở chỉ số `1`, `p[2] = 100` tương đương `*(p + 2) = 100`, tức gán `myvector[3] = 100`; các phần tử ở chỉ số `2` và `4` vẫn giữ giá trị `0`."
-      ],
-      "takeaway": "Sau khi dịch con trỏ `++p`, chỉ số mảng `p[k]` được tính tương đối từ vị trí mới của `p`, không phải từ đầu `vector`.",
-      "verdict": "Đáp án đúng là `10 20 0 100 0` vì `++p` đã dịch gốc của `p` sang phần tử thứ hai trước khi gán `p[2] = 100`.",
-      "whyOthersWrong": [
-        "`10 20 0 100`, `10 20 0`, `10 20`: `myvector.size()` bằng `5` nên vòng lặp luôn in đủ cả 5 phần tử, không bỏ qua các phần tử giá trị `0`."
-      ]
-    },
-    "highlightLines": [
-      6,
-      7,
-      8,
-      9,
-      10,
-      11
-    ],
-    "options": [
-      "10 20 0 100 0",
-      "10 20 0 100",
-      "10 20 0",
-      "10 20"
-    ],
-    "prompt": "Kết quả xuất ra của đoạn mã C++ sau là gì?",
-    "rawNote": "",
-    "sourceId": "c5-p1050",
-    "sourceOrder": 17,
-    "synthesizedOptions": false,
-    "topics": [
-      "pointer-memory",
-      "template-exception"
-    ],
-    "type": "code-output",
-    "id": "c5-015",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "10 20 0 100 0",
       "verified": true
     }
   },

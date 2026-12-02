@@ -1,5 +1,6 @@
 import {
   Award,
+  BookMarked,
   BookOpen,
   Flame,
   LayoutDashboard,
@@ -15,6 +16,7 @@ const NAV_ITEMS: { id: AppTab; label: string; icon: typeof LayoutDashboard }[] =
   { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
   { id: 'practice', label: 'Luyện tập', icon: BookOpen },
   { id: 'exam', label: 'Thi thử', icon: Timer },
+  { id: 'cheatsheet', label: 'Sổ mẹo', icon: BookMarked },
   { id: 'achievements', label: 'Thành tựu', icon: Award },
 ];
 
@@ -24,12 +26,20 @@ export function AppHeader() {
     toggleTheme,
     activeTab,
     setActiveTab,
+    questions,
     profile,
     rankInfo,
     achievementStates,
   } = useArena();
 
   const unlockedCount = achievementStates.filter((a) => a.unlocked).length;
+  const cheatSheetCount = questions.reduce((acc, q) => {
+    const p = profile.questionProgress[q.id];
+    if (p && (p.wrongCount > 0 || p.flagged || p.personalNote.trim().length > 0)) {
+      return acc + 1;
+    }
+    return acc;
+  }, 0);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
@@ -67,6 +77,11 @@ export function AppHeader() {
                 }`}
               >
                 <span>{item.label}</span>
+                {item.id === 'cheatsheet' && cheatSheetCount > 0 && (
+                  <span className="tabular-nums text-xs text-[var(--text-muted)]">
+                    {cheatSheetCount}
+                  </span>
+                )}
                 {item.id === 'achievements' && (
                   <span className="tabular-nums text-xs text-[var(--text-muted)]">
                     {unlockedCount}/{achievementStates.length}
@@ -127,7 +142,7 @@ export function AppHeader() {
       {/* Mobile Nav */}
       <nav
         aria-label="Điều hướng di động"
-        className="grid grid-cols-4 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] md:hidden"
+        className="grid grid-cols-5 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -137,7 +152,7 @@ export function AppHeader() {
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors ${
+              className={`flex flex-col items-center justify-center gap-1 px-1 py-2 text-[10.5px] font-medium whitespace-nowrap transition-colors ${
                 isActive
                   ? 'text-[var(--accent-primary)]'
                   : 'text-[var(--text-secondary)]'

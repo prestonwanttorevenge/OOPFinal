@@ -8,7 +8,7 @@ interface ExplanationPanelProps {
   xpEarned?: number;
 }
 
-function InlineCodeText({ text }: { text: string }) {
+export function InlineCodeText({ text }: { text: string }) {
   const parts = text.split(/(`[^`]+`)/g);
   return (
     <>

@@ -34,6 +34,8 @@ export function createDefaultProfile(): UserProfile {
     unlockedAchievements: {},
     examHistory: [],
     activityByDate: {},
+    lastQuestionByChapter: {},
+    examDate: null,
   };
 }
 
@@ -52,6 +54,8 @@ export function loadProfile(): UserProfile {
       unlockedAchievements: parsed.unlockedAchievements ?? {},
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
       activityByDate: parsed.activityByDate ?? {},
+      lastQuestionByChapter: parsed.lastQuestionByChapter ?? {},
+      examDate: typeof parsed.examDate === 'string' ? parsed.examDate : null,
     };
   } catch {
     return createDefaultProfile();
@@ -100,6 +104,8 @@ export function parseImportedProfile(rawText: string): UserProfile | null {
       unlockedAchievements: parsed.unlockedAchievements ?? {},
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
       activityByDate: parsed.activityByDate ?? {},
+      lastQuestionByChapter: parsed.lastQuestionByChapter ?? {},
+      examDate: typeof parsed.examDate === 'string' ? parsed.examDate : null,
     };
   } catch {
     return null;

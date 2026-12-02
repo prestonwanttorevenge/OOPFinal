@@ -2,6 +2,7 @@
 
 :root,
 html.dark {
+  color-scheme: dark;
   --bg-canvas: #0F1012;
   --bg-surface: #16171B;
   --bg-elevated: #1E1F25;
@@ -40,6 +41,7 @@ html.dark {
 }
 
 html.light {
+  color-scheme: light;
   --bg-canvas: #FAF9F6;
   --bg-surface: #FFFFFF;
   --bg-elevated: #F2F0EB;

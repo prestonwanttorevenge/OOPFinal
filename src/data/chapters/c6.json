@@ -268,50 +268,6 @@
   },
   {
     "chapter": "C6",
-    "code": "int *ptr = new int;\ndelete ptr;\ndelete ptr;",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Lệnh `delete ptr;` đầu tiên giải phóng vùng nhớ động và khiến `ptr` trở thành dangling pointer (vẫn giữ địa chỉ cũ, khác `nullptr`).",
-        "Lệnh `delete ptr;` thứ hai giải phóng lại cùng vùng nhớ đã trả về heap (double free).",
-        "Theo chuẩn C++, double `delete` một con trỏ khác `nullptr` gây `Undefined behaviour` (lúc chạy có thể crash/Segmentation fault hoặc chạy ngẫu nhiên)."
-      ],
-      "takeaway": "Sau khi `delete ptr;`, nên gán `ptr = nullptr;` vì `delete nullptr;` luôn an toàn, còn `delete` hai lần cùng địa chỉ là Undefined Behavior.",
-      "verdict": "Gọi `delete ptr;` hai lần liên tiếp mà không gán `nullptr` gây ra `Undefined behaviour`.",
-      "whyOthersWrong": [
-        "Đoạn mã hợp lệ về mặt cú pháp nên không phải `Syntactically incorrect`.",
-        "Không thể khẳng định chương trình luôn chạy hoàn hảo vì double free có thể gây hỏng heap hoặc crash bất kỳ lúc nào."
-      ]
-    },
-    "highlightLines": [
-      2,
-      3
-    ],
-    "options": [
-      "Undefined behaviour",
-      "Syntactically incorrect",
-      "Semantically incorrect",
-      "The program runs perfectly"
-    ],
-    "prompt": "Điều gì xảy ra khi thực thi đoạn mã C++ sau?",
-    "rawNote": "a (maybe run or run-time error(segmentation fault) )",
-    "sourceId": "c6-p1101",
-    "sourceOrder": 9,
-    "synthesizedOptions": false,
-    "topics": [
-      "pointer-memory"
-    ],
-    "type": "spot-bug",
-    "id": "c6-007",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c6\\bin\\q_7.cpp:2:1: error: expected unqualified-id before 'delete'\nD:\\OOP Final\\.staging\\c6\\bin\\q_7.cpp:3:1: error: expected unqualified-id before 'delete'",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C6",
     "code": "template<class T, class U>\nU func(T a, U b)\n{\n    cout<<a<<\"\\t\"<<b;\n}",
     "correctIndex": 0,
     "difficulty": 2,

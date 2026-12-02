@@ -427,53 +427,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nstruct Struct\n{\npublic:\n    int Addition(int, int = 10);\n    double Addition(int, double);\n};\nint Struct::Addition(int x, int y)\n{\n    return (x *= y + 2);\n}\nint main()\n{\n    Struct obj;\n    cout << obj.Addition(1) << obj.Addition(3, 4);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `obj.Addition(1)` khớp hàm `int Addition(int, int = 10)` với `x = 1, y = 10`. Do `+` ưu tiên cao hơn `*=`, `x *= y + 2` tương đương `x = 1 * (10 + 2) = 12`.",
-        "2. `obj.Addition(3, 4)` khớp `int Addition(int, int = 10)` (vì cả hai đối số đều là `int`) với `x = 3, y = 4`, tính `3 * (4 + 2) = 18`.",
-        "3. Lệnh `cout << obj.Addition(1) << obj.Addition(3, 4);` in nối tiếp hai kết quả thành `1218`. Hàm `double Addition(int, double);` không được gọi nên dù chưa định nghĩa thân hàm cũng không gây lỗi."
-      ],
-      "takeaway": "Toán tử `+` có độ ưu tiên cao hơn `*=`, nên `x *= y + 2` nghĩa là `x *= (y + 2)` chứ không phải `(x *= y) + 2`.",
-      "verdict": "Đáp án đúng là `1218` vì `Addition(1)` trả về `1 * (10 + 2) = 12` và `Addition(3, 4)` trả về `3 * (4 + 2) = 18`.",
-      "whyOthersWrong": [
-        "1812: Đảo ngược thứ tự kết quả của hai lời gọi hàm trong `cout`.",
-        "Compile Error: Hàm nạp chồng `double Addition(int, double)` không được gọi nên không gây lỗi biên dịch hay liên kết.",
-        "1212: Nhầm `Addition(3, 4)` thành `(3 * 4) + 2 = 14` hoặc nhầm dùng tham số mặc định."
-      ]
-    },
-    "highlightLines": [
-      6,
-      11,
-      16
-    ],
-    "options": [
-      "Compile Error",
-      "1812",
-      "1218",
-      "1212"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "1218",
-    "sourceId": "c1-p017",
-    "sourceOrder": 10,
-    "synthesizedOptions": false,
-    "topics": [
-      "class-object",
-      "reference-parameter"
-    ],
-    "type": "code-output",
-    "id": "c1-010",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "1218",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nclass ExamA\n{\n    public:\n        virtual ~ExamA();\n        void operator delete(void*);\n};\nExamA::~ExamA()\n{\n}\nvoid ExamA::operator delete(void* ptr)\n{\n    cout << \"delete ExamA\";\n}\nclass ExamB : public ExamA\n{\n    public:\n        void operator delete(void*);\n};\nvoid ExamB::operator delete(void* ptr)\n{\n    cout << \"delete ExamB\";\n}\nint main()\n{\n    ExamA* ptr = new ExamB;\n    delete ptr;\n    return 0;\n}",
     "correctIndex": 2,
     "difficulty": 3,
@@ -1065,55 +1018,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include<iostream>\nusing namespace std;\nclass BaseA\n{\n    public:\n        BaseA();\n        BaseA(const BaseA&);\n        BaseA& operator=(const BaseA&);\n};\nBaseA::BaseA()\n{\n    cout << \"CBaseA.\";\n}\nBaseA::BaseA(const BaseA& obj)\n{\n    cout << \"CCBaseA.\";\n}\nBaseA& BaseA::operator=(const BaseA& obj)\n{\n    if (this == &obj)\n        return *this;\n    cout << \"AOBaseA.\";\n    return *this;\n}\nclass BaseB\n{\n    BaseA obj;\n    public:\n        BaseB(BaseA&);\n};\nBaseB::BaseB(BaseA &obj)\n{\n    this->obj = obj;\n    cout << \"CBaseB.\";\n}\nint main()\n{\n    BaseA obj1;\n    BaseB obj2(obj1);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `BaseA obj1;` gọi constructor mặc định của `BaseA`, in ra `CBaseA.`.",
-        "2. `BaseB obj2(obj1);` gọi `BaseB::BaseB(BaseA &obj)`: trước khi vào thân hàm tạo, thành viên `BaseA obj;` của `BaseB` được khởi tạo mặc định (do không dùng initializer list), in ra `CBaseA.`.",
-        "3. Trong thân `BaseB::BaseB`, câu lệnh `this->obj = obj;` gọi `BaseA::operator=` (in `AOBaseA.`), sau đó `cout << \"CBaseB.\";` in `CBaseB.`."
-      ],
-      "takeaway": "Thành viên dạng đối tượng không nằm trong member initializer list sẽ được gọi default constructor trước khi thân constructor của lớp bao chạy, rồi phép `=` trong thân sẽ gọi `operator=`.",
-      "verdict": "Đáp án đúng là \"CBaseA.CBaseA.AOBaseA.CBaseB.\" theo đúng trình tự khởi tạo `obj1`, khởi tạo mặc định thành viên `BaseB::obj`, gán `=` và thân `BaseB`.",
-      "whyOthersWrong": [
-        "\"CBaseA.CCBaseA.CBaseB.\" sai vì `this->obj = obj;` là phép gán (`operator=`), không phải copy constructor.",
-        "\"CBaseA.AOBaseA.CBaseB.\" sai vì bỏ sót bước gọi constructor mặc định cho thành viên `BaseA obj` của `BaseB`.",
-        "\"Compile Error\" sai vì các hàm tạo và toán tử gán đều hợp lệ và truy cập được."
-      ]
-    },
-    "highlightLines": [
-      27,
-      31,
-      33,
-      38,
-      39
-    ],
-    "options": [
-      "CBaseA.CCBaseA.CBaseB.",
-      "CBaseA.CBaseA.AOBaseA.CBaseB.",
-      "CBaseA.AOBaseA.CBaseB.",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "CBaseA.CBaseA.AOBaseA.CBaseB. (ở định nghĩa hàm Base B(Base A &obj) có toán tử =)",
-    "sourceId": "c1-p037",
-    "sourceOrder": 24,
-    "synthesizedOptions": true,
-    "topics": [
-      "constructor-destructor",
-      "operator-overloading"
-    ],
-    "type": "code-output",
-    "id": "c1-023",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "CBaseA.CBaseA.AOBaseA.CBaseB.",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    int prop_x, prop_y;\n    public:\n        Exam();\n        Exam(int, int);\n        Exam operator()(int, int, int);\n        friend ostream& operator<<(ostream&, const Exam&);\n};\nExam::Exam()\n{\n    this->prop_x = this->prop_y = 0;\n}\nExam::Exam(int prop_x, int prop_y)\n    : prop_x(prop_x), prop_y(prop_y)\n{\n}\nExam Exam::operator()(int prop_x, int prop_y, int var_x)\n{\n    return Exam(prop_x + var_x + 10, prop_y + var_x + 100);\n}\nostream& operator<<(ostream& o, const Exam& obj)\n{\n    o << obj.prop_x << obj.prop_y;\n    return o;\n}\nint main()\n{\n    Exam obj_x(11, 10), obj_y;\n    cout << obj_x;\n    obj_y = obj_x(10, 10, 10);\n    cout << obj_y;\n    return 0;\n}",
     "correctIndex": 3,
     "difficulty": 2,
@@ -1351,53 +1255,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "Int",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass BaseA\n{\n    public:\n        BaseA();\n        BaseA(const BaseA&);\n        BaseA& operator=(const BaseA&);\n};\nBaseA::BaseA()\n{\n    cout << \"CBaseA.\";\n}\nBaseA::BaseA(const BaseA& obj)\n{\n    cout << \"CCBaseA.\";\n}\nBaseA& BaseA::operator=(const BaseA& obj)\n{\n    if (this == &obj)\n        return *this;\n    cout << \"AOBaseA.\";\n    return *this;\n}\nclass BaseB\n{\n    BaseA obj;\n    public:\n        BaseB(BaseA&);\n};\nBaseB::BaseB(BaseA &obj) : obj(obj)\n{\n    cout << \"CBaseB.\";\n}\nint main()\n{\n    BaseA obj1;\n    BaseB obj2(obj1);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `BaseA obj1;` gọi constructor mặc định `BaseA::BaseA()`, in ra `\"CBaseA.\"`.",
-        "2. `BaseB obj2(obj1);` gọi `BaseB::BaseB(BaseA &obj)`. Trước khi vào thân hàm dựng của `BaseB`, danh sách khởi tạo thành viên `: obj(obj)` khởi tạo thuộc tính `BaseB::obj` từ tham chiếu `obj`, kích hoạt copy constructor `BaseA::BaseA(const BaseA&)`, in ra `\"CCBaseA.\"`.",
-        "3. Sau khi khởi tạo xong thành viên `obj`, thân hàm dựng `BaseB::BaseB` chạy và in ra `\"CBaseB.\"`."
-      ],
-      "takeaway": "Member initializer list `: member(arg)` gọi trực tiếp copy constructor để khởi tạo thành viên, không phải toán tử gán `operator=`.",
-      "verdict": "Đáp án đúng là `CBaseA.CCBaseA.CBaseB.` vì `obj1` gọi constructor mặc định của `BaseA`, còn `BaseB::obj` được khởi tạo qua copy constructor trong member initializer list trước khi chạy thân hàm dựng `BaseB`.",
-      "whyOthersWrong": [
-        "`CBaseA.AOBaseA.CBaseB.` sai vì `: obj(obj)` là khởi tạo (gọi copy constructor), không phải phép gán `operator=`.",
-        "`Compile Error` sai vì tham số `BaseA&` truyền vào `BaseA(const BaseA&)` hoàn toàn hợp lệ và không có xung đột tên biến trong `: obj(obj)`."
-      ]
-    },
-    "highlightLines": [
-      31,
-      37,
-      38
-    ],
-    "options": [
-      "CBaseA.CCBaseA.CBaseB.",
-      "Another Answer",
-      "CBaseA.AOBaseA.CBaseB.",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "CBaseA.CCBaseA.CBaseB.",
-    "sourceId": "c1-p045",
-    "sourceOrder": 31,
-    "synthesizedOptions": true,
-    "topics": [
-      "constructor-destructor",
-      "class-object",
-      "reference-parameter"
-    ],
-    "type": "code-output",
-    "id": "c1-029",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "CBaseA.CCBaseA.CBaseB.",
       "verified": true
     }
   },
@@ -1740,55 +1597,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\n    public:\n        Base(int = 1);\n        friend void operator<<(ostream &, Base&);\n};\nBase::Base(int x) : x(x)\n{ }\nvoid operator<<(ostream &o, Base& obj)\n{\n    o << obj.x;\n}\nint main()\n{\n    Base obj(2);\n    obj << cout;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Hàm bạn `operator<<(ostream &o, Base& obj)` quy định toán hạng bên trái là `ostream&` và toán hạng bên phải là `Base&`.",
-        "2. Trong `main()`, câu lệnh `obj << cout;` đặt `Base` ở bên trái và `ostream` (`cout`) ở bên phải, ngược thứ tự tham số đã khai báo.",
-        "3. Không tồn tại nạp chồng `operator<<(Base&, ostream&)` tương ứng nên trình biên dịch báo lỗi biên dịch (`Compile Error`)."
-      ],
-      "takeaway": "Thứ tự tham số của hàm `operator<<` tự do phải khớp đúng thứ tự toán hạng trái, toán hạng phải khi gọi (`cout << obj`).",
-      "verdict": "Chương trình gây `Compile Error` vì lời gọi `obj << cout;` truyền ngược thứ tự toán hạng so với khai báo `operator<<(ostream &, Base&)`.",
-      "whyOthersWrong": [
-        "`2` và `1` sai vì chương trình không biên dịch thành công để chạy ra kết quả.",
-        "`Garbage value` sai vì `Base::Base(int x) : x(x)` đã khởi tạo `x` hợp lệ; lỗi nằm ở cú pháp `obj << cout;`."
-      ]
-    },
-    "highlightLines": [
-      8,
-      12,
-      19
-    ],
-    "options": [
-      "Compile Error",
-      "1",
-      "Garbage value",
-      "2",
-      "Runtime Error",
-      "Another Answer"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Lỗi ở hàm dựng var = var?? => cho ra giá trị rác\nCompile lien, obj<<cout la cai gi ?",
-    "sourceId": "c1-p055",
-    "sourceOrder": 39,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading",
-      "friend-access",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c1-037",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_37.cpp:19:9: error: no match for 'operator<<' (operand types are 'Base' and 'std::ostream' {aka 'std::basic_ostream<char>'})\nD:\\OOP Final\\.staging\\c1\\bin\\q_37.cpp:19:9: note: there are 16 candidates\nD:\\OOP Final\\.staging\\c1\\bin\\q_37.cpp:12:6: note: candidate 1: 'void operator<<(std::ostream&, Base&)'\nD:\\OOP Final\\.staging\\c1\\bin\\q_37.cpp:12:26: note: no known conversion for argument 1 from 'Base' to 'std::ostream&' {aka 'std::basic_ostream<char>&'}",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    static int count;\n    public:\n        Exam();\n        ~Exam();\n        Exam& Func();\n};\nint Exam::count = 0;\nExam::Exam()\n{\n    Exam::count++;\n}\nExam::~Exam()\n{\n    Exam::count--;\n}\nExam& Exam::Func()\n{\n    Exam::count++;\n    cout << Exam::count;\n    return Exam;\n}\nint main()\n{\n    Exam* ptr = new Exam;\n    ptr->Func().Func().Func().Func();\n    return 0;\n}",
     "correctIndex": 1,
     "difficulty": 2,
@@ -1973,53 +1781,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "1",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Complex\n{\n    int R;\n    int I;\npublic:\n    Complex(int, int);\n    ~Complex();\n    Complex operator+(const Complex&);\n    friend ostream& operator<<(ostream&, const Complex&);\n};\nComplex::Complex(int R, int I)\n    : R(R), I(I)\n{\n}\nComplex::~Complex()\n{\n}\nComplex Complex::operator+(const Complex& obj)\n{\n    return Complex(this->R + obj.R, this->I + obj.I);\n}\nostream& operator<<(ostream& o, const Complex& obj)\n{\n    o << obj.R << \"+i\" << obj.I;\n    return o;\n}\nint main()\n{\n    Complex obj_x(1, 2), obj_y(3, 4);\n    Complex obj_z = obj_x + obj_y;\n    cout << obj_z;\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. `obj_x` khởi tạo với `R = 1, I = 2`; `obj_y` khởi tạo với `R = 3, I = 4`.",
-        "2. `obj_x + obj_y` gọi `Complex::operator+`, trả về `Complex(1 + 3, 2 + 4)` tức `R = 4, I = 6` gán cho `obj_z`.",
-        "3. `cout << obj_z;` gọi hàm bạn `operator<<`, xuất ra `obj.R << \"+i\" << obj.I` là `4+i6`."
-      ],
-      "takeaway": "Nạp chồng `operator<<` bằng hàm `friend` cho phép truy cập trực tiếp các thành viên `private` để định dạng chuỗi xuất.",
-      "verdict": "Đáp án đúng là `4+i6` sau khi cộng từng thành phần và xuất theo định dạng `R+iI`.",
-      "whyOthersWrong": [
-        "`4+6i` sai vị trí chữ `i` so với biểu thức `o << obj.R << \"+i\" << obj.I`.",
-        "`Compile Error` sai vì `operator<<` đã được khai báo `friend` trong `Complex` nên truy cập được `R` và `I`."
-      ]
-    },
-    "highlightLines": [
-      22,
-      26,
-      32,
-      33
-    ],
-    "options": [
-      "4+i6",
-      "4+6i",
-      "3+i4",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "4+i6",
-    "sourceId": "c1-p063",
-    "sourceOrder": 44,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "friend-access"
-    ],
-    "type": "code-output",
-    "id": "c1-042",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "4+i6",
       "verified": true
     }
   },
@@ -2212,99 +1973,6 @@
     "compilerCheck": {
       "status": "compile-error",
       "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_46.cpp:20:10: error: no matching function for call to 'Exam::Exam()'\nD:\\OOP Final\\.staging\\c1\\bin\\q_46.cpp:20:10: note: there is 1 candidate\nD:\\OOP Final\\.staging\\c1\\bin\\q_46.cpp:10:1: note: candidate 1: 'Exam::Exam(const Exam&)'\nD:\\OOP Final\\.staging\\c1\\bin\\q_46.cpp:10:1: note: candidate expects 1 argument, 0 provided",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass BaseA\n{\npublic:\n    BaseA();\n    BaseA(const BaseA&);\n    BaseA& operator=(const BaseA&);\n};\nBaseA::BaseA()\n{\n    cout << \"CBaseA.\";\n}\nBaseA::BaseA(const BaseA& obj)\n{\n    cout << \"CCBaseA.\";\n}\nBaseA& BaseA::operator=(const BaseA& obj)\n{\n    if (this == &obj)\n        return *this;\n    cout << \"AOBaseA.\";\n    return *this;\n}\nclass BaseB\n{\n    BaseA obj;\npublic:\n    BaseB(BaseA&);\n};\nBaseB::BaseB(BaseA &obj)\n{\n    this->obj = obj;\n    cout << \"CBaseB.\";\n}\nint main()\n{\n    BaseA obj1;\n    BaseB obj2(obj1);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `BaseA obj1;` gọi `BaseA::BaseA()`, in ra `CBaseA.`.",
-        "2. `BaseB obj2(obj1);` gọi `BaseB::BaseB(BaseA&)`. Do thành viên `BaseA obj;` không nằm trong danh sách khởi tạo thành viên (member initializer list), nó được khởi tạo mặc định trước khi vào thân hàm dựng, in thêm `CBaseA.`.",
-        "3. Vào thân `BaseB::BaseB`, lệnh `this->obj = obj;` gọi `BaseA::operator=` in ra `AOBaseA.`, rồi `cout << \"CBaseB.\";` in `CBaseB.`."
-      ],
-      "takeaway": "Không dùng member initializer list cho thành viên kiểu class sẽ khiến nó bị gọi constructor mặc định trước, rồi mới gọi `operator=` trong thân constructor.",
-      "verdict": "Đáp án đúng là `CBaseA.CBaseA.AOBaseA.CBaseB.` theo đúng thứ tự khởi tạo thành viên và gán.",
-      "whyOthersWrong": [
-        "`CBaseA.CBaseB.` bỏ sót việc khởi tạo mặc định và phép gán của thành viên `BaseB::obj`.",
-        "`CBaseA.CCBaseA.CBaseB.` chỉ xảy ra nếu `BaseB::BaseB` dùng member initializer list `: obj(obj)` thay cho `this->obj = obj;`."
-      ]
-    },
-    "highlightLines": [
-      27,
-      31,
-      33,
-      39
-    ],
-    "options": [
-      "CBaseA.CBaseB.",
-      "CBaseA.CBaseA.AOBaseA.CBaseB.",
-      "CBaseA.CCBaseA.CBaseB.",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "CBaseA.CBaseA.AOBaseA.CBaseB., câu này hay ra",
-    "sourceId": "c1-p070",
-    "sourceOrder": 49,
-    "synthesizedOptions": true,
-    "topics": [
-      "constructor-destructor",
-      "operator-overloading"
-    ],
-    "type": "code-output",
-    "id": "c1-047",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "CBaseA.CBaseA.AOBaseA.CBaseB.",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    int prop;\npublic:\n    Exam(int = 1);\n    ~Exam();\n    const Exam operator+(const Exam&) const;\n    Exam& operator+=(const Exam&);\n    friend ostream& operator<<(ostream&, const Exam&);\n};\nExam::Exam(int prop)\n    : prop(prop)\n{\n}\nExam::~Exam()\n{\n}\nconst Exam Exam::operator+(const Exam& obj) const\n{\n    return Exam(this->prop + obj.prop);\n}\nExam& Exam::operator+=(const Exam& obj)\n{\n    this->prop += obj.prop;\n    return *this;\n}\nostream& operator<<(ostream& o, const Exam& obj)\n{\n    o << obj.prop;\n    return o;\n}\nint main()\n{\n    Exam obj_x, obj_y(2), obj_z(3);\n    obj_z += obj_x + obj_y;\n    cout << obj_x << obj_y << obj_z;\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. Khởi tạo `obj_x` (giá trị mặc định `1`), `obj_y(2)`, `obj_z(3)`.",
-        "2. `obj_x + obj_y` gọi `operator+` tạo đối tượng tạm có `prop = 1 + 2 = 3`; phép `+=` có độ ưu tiên thấp hơn `+` nên thực hiện `obj_z += Exam(3)`, làm `obj_z.prop` trở thành `3 + 3 = 6`.",
-        "3. `cout << obj_x << obj_y << obj_z;` lần lượt in `1`, `2`, `6` liền nhau thành `126`."
-      ],
-      "takeaway": "Toán tử `+` có độ ưu tiên cao hơn `+=`, và `operator+` không làm thay đổi giá trị của toán hạng gốc `obj_x`, `obj_y`.",
-      "verdict": "Đáp án đúng là `126` vì `obj_x = 1`, `obj_y = 2`, và `obj_z = 3 + (1 + 2) = 6`.",
-      "whyOthersWrong": [
-        "`Compile Error` sai vì `operator+` trả về `const Exam` (rvalue) hoàn toàn truyền được vào tham số `const Exam&` của `operator+=`.",
-        "`123` sai vì bỏ qua phép cộng dồn `obj_z += obj_x + obj_y`."
-      ]
-    },
-    "highlightLines": [
-      36,
-      37,
-      38
-    ],
-    "options": [
-      "Compile Error",
-      "126",
-      "123",
-      "Another Answer"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "126. Vi mac dinh la 1, obj_y la 2, obj_z la 3. Sau do obj_x+obj_y = 3 -> cong cho obj_z la 3. Vay dap an se ra la 6",
-    "sourceId": "c1-p071",
-    "sourceOrder": 50,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "friend-access"
-    ],
-    "type": "code-output",
-    "id": "c1-048",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "126",
       "verified": true
     }
   },
@@ -2705,55 +2373,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\nclass Complex\n{\n    double R;\n    double I;\npublic:\n    Complex(double = 0.0, double = 0.0);\n    ~Complex();\n    double Func();\n    operator double();\nprivate:\n    double getFunc();\n};\nComplex::Complex(double R, double I)\n    : R(R), I(I)\n{\n}\nComplex::~Complex()\n{\n}\ndouble Complex::Func()\n{\n    return getFunc();\n}\nComplex::operator double()\n{\n    return getFunc();\n}\ndouble Complex::getFunc()\n{\n    return sqrt(this->R * this->R + this->I * this->I);\n}\nint main()\n{\n    Complex obj(3.0, 4.0);\n    cout << obj.Func() << obj;\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Complex obj(3.0, 4.0) khởi tạo R = 3.0, I = 4.0. getFunc() tính căn bậc hai của 3^2 + 4^2 = 5.0 (trên trình biên dịch GCC/MinGW, <iostream> kéo theo <cmath> nên sqrt biên dịch được).",
-        "2. obj.Func() gọi getFunc() trả về kiểu double giá trị 5.0.",
-        "3. cout << obj kích hoạt toán tử chuyển kiểu ngầm định Complex::operator double(), cũng gọi getFunc() và trả về 5.0.",
-        "4. Mặc định cout không bật std::fixed hay std::showpoint nên số thực 5.0 được in gọn là 5. Hai lần in nối tiếp tạo ra 55."
-      ],
-      "takeaway": "Hàm chuyển kiểu operator double() giúp đối tượng lớp tự động chuyển sang double khi truyền vào cout; cout mặc định ẩn phần thập phân .0 nếu giá trị là số nguyên.",
-      "verdict": "Đáp án đúng là 55 vì cả obj.Func() và phép chuyển kiểu ngầm định operator double() của obj đều trả về 5.0, được cout in mặc định là 5.",
-      "whyOthersWrong": [
-        "5.05.0: Nhầm định dạng xuất của cout — khi không có fixed hoặc showpoint, cout in 5.0 thành 5 chứ không in 5.0.",
-        "5: Bỏ sót giá trị từ obj (hoặc obj.Func()).",
-        "Compile Error: Trong chuẩn C++ thuần túy cần #include <cmath> cho sqrt, nhưng trong môi trường GCC/Dev-C++ của đề thi thì <iostream> đã bao gồm gián tiếp nên chương trình vẫn chạy ra kết quả."
-      ]
-    },
-    "highlightLines": [
-      12,
-      29,
-      33,
-      38
-    ],
-    "options": [
-      "55",
-      "5.05.0",
-      "5",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "5.05.0",
-    "sourceId": "c1-p081",
-    "sourceOrder": 59,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c1-057",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "55",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    static int count;\npublic:\n    ~Exam();\n    void setCount(int count);\n    void printCount();\n};\nExam::~Exam()\n{\n}\nvoid Exam::setCount(int count)\n{\n    Exam::count = count;\n}\nvoid Exam::printCount()\n{\n    cout << Exam::count;\n}\nint main()\n{\n    Exam obj = Exam();\n    obj.setCount(5);\n    obj.printCount();\n    return 0;\n}",
     "correctIndex": 0,
     "difficulty": 2,
@@ -2802,54 +2421,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int = 1);\n    int operator,(int);\n};\nBase::Base(int x) : x(x)\n{ }\nint Base::operator,(int x)\n{\n    return x;\n}\nint main()\n{\n    Base obj;\n    int x = 2;\n    cout << (obj, x);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "`Base obj;` gọi hàm dựng mặc định `Base(int = 1)`, gán `obj.x = 1`.",
-        "Biểu thức `(obj, x)` gọi toán tử dấu phẩy được nạp chồng thành viên `obj.operator,(x)` với đối số `x = 2`.",
-        "Hàm `Base::operator,(int x)` trả về giá trị tham số `x` (tức `2`), nên `cout << (obj, x)` in ra `2`."
-      ],
-      "takeaway": "Toán tử dấu phẩy `,` có thể nạp chồng trong C++ và khi gọi `(obj, x)` sẽ thực thi `obj.operator,(x)`.",
-      "verdict": "Đáp án đúng là 2 vì `(obj, x)` gọi `Base::operator,(int)` với tham số `x = 2` và trả về `2`.",
-      "whyOthersWrong": [
-        "`1` là giá trị `obj.x`, nhưng `operator,` trả về tham số `x` chứ không phải `this->x`.",
-        "`Compile Error` sai vì `operator,` là toán tử hợp lệ để nạp chồng dưới dạng hàm thành viên."
-      ]
-    },
-    "highlightLines": [
-      12,
-      14,
-      20
-    ],
-    "options": [
-      "2",
-      "Another Answer",
-      "Garbage value",
-      "1",
-      "Compile Error",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "2",
-    "sourceId": "c1-p088",
-    "sourceOrder": 63,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c1-059",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "2",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "class Exam\n{\n    int prop;\npublic:\n    void print();\n    friend void show();\n    bool compare();\n    friend bool lost();\n};",
     "correctIndex": 3,
     "difficulty": 1,
@@ -2893,54 +2464,6 @@
     "compilerCheck": {
       "status": "compile-error",
       "output": "collect2.exe: error: ld returned 1 exit status",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nclass Exam\n{\n    char arr1[50];\n    char arr2[50];\npublic:\n    Exam(char*);\n    int Func();\n};\nExam::Exam(char* s)\n{\n    strcpy_s(this->arr1, s);\n}\nint Exam::Func()\n{\n    int i = 0, j = 0;\n    while (*(this->arr1 + i))\n        if (*(this->arr1 + i++) == ' ')\n            *(this->arr2 + j++) = *(this->arr1 + i);\n    *(this->arr2 + j) = 0;\n    return strlen(this->arr2);\n}\nint main()\n{\n    char arr[] = \"Khoa CNTT DHBK-DHDN!\";\n    Exam obj(arr);\n    cout << obj.Func();\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "`Exam obj(arr)` sao chép chuỗi `\"Khoa CNTT DHBK-DHDN!\"` vào `arr1`. Chuỗi này có đúng 2 ký tự khoảng trắng `' '`.",
-        "Trong `Func()`, mỗi lần gặp `arr1[i] == ' '`, biến `i` tăng lên 1 (do `i++`) rồi ký tự đứng ngay sau khoảng trắng (`'C'` và `'D'`) được gán vào `arr2[j++]`.",
-        "Kết thúc vòng lặp, `arr2` chứa `\"CD\"` và được kết thúc bằng ký tự null `0`, nên `strlen(this->arr2)` trả về `2`."
-      ],
-      "takeaway": "Mỗi khoảng trắng trong `arr1` làm `j` tăng thêm 1, nên độ dài `arr2` bằng đúng số khoảng trắng (trừ trường hợp kết thúc chuỗi ngay sau khoảng trắng).",
-      "verdict": "Chương trình in ra `2` vì chuỗi có 2 khoảng trắng nên `arr2` lưu 2 ký tự `'C'` và `'D'`.",
-      "whyOthersWrong": [
-        "`1` sai vì chuỗi `\"Khoa CNTT DHBK-DHDN!\"` có 2 dấu cách chứ không phải 1.",
-        "`24` sai vì không đếm tổng số ký tự của chuỗi gốc (chuỗi gốc chỉ dài 20 ký tự).",
-        "`Runtime Error` sai vì `arr1`, `arr2` có kích thước 50, đủ chứa chuỗi và `arr2` được gán ký tự kết thúc chuỗi `0`."
-      ]
-    },
-    "highlightLines": [
-      19,
-      20,
-      21,
-      23
-    ],
-    "options": [
-      "Runtime Error",
-      "24",
-      "1",
-      "2"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?\nBiết: strlen(array) trả về số phần tử của mảng, strcpy_s(x, y) copy chuỗi ký tự y sang x",
-    "rawNote": "→ 2. vì hàm Func đếm số khoảng trống",
-    "sourceId": "c1-p090",
-    "sourceOrder": 65,
-    "synthesizedOptions": true,
-    "topics": [
-      "pointer-memory",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c1-061",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_61.cpp:14:5: error: 'strcpy_s' was not declared in this scope\nD:\\OOP Final\\.staging\\c1\\bin\\q_61.cpp:23:12: error: 'strlen' was not declared in this scope\nD:\\OOP Final\\.staging\\c1\\bin\\q_61.cpp:2:1: note: 'strlen' is defined in header '<cstring>'; this is probably fixable by adding '#include <cstring>'",
       "verified": true
     }
   },
@@ -3119,153 +2642,6 @@
     "compilerCheck": {
       "status": "compile-error",
       "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_65.cpp:2:1: error: expected unqualified-id before '{' token\nD:\\OOP Final\\.staging\\c1\\bin\\q_65.cpp:5:1: error: 'Complex' does not name a type\nD:\\OOP Final\\.staging\\c1\\bin\\q_65.cpp:9:1: error: 'ostream' does not name a type\nD:\\OOP Final\\.staging\\c1\\bin\\q_65.cpp:16:5: error: 'Complex' was not declared in this scope",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include \"iostream\"\nusing namespace std;\nclass Complex\n{\n    double R, I;\npublic:\n    Complex(double, double);\n    friend Complex operator+(Complex, Complex);\n    friend ostream& operator<<(ostream &, Complex);\n};\nComplex::Complex(double R, double I) : R(R), I(I)\n{ }\nComplex operator+(Complex obj1, Complex obj2)\n{\n    return Complex(obj1.R + obj2.R, obj1.I + obj2.I);\n}\nostream & operator<<(ostream &o, Complex obj)\n{\n    o << obj.R << \",\" << obj.I;\n    return o;\n}\nint main()\n{\n    Complex obj1(3, 4);\n    Complex obj2 = obj1 + 5;\n    cout << obj2;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Trong biểu thức `obj1 + 5`, toán hạng trái là `Complex` và toán hạng phải là `int` (`5`).",
-        "Lớp `Complex` chỉ có hàm dựng `Complex(double, double)` gồm 2 tham số bắt buộc (không có tham số mặc định cho tham số thứ hai), nên trình biên dịch không thể chuyển đổi ngầm định `5` thành đối tượng `Complex`.",
-        "Không có hàm `operator+` phù hợp cho `(Complex, int)`, dẫn đến lỗi biên dịch."
-      ],
-      "takeaway": "Ép kiểu ngầm định từ số sang lớp chỉ xảy ra khi lớp có hàm dựng chuyển đổi gọi được với 1 đối số (không `explicit`).",
-      "verdict": "Lỗi biên dịch (Compile Error) do không thể chuyển đổi ngầm định `5` sang `Complex` để khớp `operator+(Complex, Complex)`.",
-      "whyOthersWrong": [
-        "`8,4` sai vì `Complex(double, double)` thiếu giá trị mặc định cho tham số thứ 2 nên `5` không thể biến thành `Complex(5, 0)`.",
-        "`Runtime Error` sai vì lỗi không khớp toán tử xảy ra ngay ở giai đoạn biên dịch."
-      ]
-    },
-    "highlightLines": [
-      7,
-      8,
-      25
-    ],
-    "options": [
-      "Compile Error",
-      "8,4",
-      "8,9",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Compile. Vi no cho cong 2 so phuc, khong cho cong giua 1 obj voi 1 so nguyen, trùng",
-    "sourceId": "c1-p096",
-    "sourceOrder": 70,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "constructor-destructor",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c1-066",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_66.cpp:25:25: error: no match for 'operator+' (operand types are 'Complex' and 'int')\nD:\\OOP Final\\.staging\\c1\\bin\\q_66.cpp:25:25: note: there are 15 candidates\nC:/msys64/ucrt64/include/c++/15.2.0/bits/stl_iterator.h:629:5: note: candidate 1: 'template<class _Iterator> constexpr std::reverse_iterator<_Iterator> std::operator+(typename reverse_iterator<_Iterator>::difference_type, const reverse_iterator<_Iterator>&)'\nC:/msys64/ucrt64/include/c++/15.2.0/bits/stl_i...",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "// 1) Hàm Func1:\nint Func1(int x, int y);\nvoid Func1(int x, int y);\n\n// 2) Hàm Func2:\nint Func2(int x, int y);\nstatic int Func2(int x, int y);\n\n// 3) Hàm Func3:\nint Func3(int *ptr, int n);\nint Func3(int ptr[], int n);\n\n// 4) Hàm Func4:\nint Func4(int x, int y);\nint Func4(int x, int y = 10);",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1) `Func1`: cùng danh sách tham số `(int, int)`, chỉ khác kiểu trả về (`int` vs `void`) — C++ không cho phép overload chỉ dựa trên kiểu trả về (lỗi biên dịch).",
-        "2) `Func2`: cùng danh sách tham số `(int, int)`, chỉ khác từ khóa `static` — `static` không nằm trong chữ ký (signature) của hàm nên không tạo overload (lỗi khai báo lại khác linkage).",
-        "3) `Func3`: tham số mảng `int ptr[]` tự động suy biến thành con trỏ `int *ptr`, nên hai khai báo hoàn toàn trùng chữ ký `(int*, int)` (chỉ là khai báo lại cùng một hàm, không phải overload).",
-        "4) `Func4`: giá trị mặc định `y = 10` không thuộc chữ ký hàm; đây chỉ là khai báo lại cùng một hàm để bổ sung tham số mặc định, không phải nạp chồng hàm."
-      ],
-      "takeaway": "Nạp chồng hàm (function overloading) bắt buộc phải khác nhau về số lượng hoặc kiểu danh sách tham số; kiểu trả về, từ khóa static, mảng/con trỏ tương đương (`T[]` vs `T*`) và tham số mặc định đều không tạo ra overload.",
-      "verdict": "Đáp án đúng là C (`All of the above`) vì cả 4 cặp hàm đều không phải đa năng hóa hàm (overload) hợp lệ trong C++.",
-      "whyOthersWrong": [
-        "`All except 1` / `All except 2` / `All except 2 and 4`: sai vì cặp 1, 2, 3, 4 đều có cùng danh sách tham số sau khi chuẩn hóa kiểu nên không có cặp nào là overload."
-      ]
-    },
-    "highlightLines": [
-      2,
-      3,
-      6,
-      7,
-      10,
-      11,
-      14,
-      15
-    ],
-    "options": [
-      "All except 1",
-      "All except 2 and 4",
-      "All of the above",
-      "Another Answer",
-      "All except 2"
-    ],
-    "prompt": "Cho 4 cặp hàm sau, hỏi cặp hàm nào không phải là đa năng hóa hàm (overload)?",
-    "rawNote": "1,4,2,3 -> C\nt nghĩ là C chứ,4 cái trên có thằng nào hợp lệ đâu=>ae nên xem lại câu này,...",
-    "sourceId": "c1-p097",
-    "sourceOrder": 71,
-    "synthesizedOptions": false,
-    "topics": [
-      "compile-error",
-      "namespace-scope"
-    ],
-    "type": "theory",
-    "id": "c1-067",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_67.cpp:3:6: error: ambiguating new declaration of 'void Func1(int, int)'\nD:\\OOP Final\\.staging\\c1\\bin\\q_67.cpp:2:5: note: old declaration 'int Func1(int, int)'\nD:\\OOP Final\\.staging\\c1\\bin\\q_67.cpp:7:12: error: 'int Func2(int, int)' was declared 'extern' and later 'static' [-fpermissive]\nD:\\OOP Final\\.staging\\c1\\bin\\q_67.cpp:6:5: note: previous declaration of 'int Func2(int, int)'",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    int* ptr;\n    int size;\npublic:\n    Exam(int);\n    ~Exam();\n    int& operator[](const int&);\n};\nint& Exam::operator[](const int& index)\n{\n    return *(this->ptr + index);\n}\nExam::Exam(int size)\n{\n    this->ptr = new int[size];\n    size = size;\n}\nExam::~Exam()\n{\n    delete[] this->ptr;\n}\nint main()\n{\n    Exam obj(5);\n    obj[0] = 25;\n    obj[1] = 20;\n    obj[2] = 15;\n    obj[3] = 10;\n    obj[4] = 5;\n    for (int i = 0; i < 5; ++i)\n        cout << obj[i];\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1) `Exam obj(5);` cấp phát động mảng 5 phần tử `int` cho `this->ptr` (câu lệnh `size = size;` chỉ tự gán tham số nên `this->size` chưa khởi tạo, nhưng không ảnh hưởng vì `this->size` không được dùng).",
-        "2) Toán tử `operator[]` trả về tham chiếu `int&` tới phần tử `*(this->ptr + index)`, cho phép gán trực tiếp ở vế trái như `obj[0] = 25;`.",
-        "3) Các phần tử từ `0` đến `4` lần lượt nhận giá trị `25, 20, 15, 10, 5`, rồi vòng lặp `for` in liên tiếp không dấu cách thành `252015105`."
-      ],
-      "takeaway": "Muốn dùng toán tử `[]` ở cả vế trái phép gán (`obj[i] = val`), `operator[]` phải trả về tham chiếu (`T&`) thay vì giá trị (`T`).",
-      "verdict": "Đáp án đúng là `252015105` nhờ toán tử `operator[]` trả về tham chiếu `int&` cho phép ghi và đọc từng phần tử mảng động.",
-      "whyOthersWrong": [
-        "`Compile Error`: sai vì mọi cú pháp cấp phát động, nạp chồng `operator[]` và truy cập phần tử đều hợp lệ.",
-        "`510152025`: sai vì vòng lặp duyệt tăng dần `i` từ `0` đến `4`, không in ngược."
-      ]
-    },
-    "highlightLines": [
-      12,
-      14,
-      33,
-      34
-    ],
-    "options": [
-      "252015105",
-      "510152025",
-      "Compile Error",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "25 20 15 10 5",
-    "sourceId": "c1-p099",
-    "sourceOrder": 72,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "pointer-memory",
-      "constructor-destructor"
-    ],
-    "type": "code-output",
-    "id": "c1-068",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "252015105",
       "verified": true
     }
   },
@@ -3548,53 +2924,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int = 1);\n    int operator,(int);\n};\nBase::Base(int x) : x(x)\n{ }\nint Base::operator,(int x)\n{\n    return x;\n}\nint main()\n{\n    Base obj;\n    int x = 2;\n    cout << (obj, x);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1) `Base obj;` khởi tạo `obj` với giá trị mặc định `this->x = 1`, còn biến cục bộ trong `main` là `x = 2`.",
-        "2) Biểu thức `(obj, x)` gọi hàm nạp chồng toán tử dấu phẩy `obj.operator,(x)` với đối số truyền vào là `2`.",
-        "3) Trong thân `Base::operator,(int x)`, tham số `x` che khuất thuộc tính `this->x` nên `return x;` trả về `2`, và `cout` in ra `2`."
-      ],
-      "takeaway": "Toán tử dấu phẩy `,` có thể nạp chồng trong C++ như một hàm thành viên hoặc hàm toàn cục, và tham số cùng tên sẽ che khuất thuộc tính của lớp nếu không dùng `this->`.",
-      "verdict": "Đáp án đúng là C (`2`) vì `(obj, x)` gọi `Base::operator,(int)` và hàm này trả về đúng tham số `x = 2`.",
-      "whyOthersWrong": [
-        "`1`: sai vì `1` là giá trị của `this->x`, còn lệnh `return x;` trả về tham số `x` đang che khuất `this->x`.",
-        "`Compile Error`: sai vì `,` là toán tử hợp lệ có thể nạp chồng trong C++."
-      ]
-    },
-    "highlightLines": [
-      12,
-      14,
-      20
-    ],
-    "options": [
-      "1",
-      "Garbage value",
-      "2",
-      "Runtime Error",
-      "Compile Error",
-      "Another Answer"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "2, trùng câu trên",
-    "sourceId": "c1-p106",
-    "sourceOrder": 79,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading"
-    ],
-    "type": "code-output",
-    "id": "c1-075",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "2",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": null,
     "correctIndex": 3,
     "difficulty": 1,
@@ -3765,54 +3094,6 @@
     "compilerCheck": {
       "status": "timeout",
       "output": "Execution timed out (2s)",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    int prop_x, prop_y;\n    public:\n        Exam();\n        Exam(int, int);\n        ~Exam();\n        Exam operator+(const Exam&);\n        friend ostream& operator<<(ostream&, const Exam&);\n};\nExam::Exam()\n{\n}\nExam::Exam(int prop_x, int prop_y)\n    : prop_x(prop_x), prop_y(prop_y)\n{\n}\nExam::~Exam()\n{\n}\nExam Exam::operator+(const Exam& obj)\n{\n    return Exam(this->prop_x + obj.prop_x, this->prop_y + obj.prop_y);\n}\nostream& operator<<(ostream& o, const Exam& obj)\n{\n    o << obj.prop_x << obj.prop_y;\n    return o;\n}\nint main()\n{\n    Exam obj_x(4, 1);\n    Exam obj_y(3, 2);\n    Exam obj_z = obj_x + obj_y;\n    cout << obj_z.prop_x << obj_z.prop_y;\n    return 0;\n}",
-    "correctIndex": 5,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Trong class Exam, prop_x và prop_y được khai báo trước từ khóa public: nên mặc định có phạm vi truy cập private.",
-        "Dù lớp đã nạp chồng hàm bạn operator<<, hàm main() lại truy cập trực tiếp obj_z.prop_x và obj_z.prop_y thay vì viết cout << obj_z;.",
-        "Truy cập thành viên private từ bên ngoài lớp (hàm main) khiến trình biên dịch báo lỗi Compile Error."
-      ],
-      "takeaway": "Thành viên khai báo trong class không ghi access specifier mặc định là private và không thể truy cập trực tiếp từ ngoài lớp.",
-      "verdict": "Đáp án là Compile Error vì main() truy cập trực tiếp hai thuộc tính private là prop_x và prop_y của obj_z.",
-      "whyOthersWrong": [
-        "73 hoặc 37: chỉ in ra được nếu gọi cout << obj_z; (qua friend operator<<) hoặc nếu prop_x, prop_y là public.",
-        "Runtime Error: lỗi truy cập private được phát hiện ngay ở giai đoạn biên dịch."
-      ]
-    },
-    "highlightLines": [
-      5,
-      37
-    ],
-    "options": [
-      "Runtime Error",
-      "37",
-      "73",
-      "55",
-      "Another Answer",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Compile vi prop_x, prop_y la private khong the truy cap vao duoc",
-    "sourceId": "c1-p113",
-    "sourceOrder": 84,
-    "synthesizedOptions": false,
-    "topics": [
-      "class-object",
-      "friend-access",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c1-080",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_80.cpp:37:19: error: 'int Exam::prop_x' is private within this context\nD:\\OOP Final\\.staging\\c1\\bin\\q_80.cpp:5:9: note: declared private here\nD:\\OOP Final\\.staging\\c1\\bin\\q_80.cpp:37:35: error: 'int Exam::prop_y' is private within this context\nD:\\OOP Final\\.staging\\c1\\bin\\q_80.cpp:5:17: note: declared private here",
       "verified": true
     }
   },
@@ -4112,60 +3393,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int = 0);\n    ~Base();\n};\nBase::Base(int x)\n{\n    this->x = x;\n}\nBase::~Base()\n{\n    cout << this->x;\n}\nvoid Func(const Base& obj)\n{\n    Base *ptr = new Base(3);\n    delete ptr;\n}\nint main()\n{\n    Base obj(4);\n    Func(obj);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 5,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `Base obj(4);` khởi tạo `obj` trên stack với `x = 4`.",
-        "2. `Func(obj);` truyền `obj` theo tham chiếu hằng (`const Base&`), nên không tạo bản sao và không gọi destructor của `obj` khi `Func` kết thúc.",
-        "3. Trong `Func`, `new Base(3)` tạo đối tượng trên heap với `x = 3`, ngay sau đó `delete ptr;` gọi `~Base()` và in ra `3`.",
-        "4. Khi `main()` kết thúc, `obj` bị hủy, gọi `~Base()` và in ra `4`. Kết quả là `34`."
-      ],
-      "takeaway": "Truyền đối tượng bằng tham chiếu (`const T&`) không tạo bản sao tạm và không gọi destructor khi hàm kết thúc; đối tượng cấp phát bằng `new` bị hủy ngay tại `delete`.",
-      "verdict": "Đáp án đúng là 34 vì đối tượng cấp phát động trong `Func` bị hủy trước khi `obj` trong `main` bị hủy khi thoát hàm.",
-      "whyOthersWrong": [
-        "`344` / `334`: Nhầm lẫn rằng `Func` nhận tham trị (tạo thêm bản sao) hoặc `delete ptr` gọi destructor hai lần.",
-        "`034`: Nhầm rằng có thêm đối tượng mặc định `Base()` được khởi tạo với `x = 0`.",
-        "`Compile Error`: Chương trình hoàn toàn hợp lệ về cú pháp C++."
-      ]
-    },
-    "highlightLines": [
-      16,
-      20,
-      21,
-      25,
-      26
-    ],
-    "options": [
-      "Compile Error",
-      "344",
-      "Another Answer",
-      "334",
-      "Runtime Error",
-      "34",
-      "034"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "34 Tao truoc huy sau, tao sau huy truoc, trùng câu trên",
-    "sourceId": "c1-p120",
-    "sourceOrder": 91,
-    "synthesizedOptions": false,
-    "topics": [
-      "constructor-destructor",
-      "pointer-memory",
-      "reference-parameter"
-    ],
-    "type": "code-output",
-    "id": "c1-087",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "34",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int);\n    const Base operator+(const Base&) const;\n    Base& operator+=(const Base&);\n    friend ostream& operator<<(ostream&, const Base&);\n};\nBase::Base(int x) : x(x)\n{ }\nconst Base Base::operator+(const Base& obj) const\n{\n    return Base(this->x + obj.x);\n}\nBase& Base::operator+=(const Base& obj)\n{\n    this->x += obj.x;\n    return *this;\n}\nostream& operator<<(ostream& o, const Base& obj)\n{\n    o << obj.x;\n    return o;\n}\nint main()\n{\n    int x = 1, y = 2, z = 3;\n    z += x + y;\n    Base obj1(x), obj2(y), obj3(z);\n    obj3 += obj1 + obj2;\n    cout << obj1 << obj2 << obj3;\n    system(\"pause\");\n    return 0;\n}",
     "correctIndex": 0,
     "difficulty": 2,
@@ -4211,102 +3438,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "129",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int = 1);\n    friend void operator<<(ostream &, Base);\n};\nBase::Base(int x) : x(x)\n{ }\nvoid operator<<(ostream &o, Base obj)\n{\n    o << obj.x;\n}\nint main()\n{\n    Base obj1(2), obj2;\n    cout << obj1 << obj2;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 5,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Hàm `operator<<` được khai báo kiểu trả về là `void` thay vì `ostream&`.",
-        "2. Biểu thức `cout << obj1 << obj2;` được phân tích thành `(cout << obj1) << obj2;`.",
-        "3. Kết quả của `cout << obj1` là `void`, do đó `void << obj2` không hợp lệ và gây lỗi biên dịch."
-      ],
-      "takeaway": "Toán tử `operator<<` muốn xuất nối tiếp nhiều đối tượng (`cout << a << b`) bắt buộc phải trả về `ostream&`.",
-      "verdict": "Đáp án đúng là Compile Error vì `operator<<` trả về `void` nên không thể nối chuỗi `<< obj2`.",
-      "whyOthersWrong": [
-        "`21` / `22`: Chỉ có thể in ra nếu `operator<<` trả về `ostream&` hoặc tách thành hai lệnh `cout << obj1; cout << obj2;`.",
-        "`Runtime Error`: Lỗi xảy ra ngay ở bước kiểm tra kiểu lúc biên dịch, chương trình không chạy."
-      ]
-    },
-    "highlightLines": [
-      8,
-      12,
-      19
-    ],
-    "options": [
-      "Runtime Error",
-      "22",
-      "21",
-      "11",
-      "Another Answer",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Compiler vi không được << 2 obj lien tiefp",
-    "sourceId": "c1-p122",
-    "sourceOrder": 93,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading",
-      "friend-access",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c1-089",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_89.cpp:19:18: error: no match for 'operator<<' (operand types are 'void' and 'Base')\nD:\\OOP Final\\.staging\\c1\\bin\\q_89.cpp:19:18: note: there are 16 candidates\nD:\\OOP Final\\.staging\\c1\\bin\\q_89.cpp:12:6: note: candidate 1: 'void operator<<(std::ostream&, Base)'\nD:\\OOP Final\\.staging\\c1\\bin\\q_89.cpp:12:26: note: no known conversion for argument 1 from 'void' to 'std::ostream&' {aka 'std::basic_ostream<char>&'}",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    int prop;\npublic:\n    Exam();\n    Exam(int);\n    Exam(const Exam&);\n    ostream& operator<<(ostream&, const Exam);\n};\nExam::Exam()\n{\n\n}\nExam::Exam(int prop)\n    : prop(prop)\n{\n\n}\nExam::Exam(const Exam& obj)\n{\n    this->prop = obj.prop;\n}\nostream& operator<<(ostream& o, const Exam obj)\n{\n    o << obj.prop;\n    return o;\n}\nint main()\n{\n    Exam obj1(1);\n    Exam obj2 = obj1;\n    cout << obj2;\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Trong lớp `Exam`, dòng `ostream& operator<<(ostream&, const Exam);` thiếu từ khóa `friend` nên trình biên dịch hiểu đây là hàm thành viên của `Exam`.",
-        "2. Hàm thành viên nạp chồng toán tử hai ngôi `<<` chỉ được nhận tối đa 1 tham số tường minh (tham số thứ nhất ngầm định là `this`), khai báo 2 tham số sẽ gây lỗi biên dịch ngay tại khai báo lớp.",
-        "3. Ngoài ra, hàm tự do `operator<<(ostream&, const Exam)` ở ngoài lớp không phải là `friend` nên cũng không thể truy cập thành viên private `obj.prop`."
-      ],
-      "takeaway": "Nạp chồng `operator<<` với `ostream&` ở vế trái phải là hàm tự do (thường khai báo `friend` trong lớp), không thể là hàm thành viên nhận 2 tham số.",
-      "verdict": "Đáp án đúng là Compile Error vì thiếu từ khóa `friend` khiến `operator<<` thành hàm thành viên 2 tham số không hợp lệ và không truy cập được `prop`.",
-      "whyOthersWrong": [
-        "`1`: Chương trình không thể biên dịch do lỗi khai báo toán tử trong lớp và lỗi quyền truy cập `private`.",
-        "`Runtime Error`: Lỗi được phát hiện ở giai đoạn biên dịch."
-      ]
-    },
-    "highlightLines": [
-      10,
-      25,
-      27
-    ],
-    "options": [
-      "Compile Error",
-      "Another Answer",
-      "1",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Compile vi trong ham thanh vien ostream chi nhan 1 tham so",
-    "sourceId": "c1-p123",
-    "sourceOrder": 94,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "friend-access",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c1-090",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_90.cpp:10:14: error: 'std::ostream& Exam::operator<<(std::ostream&, Exam)' must have exactly one argument\nD:\\OOP Final\\.staging\\c1\\bin\\q_90.cpp:27:14: error: 'int Exam::prop' is private within this context\nD:\\OOP Final\\.staging\\c1\\bin\\q_90.cpp:5:9: note: declared private here",
       "verified": true
     }
   },
@@ -4402,54 +3533,6 @@
     "compilerCheck": {
       "status": "compile-error",
       "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_92.cpp:11:1: error: 'explicit' outside class declaration\nD:\\OOP Final\\.staging\\c1\\bin\\q_92.cpp:26:17: error: conversion from 'int' to non-scalar type 'Exam' requested",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int = 1);\n    friend void operator<<(ostream &, Base&);\n};\nBase::Base(int x) : x(x)\n{ }\nvoid operator<<(ostream &o, Base& obj)\n{\n    o << obj.x;\n}\nint main()\n{\n    Base obj(2);\n    cout << obj;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 5,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. `Base obj(2);` khởi tạo `obj` với `x = 2` (ghi đè giá trị mặc định `1`).",
-        "2. `cout << obj;` gọi hàm bạn `operator<<(cout, obj)`. Vì không nối chuỗi `<<` thêm phía sau, việc hàm trả về `void` không gây lỗi.",
-        "3. Hàm thực thi `o << obj.x;` và in ra `2`."
-      ],
-      "takeaway": "Toán tử `operator<<` trả về `void` vẫn biên dịch và chạy đúng nếu chỉ gọi đơn lẻ `cout << obj;` (không nối chuỗi).",
-      "verdict": "Đáp án đúng là 2 vì `obj` được khởi tạo với `x = 2` và `cout << obj;` không nối chuỗi nên `void` không gây lỗi.",
-      "whyOthersWrong": [
-        "`1`: `1` là tham số mặc định của constructor, chỉ dùng khi gọi `Base obj;`.",
-        "`Compile Error`: Chỉ lỗi khi nối chuỗi như `cout << obj1 << obj2;`, còn lệnh đơn `cout << obj;` vẫn hợp lệ."
-      ]
-    },
-    "highlightLines": [
-      14,
-      18,
-      19
-    ],
-    "options": [
-      "Another Answer",
-      "Runtime Error",
-      "Garbage value",
-      "Compile Error",
-      "1",
-      "2"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "2",
-    "sourceId": "c1-p126",
-    "sourceOrder": 97,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading",
-      "friend-access"
-    ],
-    "type": "code-output",
-    "id": "c1-093",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "2",
       "verified": true
     }
   },
@@ -4696,136 +3779,6 @@
   },
   {
     "chapter": "C1",
-    "code": null,
-    "correctIndex": 2,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. C++ quy định 5 toán tử không thể đa năng hóa gồm: :: (phạm vi), . (truy cập thành viên), .* (con trỏ tới thành viên), ?: (điều kiện 3 ngôi) và sizeof.",
-        "2. Đáp án C liệt kê đúng bộ 4 toán tử ::, ., .*, ?: nằm trong danh sách cấm nạp chồng."
-      ],
-      "takeaway": "Ghi nhớ 5 toán tử không thể nạp chồng trong C++: ::, ., .*, ?: và sizeof.",
-      "verdict": "Đáp án đúng là ::, ., .*, ?: vì đây đều là các toán tử không thể đa năng hóa trong C++.",
-      "whyOthersWrong": [
-        ">>, <<, *, +=, ->, new, delete đều là các toán tử có thể đa năng hóa trong C++, nên A, B và E sai."
-      ]
-    },
-    "highlightLines": [],
-    "options": [
-      ">>, <<, ?, *, sizeof()",
-      "+=, ? , ::, >>",
-      "::, ., .*, ?:",
-      "Another Answer",
-      "::, ->, *, new, delete"
-    ],
-    "prompt": "Những toán tử nào không thể đa năng hóa trong C++?",
-    "rawNote": "C",
-    "sourceId": "c1-p132",
-    "sourceOrder": 103,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading"
-    ],
-    "type": "theory",
-    "id": "c1-099"
-  },
-  {
-    "chapter": "C1",
-    "code": "#include<iostream>\nusing namespace std;\nclass Base\n{\n    public:\n        Base(Base&);\n        Base();\n};\nBase::Base(Base &obj)\n{ }\nBase::Base()\n{ }\nBase Func()\n{\n    cout << \"CNTT\";\n    Base obj;\n    return obj;\n}\nint main()\n{\n    Base obj1;\n    Base obj2 = Func();\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 3,
-    "explanation": {
-      "steps": [
-        "Hàm dựng sao chép được khai báo `Base(Base &obj)` (tham chiếu non-const).",
-        "Trong hàm `main()`, `Base obj2 = Func();` khởi tạo `obj2` từ giá trị tạm (rvalue) do `Func()` trả về.",
-        "Theo chuẩn C++11/C++14 mà đề thi áp dụng, tham chiếu non-const `Base&` không thể bind với rvalue tạm thời -> lỗi biên dịch (`Compile Error`).",
-        "Lưu ý mở rộng: từ chuẩn C++17 trở lên, cơ chế Guaranteed Copy Elision bỏ qua bước gọi copy constructor ở đây nên `g++ -std=c++17` có thể biên dịch và in `CNTT`."
-      ],
-      "takeaway": "Luôn viết hàm dựng sao chép dạng Base(const Base&) để tránh lỗi không bind được rvalue.",
-      "verdict": "Đáp án đúng là Compile Error vì Base(Base&) không có const nên không bind được với đối tượng tạm do Func() trả về.",
-      "whyOthersWrong": [
-        "CNTT và Empty Output sai vì code không biên dịch thành công để thực thi.",
-        "Runtime Error sai vì trình biên dịch bắt lỗi ngay ở bước kiểm tra kiểu lúc biên dịch."
-      ]
-    },
-    "highlightLines": [
-      6,
-      22
-    ],
-    "options": [
-      "CNTT",
-      "Compile Error",
-      "Another Answer",
-      "Empty Output",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "compile Error chớ, trong hàm dựng sao chép k có const,chỉ biết là vậy chứ bản chất sâu xa thì k hiểu cho lắm ,...",
-    "sourceId": "c1-p133",
-    "sourceOrder": 104,
-    "synthesizedOptions": false,
-    "topics": [
-      "constructor-destructor",
-      "reference-parameter",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c1-100",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "CNTT",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    int prop_x, prop_y;\n    public:\n        Exam();\n        Exam(int, int);\n        Exam operator()(int, int, int);\n        friend ostream& operator<<(ostream&, const Exam&);\n};\nExam::Exam()\n{\n    this->prop_x = this->prop_y = 0;\n}\nExam::Exam(int prop_x, int prop_y)\n    : prop_x(prop_x), prop_y(prop_y)\n{\n\n}\nExam Exam::operator()(int prop_x, int prop_y, int var_x)\n{\n    return Exam(prop_x + var_x + 10, prop_y + var_x + 100);\n}\nostream& operator<<(ostream& o, const Exam& obj)\n{\n    o << obj.prop_x << obj.prop_y;\n    return o;\n}\nint main()\n{\n    Exam obj_x(11, 10), obj_y;\n    cout << obj_x;\n    obj_y = obj_x(10, 10, 10);\n    cout << obj_y;\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Exam obj_x(11, 10), obj_y; khởi tạo obj_x với (11, 10), lệnh cout << obj_x; in ra 1110.",
-        "2. obj_y = obj_x(10, 10, 10); gọi operator()(10, 10, 10), trả về Exam(10 + 10 + 10, 10 + 10 + 100) = Exam(30, 120) và gán cho obj_y.",
-        "3. cout << obj_y; in tiếp prop_x và prop_y là 30120, ghép lại thành 111030120."
-      ],
-      "takeaway": "Toán tử gọi hàm operator() hoạt động như một hàm trên đối tượng (functor) và tạo đối tượng tạm với các tham số truyền vào, không làm thay đổi obj_x.",
-      "verdict": "Đáp án đúng là 111030120 sau khi in obj_x(11, 10) rồi gán và in obj_y = obj_x(10, 10, 10).",
-      "whyOthersWrong": [
-        "1103020 sai vì thiếu chữ số 1 trong 1110 và chữ số 1 trong 120.",
-        "Compile Error sai vì operator() được khai báo, định nghĩa và nạp chồng toán tử gán mặc định hợp lệ."
-      ]
-    },
-    "highlightLines": [
-      23,
-      33,
-      34,
-      35
-    ],
-    "options": [
-      "Compile Error",
-      "1103020",
-      "111030120",
-      "Another Answer"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "105011 10 30 120. Xu ly obj_x -> xuly obj_y = obj_x(10,10,10)",
-    "sourceId": "c1-p135",
-    "sourceOrder": 105,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "constructor-destructor"
-    ],
-    "type": "code-output",
-    "id": "c1-101",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "111030120",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int = 0);\n    void Show();\n    void Func();\n};\nBase::Base(int x)\n{\n    this->x = x;\n}\nvoid Base::Show()\n{\n    cout << this->x;\n}\nvoid Base::Func()\n{\n    int y;\n    y = this->x % 13;\n    this->x = x / 13;\n    if (this->x > 0)\n        Func();\n    if (y == 10)\n        cout << \"A\";\n    else\n        if (y == 11)\n            cout << \"B\";\n        else\n            if (y == 12)\n                cout << \"C\";\n            else\n                if (y == 13)\n                    cout << \"D\";\n                else\n                    cout << y;\n}\nint main()\n{\n    Base obj(130);\n    obj.Func();\n    system(\"pause\");\n    return 0;\n}",
     "correctIndex": 0,
     "difficulty": 2,
@@ -5017,52 +3970,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Complex\n{\n    int R, I;\n    public:\n        Complex(int, int);\n        Complex operator++(int);\n        Complex& operator++();\n        friend ostream& operator<<(ostream &, const Complex&);\n};\nComplex::Complex(int R, int I) : R(R), I(I)\n{ }\nComplex &Complex::operator ++()\n{\n    this->R++;\n    this->I++;\n    return *this;\n}\nComplex Complex::operator++(int)\n{\n    Complex obj(this->R, this->I);\n    this->R++;\n    this->I++;\n    return obj;\n}\nostream& operator<<(ostream& o, const Complex& obj)\n{\n    o << obj.R << \"+i\" << obj.I;\n    return o;\n}\nint main()\n{\n    Complex obj(10, 15);\n    obj++;\n    ++obj;\n    cout << obj;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. Complex obj(10, 15); khởi tạo obj với R = 10, I = 15.",
-        "2. obj++; gọi toán tử hậu tố operator++(int), tăng R và I của obj lên thành (11, 16).",
-        "3. ++obj; gọi toán tử tiền tố operator++(), tăng tiếp R và I lên (12, 17), sau đó cout << obj; in ra 12+i17."
-      ],
-      "takeaway": "Cả hai toán tử ++ hậu tố (operator++(int)) và tiền tố (operator++()) đều làm tăng giá trị thật của đối tượng gọi nó; điểm khác biệt chỉ nằm ở giá trị trả về của biểu thức.",
-      "verdict": "Đáp án đúng là 12+i17 vì obj được tăng hai lần từ (10, 15) qua obj++ và ++obj.",
-      "whyOthersWrong": [
-        "11+i16 sai vì chỉ tính một lần tăng giá trị.",
-        "10+i15 sai vì bỏ qua cả hai phép tăng obj++ và ++obj."
-      ]
-    },
-    "highlightLines": [
-      14,
-      20,
-      35,
-      36
-    ],
-    "options": [
-      "Another Answer",
-      "11+i16",
-      "12+i17",
-      "10+i15"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "12+i17",
-    "sourceId": "c1-p145",
-    "sourceOrder": 110,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading"
-    ],
-    "type": "code-output",
-    "id": "c1-106",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "12+i17",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nint Func(int, int);\nint Func(int, int, int);\nint main()\n{\n    cout << Func(2, 4);\n    system(\"pause\");\n    return 0;\n}\nint Func(int x, int y)\n{\n    return x * y;\n}\nint Func(int x, int y, int z = 5)\n{\n    return x * y * z;\n}",
     "correctIndex": 0,
     "difficulty": 2,
@@ -5151,151 +4058,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "00",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int);\n    const Base operator+(const Base&) const;\n    Base& operator+=(const Base&);\n    friend ostream& operator<<(ostream&, const Base&);\n};\nBase::Base(int x) : x(x)\n{ }\nconst Base Base::operator+(const Base& obj) const\n{\n    return Base(this->x + obj.x);\n}\nBase& Base::operator+=(const Base& obj)\n{\n    this->x += obj.x;\n    return *this;\n}\nostream& operator<<(ostream& o, const Base& obj)\n{\n    o << obj.x;\n    return o;\n}\nint main()\n{\n    int x = 1, y = 2, z = 3;\n    z += x + y;\n    Base obj1(x), obj2(y), obj3(z);\n    obj3 += obj1 + obj2;\n    cout << obj1 << obj2 << obj3;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Ban đầu `x = 1, y = 2, z = 3`, sau lệnh `z += x + y;` thì `z = 3 + (1 + 2) = 6`.",
-        "2. Khởi tạo `obj1.x = 1`, `obj2.x = 2`, `obj3.x = 6`.",
-        "3. Phép `obj1 + obj2` trả về đối tượng tạm `const Base(3)`; tham số `const Base&` của `operator+=` gắn được với đối tượng tạm `const` này, cộng thêm `3` vào `obj3.x` thành `9`.",
-        "4. `cout << obj1 << obj2 << obj3;` in lần lượt `1`, `2`, `9` cho kết quả `129`."
-      ],
-      "takeaway": "Tham số tham chiếu hằng (const T&) có thể nhận cả giá trị tạm (rvalue) do toán tử trả về theo giá trị.",
-      "verdict": "Đáp án đúng là 129 do z tăng lên 6 rồi obj3 cộng thêm tổng obj1 + obj2 (1 + 2 = 3) thành 9.",
-      "whyOthersWrong": [
-        "123: bỏ sót phép `z += x + y` và phép `obj3 += obj1 + obj2`.",
-        "Compile Error: `operator+` trả về `const Base`, vẫn truyền hợp lệ vào `operator+=(const Base&)`."
-      ]
-    },
-    "highlightLines": [
-      31,
-      32,
-      33,
-      34
-    ],
-    "options": [
-      "129",
-      "123",
-      "Another Answer",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "129",
-    "sourceId": "c1-p148",
-    "sourceOrder": 113,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "friend-access",
-      "const-static"
-    ],
-    "type": "code-output",
-    "id": "c1-109",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "129",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include<iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    Base();\n    ~Base();\n    void* operator new(size_t);\n    void operator delete(void*);\n};\nBase::Base()\n{\n    cout << \"Constructor.\";\n}\nBase::~Base()\n{\n    cout << \"Destructor.\";\n}\nvoid* Base::operator new(size_t size)\n{\n    cout << \"New.\";\n    void *storage = malloc(size);\n    return storage;\n}\nvoid Base::operator delete(void *ptr)\n{\n    cout << \"Delete.\";\n    free(ptr);\n}\nint main()\n{\n    Base *ptr = new Base;\n    delete ptr;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Khi chạy `new Base;`, C++ gọi `Base::operator new` để cấp phát vùng nhớ trước (in `\"New.\"`), sau đó mới gọi hàm dựng `Base::Base()` (in `\"Constructor.\"`).",
-        "2. Khi chạy `delete ptr;`, C++ gọi hàm hủy `Base::~Base()` để dọn dẹp đối tượng trước (in `\"Destructor.\"`), sau đó mới gọi `Base::operator delete` để giải phóng vùng nhớ (in `\"Delete.\"`)."
-      ],
-      "takeaway": "Thứ tự vòng đời cấp phát động với new/delete là: operator new -> Constructor -> Destructor -> operator delete.",
-      "verdict": "Đáp án đúng là New.Constructor.Destructor.Delete. theo đúng thứ tự cấp phát, khởi tạo, hủy và giải phóng bộ nhớ.",
-      "whyOthersWrong": [
-        "Constructor.Destructor.: bỏ sót việc lớp `Base` đã nạp chồng `operator new` và `operator delete`.",
-        "New.Constructor.Delete.Destructor.: sai thứ tự giải phóng; Destructor luôn chạy trước `operator delete` để đối tượng còn hợp lệ khi hủy."
-      ]
-    },
-    "highlightLines": [
-      32,
-      33
-    ],
-    "options": [
-      "Compile Error",
-      "Constructor.Destructor.",
-      "New.Constructor.Destructor.Delete.",
-      "New.Constructor.Delete.Destructor."
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "New.Constructor.Destructor.Delete.",
-    "sourceId": "c1-p149",
-    "sourceOrder": 114,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "constructor-destructor",
-      "pointer-memory"
-    ],
-    "type": "code-output",
-    "id": "c1-110",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "New.Constructor.Destructor.Delete.",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x, y;\npublic:\n    void SetData(int &, int &);\n};\nvoid Base::SetData(int &x, int &y)\n{\n    this->x = x++;\n    this->y = y;\n    cout << x << y;\n}\nint main()\n{\n    int x = 1;\n    int &y = x;\n    Base obj;\n    obj.SetData(x, y);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Trong `main()`, `x = 1` và `int &y = x;` nên `y` là bí danh tham chiếu trực tiếp đến biến `x`.",
-        "2. Khi gọi `obj.SetData(x, y)`, hai tham số tham chiếu `int &x` và `int &y` của `SetData` cùng trỏ tới cùng một ô nhớ `x` trong `main()`.",
-        "3. Lệnh `this->x = x++;` gán `1` cho `this->x` và tăng biến gốc lên `2`, khiến cả hai tham số `x` và `y` trong `SetData` đều có giá trị `2`.",
-        "4. `cout << x << y;` in giá trị hiện tại của hai tham số tham chiếu là `22`."
-      ],
-      "takeaway": "Khi hai tham số tham chiếu cùng gắn vào một biến gốc (aliasing), thay đổi qua tham số này sẽ làm tham số kia đổi theo ngay lập tức.",
-      "verdict": "Đáp án đúng là 22 vì cả hai tham số tham chiếu trong SetData đều trỏ về cùng biến x trong main().",
-      "whyOthersWrong": [
-        "12 hoặc 21: nhầm rằng tham số `y` giữ giá trị cũ `1` mà không nhận ra `x` và `y` đang cùng tham chiếu một biến.",
-        "11: bỏ qua tác dụng của toán tử hậu tăng `x++` lên biến gốc trước khi `cout`."
-      ]
-    },
-    "highlightLines": [
-      11,
-      13,
-      18,
-      20
-    ],
-    "options": [
-      "Another Answer",
-      "11",
-      "22",
-      "Runtime Error",
-      "21",
-      "Compile Error",
-      "12"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "22",
-    "sourceId": "c1-p150",
-    "sourceOrder": 115,
-    "synthesizedOptions": false,
-    "topics": [
-      "reference-parameter",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c1-111",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "22",
       "verified": true
     }
   },
@@ -5538,53 +4300,6 @@
   },
   {
     "chapter": "C1",
-    "code": "using namespace std;\nclass Exam\n{\n    int prop_x, prop_y;\npublic:\n    Exam();\n    Exam(int, int);\n    ~Exam();\n    Exam operator+(const Exam&);\n    friend ostream& operator<<(ostream&, const Exam&);\n};\nExam::Exam()\n{\n}\nExam::Exam(int prop_x, int prop_y)\n    : prop_x(prop_x), prop_y(prop_y)\n{\n}\nExam::~Exam()\n{\n}\nExam Exam::operator+(const Exam& obj)\n{\n    return Exam(this->prop_x + obj.prop_x, this->prop_y + obj.prop_y);\n}\nostream& operator<<(ostream& o, const Exam& obj)\n{\n    o << obj.prop_x << obj.prop_y;\n    return o;\n}\nint main()\n{\n    Exam obj_x(4, 1);\n    Exam obj_y(3, 2);\n    Exam obj_z = obj_x + obj_y;\n    cout << obj_z.prop_x << obj_z.prop_y;\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. `prop_x` và `prop_y` được khai báo trước từ khóa `public:` nên mặc định có phạm vi truy cập `private`.",
-        "2. Dù lớp `Exam` có nạp chồng `friend ostream& operator<<(ostream&, const Exam&)`, hàm `main()` lại không gọi `cout << obj_z;` mà truy cập trực tiếp `obj_z.prop_x` và `obj_z.prop_y`.",
-        "3. Trình biên dịch báo lỗi truy cập thành viên `private` từ bên ngoài lớp (đồng thời đoạn code cũng thiếu `#include <iostream>`)."
-      ],
-      "takeaway": "Thành viên khai báo trước `public:` trong `class` mặc định là `private` và không thể truy cập trực tiếp từ `main()`.",
-      "verdict": "Chương trình bị Compile Error do `main()` truy cập trực tiếp vào các thuộc tính `private` (`prop_x`, `prop_y`) của đối tượng `obj_z`.",
-      "whyOthersWrong": [
-        "\"73\" chỉ xảy ra nếu `main()` dùng `cout << obj_z;` thông qua hàm bạn `operator<<` hoặc `prop_x`, `prop_y` là `public`.",
-        "\"4132\" bỏ qua việc cộng hai đối tượng và bỏ qua lỗi truy cập `private`.",
-        "\"Runtime Error\" sai vì lỗi phạm vi truy cập bị bắt ngay ở bước biên dịch."
-      ]
-    },
-    "highlightLines": [
-      4,
-      36
-    ],
-    "options": [
-      "Compile Error",
-      "73",
-      "4132",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Compile vi prop_x, prop_y la private",
-    "sourceId": "c1-p156",
-    "sourceOrder": 121,
-    "synthesizedOptions": true,
-    "topics": [
-      "compile-error",
-      "friend-access",
-      "class-object"
-    ],
-    "type": "compile-error",
-    "id": "c1-117",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_117.cpp:10:12: error: 'ostream' does not name a type\nD:\\OOP Final\\.staging\\c1\\bin\\q_117.cpp:26:1: error: 'ostream' does not name a type\nD:\\OOP Final\\.staging\\c1\\bin\\q_117.cpp:36:5: error: 'cout' was not declared in this scope\nD:\\OOP Final\\.staging\\c1\\bin\\q_117.cpp:1:1: note: 'std::cout' is defined in header '<iostream>'; this is probably fixable by adding '#include <iostream>'",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\npublic:\n    Exam();\n    Exam(Exam const&);\n    Exam& operator=(Exam const&);\n};\nExam::Exam()\n{\n    cout << \"ITF\";\n}\nExam::Exam(Exam const&)\n{\n    cout << \"DUT\";\n}\nExam& Exam::operator=(Exam const&)\n{\n    cout << \"CNTT\";\n    return *this;\n}\nExam Func()\n{\n    Exam obj;\n    return obj;\n}\nint main()\n{\n    Exam obj = Func();\n    return 0;\n}",
     "correctIndex": 1,
     "difficulty": 2,
@@ -5733,55 +4448,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int = 0);\n    Base operator+(int);\n    friend ostream& operator<<(ostream &, Base);\n};\nBase::Base(int x) : x(x)\n{ }\nBase Base::operator+ (int x)\n{\n    Base obj;\n    obj.x = this->x + x;\n    return obj;\n}\nostream& operator<<(ostream &o, Base obj)\n{\n    o << obj.x;\n    return o;\n}\nint main()\n{\n    Base obj1(1), obj2;\n    obj2 = obj1 + 2;\n    cout << obj2;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. `Base obj1(1), obj2;` khởi tạo `obj1.x = 1` và `obj2.x = 0` (theo tham số mặc định `int = 0`).",
-        "2. `obj2 = obj1 + 2;` gọi `obj1.operator+(2)`, tạo đối tượng tạm có `obj.x = 1 + 2 = 3` rồi gán vào `obj2`.",
-        "3. `cout << obj2;` gọi hàm bạn `operator<<(ostream&, Base)` và in ra `obj.x` là `3`."
-      ],
-      "takeaway": "Toán tử `+` dạng hàm thành viên nhận đối số bên phải, còn `operator<<` là hàm bạn nên truy cập trực tiếp được thuộc tính `private` của lớp.",
-      "verdict": "Chương trình chạy bình thường và in ra `3` (`1 + 2`).",
-      "whyOthersWrong": [
-        "\"Garbage value\" sai vì `Base::Base(int = 0)` luôn khởi tạo tường minh `x` cho cả `obj1` và `obj2`.",
-        "\"Compile Error\" sai vì truyền `Base` theo giá trị vào `operator<<` vẫn hợp lệ do lớp có hàm dựng sao chép mặc định."
-      ]
-    },
-    "highlightLines": [
-      16,
-      21,
-      27,
-      28
-    ],
-    "options": [
-      "Garbage value",
-      "3",
-      "Compile Error",
-      "Runtime Error",
-      "Another Answer"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "3",
-    "sourceId": "c1-p160",
-    "sourceOrder": 125,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading",
-      "friend-access",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c1-121",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "3",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base(int = 1);\n    friend void operator<<(Base, ostream &);\n};\nBase::Base(int x) : x(x)\n{ }\nvoid operator<<(Base obj, ostream &o)\n{\n    o << obj.x;\n}\nint main()\n{\n    Base obj(2);\n    obj << cout;\n    system(\"pause\");\n    return 0;\n}",
     "correctIndex": 2,
     "difficulty": 2,
@@ -5873,54 +4539,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "183",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\npublic:\n    Base();\n    Base(const Base&);\n    Base& operator=(const Base&);\n};\nBase::Base() : x(0)\n{ }\nBase::Base(const Base& obj)\n{\n    this->x = obj.x;\n    cout << \"ITF\";\n}\nBase& Base::operator=(const Base& obj)\n{\n    this->x = obj.x;\n    cout << \"DUT\";\n    return *this;\n}\nint main()\n{\n    Base obj1, obj2;\n    Base obj3(obj1);\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. `Base obj1, obj2;` gọi hàm dựng mặc định `Base::Base()` hai lần, không in gì ra màn hình.",
-        "2. `Base obj3(obj1);` khởi tạo đối tượng mới `obj3` từ `obj1`, do đó gọi hàm dựng sao chép `Base::Base(const Base&)` và in ra `\"ITF\"`.",
-        "3. Toán tử gán `operator=` không được gọi ở bất kỳ dòng nào nên `\"DUT\"` không được in."
-      ],
-      "takeaway": "Khởi tạo đối tượng mới từ đối tượng có sẵn (`T b(a);` hoặc `T b = a;`) luôn gọi copy constructor, không gọi `operator=`.",
-      "verdict": "Chương trình in ra `\"ITF\"` do `Base obj3(obj1);` gọi hàm dựng sao chép.",
-      "whyOthersWrong": [
-        "\"DUT\" chỉ in ra nếu dùng phép gán cho đối tượng đã tồn tại trước đó, ví dụ `obj2 = obj1;`.",
-        "\"Garbage value\" và \"Compile Error\" sai vì các hàm dựng và toán tử gán đều được định nghĩa đúng chuẩn."
-      ]
-    },
-    "highlightLines": [
-      13,
-      16,
-      27
-    ],
-    "options": [
-      "Runtime Error",
-      "Compile Error",
-      "Garbage value",
-      "ITF",
-      "DUT",
-      "Another Answer"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "ITF",
-    "sourceId": "c1-p164",
-    "sourceOrder": 128,
-    "synthesizedOptions": false,
-    "topics": [
-      "constructor-destructor",
-      "operator-overloading"
-    ],
-    "type": "code-output",
-    "id": "c1-124",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "ITF",
       "verified": true
     }
   },
@@ -6122,51 +4740,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    static int count;\npublic:\n    ~Exam();\n    void Func();\n    void operator.();\n};\nint Exam::count = 0;\nExam::~Exam()\n{\n    Exam::count--;\n}\nvoid Exam::Func()\n{\n    Exam::count++;\n}\nvoid Exam::operator.()\n{\n    cout << Exam::count;\n}\nint main()\n{\n    Exam obj_x, obj_y;\n    obj_y.Func();\n    obj_x.operator.();\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. Lớp Exam khai báo và định nghĩa hàm nạp chồng toán tử truy cập thành viên void operator.().",
-        "2. Theo chuẩn C++, các toán tử bị cấm nạp chồng gồm: . (member access), .* , :: , ?: và sizeof.",
-        "3. Trình biên dịch phát sinh lỗi cú pháp tại khai báo void operator.(); và lời gọi obj_x.operator.();."
-      ],
-      "takeaway": "Toán tử chấm (.) thuộc nhóm 5 toán tử không thể nạp chồng trong C++ (cùng .*, ::, ?:, sizeof).",
-      "verdict": "Đáp án đúng là Compile Error vì C++ không cho phép nạp chồng toán tử chấm (.).",
-      "whyOthersWrong": [
-        "Runtime Error và 1: Mã nguồn không vượt qua được giai đoạn biên dịch nên không thể chạy hay in giá trị count."
-      ]
-    },
-    "highlightLines": [
-      9,
-      20,
-      28
-    ],
-    "options": [
-      "Another Answer",
-      "Runtime Error",
-      "Compile Error",
-      "1"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "",
-    "sourceId": "c1-p170",
-    "sourceOrder": 133,
-    "synthesizedOptions": true,
-    "topics": [
-      "operator-overloading",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c1-129",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_129.cpp:9:18: error: expected type-specifier before '.' token\nD:\\OOP Final\\.staging\\c1\\bin\\q_129.cpp:20:20: error: expected type-specifier before '.' token\nD:\\OOP Final\\.staging\\c1\\bin\\q_129.cpp:28:19: error: expected type-specifier before '.' token\nD:\\OOP Final\\.staging\\c1\\bin\\q_129.cpp:28:20: error: expected unqualified-id before '(' token",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "void Exam::Func()\n{\n    Exam::count++;\n}\nvoid Exam::operator.()\n{\n    cout << Exam::count;\n}\nint main()\n{\n    Exam obj_x, obj_y;\n    obj_y.Func();\n    obj_x.operator.();\n    return 0;\n}",
     "correctIndex": 5,
     "difficulty": 1,
@@ -6242,7 +4815,7 @@
       "Another Answer"
     ],
     "prompt": "Điều gì xảy ra nếu một con trỏ bị delete hai lần như trong các lệnh C++ sau?",
-    "rawNote": "",
+    "rawNote": "a (maybe run or run-time error(segmentation fault) )",
     "sourceId": "c1-p172",
     "sourceOrder": 135,
     "synthesizedOptions": false,
@@ -6528,43 +5101,6 @@
       "output": "168",
       "verified": true
     }
-  },
-  {
-    "chapter": "C1",
-    "code": null,
-    "correctIndex": 4,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. C++ cấm đa năng hóa 5 toán tử cốt lõi: :: (phân giải phạm vi), . (truy cập thành viên), .* (truy cập qua con trỏ thành viên), ?: (điều kiện 3 ngôi) và sizeof (cùng typeid).",
-        "2. Phương án E liệt kê chính xác nhóm toán tử ::, ., .*, ?: không thể nạp chồng."
-      ],
-      "takeaway": "Ghi nhớ 5 toán tử không thể đa năng hóa trong C++: ::, ., .*, ?:, sizeof.",
-      "verdict": "Đáp án là \"::, ., .*, ?:\" vì toàn bộ các toán tử trong nhóm này đều không thể đa năng hóa trong C++.",
-      "whyOthersWrong": [
-        "::, ->, *, new, delete: Các toán tử ->, *, new, delete đều đa năng hóa được.",
-        "+=, ?, ::, >>: Các toán tử += và >> đều đa năng hóa được.",
-        ">>, <<, ?, *, sizeof(): Các toán tử >>, <<, * đều đa năng hóa được."
-      ]
-    },
-    "highlightLines": [],
-    "options": [
-      "::, ->, *, new, delete",
-      "+=, ?, ::, >>",
-      "Another Answer",
-      ">>, <<, ?, *, sizeof()",
-      "::, ., .*, ?:"
-    ],
-    "prompt": "Những toán tử nào không thể đa năng hóa trong C++?",
-    "rawNote": "",
-    "sourceId": "c1-p182",
-    "sourceOrder": 142,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading"
-    ],
-    "type": "theory",
-    "id": "c1-138"
   },
   {
     "chapter": "C1",
@@ -7307,52 +5843,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nvoid Func(int& var_x)\n{\n    cout << var_x;\n}\nint main()\n{\n    float var_x = 1.23;\n    Func(var_x);\n    cout << var_x;\n    return 0;\n}",
-    "correctIndex": 4,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Hàm `Func(int& var_x)` nhận tham chiếu lvalue không hằng tới kiểu `int`.",
-        "2. Trong `main`, biến `var_x` có kiểu `float`, khác kiểu với `int&`.",
-        "3. Ép kiểu ngầm từ `float` sang `int` tạo ra giá trị tạm (rvalue), mà tham chiếu không hằng `int&` không thể ràng buộc tới rvalue hoặc biến khác kiểu, nên trình biên dịch báo lỗi."
-      ],
-      "takeaway": "Tham chiếu không hằng (`T&`) bắt buộc đối số truyền vào phải là lvalue có đúng kiểu `T`, không chấp nhận chuyển kiểu ngầm tạo biến tạm.",
-      "verdict": "Đáp án đúng là E (`Compile Error`) vì không thể truyền biến `float` cho tham số tham chiếu `int&`.",
-      "whyOthersWrong": [
-        "`1` (B) hoặc `1.23` (D) nhầm rằng `float` được tự động ép kiểu thành `int` khi truyền vào `int&` (điều này chỉ được với tham trị `int` hoặc `const int&`)."
-      ]
-    },
-    "highlightLines": [
-      3,
-      9,
-      10
-    ],
-    "options": [
-      "Runtime Error",
-      "1",
-      "Another Answer",
-      "1.23",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Compile do truyen tham chieu, sai do không cùng kiểu",
-    "sourceId": "c1-p207",
-    "sourceOrder": 159,
-    "synthesizedOptions": false,
-    "topics": [
-      "reference-parameter",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c1-155",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_155.cpp:10:10: error: cannot bind non-const lvalue reference of type 'int&' to a value of type 'float'\nD:\\OOP Final\\.staging\\c1\\bin\\q_155.cpp:3:16: note: initializing argument 1 of 'void Func(int&)'",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    enum Exam\n    {\n        JAN = 1, FEB, MAR,\n        APR, MAY, JUN,\n        JUL, AUG, SEP,\n        OCT, NOV, DEC\n    };\n    for (int i = MAR; i <= NOV; ++i)\n        cout << i;\n    return 0;\n}",
     "correctIndex": 1,
     "difficulty": 1,
@@ -7922,101 +6412,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    int var;\npublic:\n    Exam(int = 0);\n    int getVar();\n    ~Exam();\n};\nExam::Exam(int x = 0)\n    : var(var)\n{\n}\nint Exam::getVar()\n{\n    return this->var;\n}\nExam::~Exam()\n{\n}\nint main()\n{\n    const Exam obj;\n    cout << obj.getVar();\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. Lỗi biên dịch thứ nhất: tham số mặc định `= 0` của constructor `Exam(int)` bị khai báo lặp lại ở cả trong lớp (`Exam(int = 0);`) và định nghĩa ngoài lớp (`Exam::Exam(int x = 0)`).",
-        "2. Lỗi biên dịch thứ hai: `obj` là đối tượng `const Exam`, nhưng lại gọi hàm thành viên `getVar()` không có từ khóa `const`.",
-        "3. Trình biên dịch báo lỗi ở cả hai chỗ trên nên chương trình không thể biên dịch."
-      ],
-      "takeaway": "Giá trị mặc định của tham số chỉ được viết một lần (thường ở phần khai báo trong class), và đối tượng `const` chỉ gọi được hàm thành viên `const`.",
-      "verdict": "Đáp án đúng là D (`Compile Error`) do trùng lặp tham số mặc định ở hai nơi và gọi hàm non-const trên đối tượng `const`.",
-      "whyOthersWrong": [
-        "`Garbage value` hoặc `0`: Bỏ qua lỗi biên dịch về redefinition tham số mặc định và `const` correctness."
-      ]
-    },
-    "highlightLines": [
-      7,
-      11,
-      24,
-      25
-    ],
-    "options": [
-      "Garbage value",
-      "0",
-      "Another Answer",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Compile vi khai bao tham so mac dinh o 2 noi, const",
-    "sourceId": "c1-p225",
-    "sourceOrder": 174,
-    "synthesizedOptions": false,
-    "topics": [
-      "const-static",
-      "constructor-destructor",
-      "compile-error"
-    ],
-    "type": "compile-error",
-    "id": "c1-168",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_168.cpp:11:1: error: default argument given for parameter 1 of 'Exam::Exam(int)' [-fpermissive]\nD:\\OOP Final\\.staging\\c1\\bin\\q_168.cpp:7:5: note: previous specification in 'Exam::Exam(int)' here\nD:\\OOP Final\\.staging\\c1\\bin\\q_168.cpp:25:23: error: passing 'const Exam' as 'this' argument discards qualifiers [-fpermissive]\nD:\\OOP Final\\.staging\\c1\\bin\\q_168.cpp:15:5: note:   in call to 'int Exam::getVar()'",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\n    int prop_x, prop_y;\npublic:\n    ~Exam();\n    void setProp();\n    int Func(const Exam&);\n};\nExam::~Exam()\n{\n}\nvoid Exam::setProp()\n{\n    this->prop_x = 100;\n    this->prop_y = 200;\n}\nint Exam::Func(const Exam& obj)\n{\n    return int(obj.prop_x + obj.prop_y) - 5;\n}\nint main()\n{\n    Exam obj;\n    obj.setProp();\n    cout << obj.Func(obj);\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `obj.setProp()` gán `prop_x = 100` và `prop_y = 200` cho `obj`.",
-        "2. Hàm thành viên `Exam::Func(const Exam& obj)` có quyền đọc các thuộc tính `private` (`obj.prop_x`, `obj.prop_y`) của bất kỳ đối tượng cùng lớp `Exam` nào mà không vi phạm `const`.",
-        "3. Biểu thức trả về `int(100 + 200) - 5 = 295`. Vì `295` không có trong các đáp án số, chọn `Another Answer`."
-      ],
-      "takeaway": "Quyền truy cập `private` trong C++ tính theo phạm vi lớp (class-level), nên hàm thành viên có thể đọc `private` của đối tượng cùng lớp truyền vào qua `const &`.",
-      "verdict": "Đáp án đúng là B (`Another Answer`) vì kết quả thực tế là `295`.",
-      "whyOthersWrong": [
-        "`300`: Quên trừ `5` ở cuối biểu thức `int(obj.prop_x + obj.prop_y) - 5`.",
-        "`Compile Error`: Nhầm tưởng hàm `Func` không đọc được thuộc tính `private` của tham số `const Exam& obj`."
-      ]
-    },
-    "highlightLines": [
-      19,
-      21,
-      27
-    ],
-    "options": [
-      "100",
-      "Another Answer",
-      "Runtime Error",
-      "300",
-      "Compile Error",
-      "150"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "300            ,295 chứ",
-    "sourceId": "c1-p226",
-    "sourceOrder": 175,
-    "synthesizedOptions": false,
-    "topics": [
-      "class-object",
-      "const-static"
-    ],
-    "type": "code-output",
-    "id": "c1-169",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "295",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int var_x = 3;\n    cout << var_x / -2 << var_x % -2;\n    return 0;\n}",
     "correctIndex": 3,
     "difficulty": 2,
@@ -8108,54 +6503,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int arr[] = { 0, 5, 10, 15 };\n    int* ptr = arr + 2;\n    int var_x = (*ptr)++;\n    cout << var_x << *ptr;\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `ptr = arr + 2` làm `ptr` trỏ tới `arr[2]` có giá trị `10`.",
-        "2. `(*ptr)++` là hậu tố tăng trên giá trị mà `ptr` trỏ tới: trả về giá trị cũ `10` để gán cho `var_x`, rồi tăng `arr[2]` lên `11`.",
-        "3. `cout << var_x << *ptr;` in ra `10` và `11`, tức `1011`. Vì `1011` không nằm trong các lựa chọn, đáp án là `Another Answer`."
-      ],
-      "takeaway": "`(*ptr)++` tăng giá trị tại ô nhớ mà con trỏ trỏ tới (khác với `*ptr++` làm dịch chuyển chính con trỏ `ptr`).",
-      "verdict": "Đáp án đúng là C (`Another Answer`) vì chương trình in ra `1011`.",
-      "whyOthersWrong": [
-        "`1015` hoặc `1115`: Nhầm `(*ptr)++` với `*ptr++` (tăng địa chỉ con trỏ sang `arr[3] = 15`).",
-        "`1010`: Quên rằng toán tử hậu tố `++` đã tăng `*ptr` lên `11` sau khi gán cho `var_x`."
-      ]
-    },
-    "highlightLines": [
-      6,
-      7,
-      8
-    ],
-    "options": [
-      "Compile Error",
-      "1515",
-      "Another Answer",
-      "1015",
-      "1115",
-      "Runtime Error",
-      "1010"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "1011. Vi dau tien no chi toi vi tri thu 3 tuc la 10. Sau do no gan var_x = 10, ptr tang len 1 tuc la 11",
-    "sourceId": "c1-p230",
-    "sourceOrder": 178,
-    "synthesizedOptions": false,
-    "topics": [
-      "pointer-memory"
-    ],
-    "type": "code-output",
-    "id": "c1-172",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "1011",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\npublic:\n    Exam();\n    Exam(int);\n    ~Exam();\n};\nExam::Exam()\n{\n    cout << \"C1\";\n}\nExam::Exam(int var)\n{\n    cout << \"C2\";\n}\nExam::~Exam()\n{\n    cout << 'D';\n}\nvoid Func()\n{\n    Exam();\n    Exam(1);\n}\nint main()\n{\n    Func();\n    return 0;\n}",
     "correctIndex": 2,
     "difficulty": 2,
@@ -8240,53 +6587,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "1",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nlong Func(int var_x, int var_y = 5, double var_z = 5)\n{\n    return(++var_x * ++var_y + (int)++var_z);\n}\nint main()\n{\n    cout << Func(20, 10);\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. Hàm Func(20, 10) gán var_x = 20, var_y = 10 và dùng giá trị mặc định var_z = 5.0.",
-        "2. Toán tử tăng tiền tố (++): var_x thành 21, var_y thành 11, var_z thành 6.0 và ép kiểu (int)++var_z cho kết quả 6.",
-        "3. Biểu thức trả về 21 * 11 + 6 = 231 + 6 = 237."
-      ],
-      "takeaway": "Tham số mặc định chỉ được dùng cho các tham số không được truyền khi gọi hàm, và toán tử ++ tiền tố tăng giá trị trước khi tính biểu thức.",
-      "verdict": "Đáp án đúng là 237 vì Func(20, 10) dùng giá trị mặc định var_z = 5 rồi tăng tiền tố cả 3 biến trước khi tính 21 * 11 + 6.",
-      "whyOthersWrong": [
-        "240: Sai do tính nhầm phép nhân hoặc cộng sai phần dư của var_z.",
-        "35: Sai do nhầm dùng giá trị mặc định var_y = 5 thay cho đối số 10 được truyền vào.",
-        "Compile Error: Chương trình hợp lệ vì tham số mặc định đặt đúng ở cuối danh sách tham số."
-      ]
-    },
-    "highlightLines": [
-      5,
-      9
-    ],
-    "options": [
-      "237",
-      "Runtime Error",
-      "Another Answer",
-      "240",
-      "35",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": ", chỗ này phải là 237 chứ nhỉ,....",
-    "sourceId": "c1-p233",
-    "sourceOrder": 181,
-    "synthesizedOptions": false,
-    "topics": [
-      "reference-parameter"
-    ],
-    "type": "code-output",
-    "id": "c1-175",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "237",
       "verified": true
     }
   },
@@ -8485,51 +6785,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int var_x = 5;\n    int *ptr;\n    ptr = &var_x;\n    cout << *&ptr << &*ptr;\n    return 0;\n}",
-    "correctIndex": 4,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. ptr lưu địa chỉ của biến var_x (ptr == &var_x).",
-        "2. Biểu thức *&ptr lấy địa chỉ của ptr rồi giải tham chiếu một lần, cho lại chính giá trị của ptr (tức địa chỉ của var_x).",
-        "3. Biểu thức &*ptr giải tham chiếu ptr (ra var_x) rồi lấy địa chỉ, cũng cho ra địa chỉ của var_x. Do đó cout in ra địa chỉ của var_x hai lần liên tiếp."
-      ],
-      "takeaway": "Cả *&ptr và &*ptr với con trỏ hợp lệ đang trỏ tới var_x đều trả về địa chỉ của var_x.",
-      "verdict": "Đáp án đúng là \"Address of var_x\"\"Address of var_x\" vì cả *&ptr và &*ptr đều cho kết quả là địa chỉ của var_x.",
-      "whyOthersWrong": [
-        "\"Garbage value\"\"Garbage value\": Sai vì ptr đã được gán ptr = &var_x trước khi in nên không chứa giá trị rác.",
-        "Complier Error hoặc Runtime Error: Cả hai biểu thức *&ptr và &*ptr đều hợp lệ và an toàn khi ptr trỏ tới var_x."
-      ]
-    },
-    "highlightLines": [
-      7,
-      8
-    ],
-    "options": [
-      "Another Answer",
-      "Complier Error",
-      "Runtime Error",
-      "\"Garbage value\"\"Garbage value\"",
-      "\"Address of var_x\"\"Address of var_x\""
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "0x7ffe2eb93b9c0x7ffe2eb93b9c → dia chia cua var_x",
-    "sourceId": "c1-p238",
-    "sourceOrder": 186,
-    "synthesizedOptions": false,
-    "topics": [
-      "pointer-memory"
-    ],
-    "type": "code-output",
-    "id": "c1-180",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "0x9ce99ffa5c0x9ce99ffa5c",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nvoid Func(const int& var_x)\n{\n    cout << var_x;\n}\nint main()\n{\n    int var_x = 1;\n    const int var_y = 1;\n    Func(var_x);\n    Func(var_y);\n    return 0;\n}",
     "correctIndex": 0,
     "difficulty": 1,
@@ -8670,54 +6925,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "55106156",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\n    int x;\n    public:\n        Base(int = 1);\n        friend Base operator,(int, Base&);\n        friend ostream& operator<<(ostream&, Base &);\n};\nBase::Base(int x) : x(x)\n{ }\nBase operator,(int x, Base &obj)\n{\n    obj.x = x;\n    return obj;\n}\nostream& operator<<(ostream& o, Base& obj)\n{\n    int x = 2;\n    o << (x, obj).x;\n    return o;\n}\nint main()\n{\n    Base obj;\n    cout << obj;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 3,
-    "explanation": {
-      "steps": [
-        "1. Base obj; khởi tạo obj.x = 1 thông qua tham số mặc định int = 1.",
-        "2. cout << obj; gọi hàm bạn operator<<, trong đó khai báo biến cục bộ x = 2 và thực hiện biểu thức (x, obj).x.",
-        "3. Biểu thức (x, obj) gọi toán tử phẩy đã nạp chồng operator,(int, Base&), gán obj.x = 2 và trả về bản sao của obj có x = 2; vì operator<< là bạn của Base nên truy cập .x hợp lệ và in ra 2."
-      ],
-      "takeaway": "Toán tử dấu phẩy (operator,) khi được nạp chồng có thể dùng với kiểu tùy biến ở vế phải và chỉ hàm friend/thành viên mới truy cập được thuộc tính private.",
-      "verdict": "Đáp án đúng là 2 vì biểu thức (x, obj) gọi toán tử dấu phẩy nạp chồng để gán obj.x = 2 và trả về đối tượng có x = 2.",
-      "whyOthersWrong": [
-        "1: Sai vì giá trị khởi tạo 1 đã bị ghi đè thành 2 bên trong operator,(int, Base&).",
-        "Garbage value: Sai vì obj.x luôn được khởi tạo bằng 1 trước khi gán lại bằng 2.",
-        "Runtime Error: Chương trình không có lỗi truy cập bộ nhớ hay lỗi thực thi."
-      ]
-    },
-    "highlightLines": [
-      13,
-      15,
-      21
-    ],
-    "options": [
-      "Another Answer",
-      "2",
-      "1",
-      "Garbage value",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "2",
-    "sourceId": "c1-p243",
-    "sourceOrder": 190,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading",
-      "friend-access"
-    ],
-    "type": "code-output",
-    "id": "c1-184",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "2",
       "verified": true
     }
   },
@@ -8866,56 +7073,6 @@
   },
   {
     "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Singleton\n{\n        static Singleton* m_instance;\n        Singleton();\n    public:\n        static Singleton* GetInstance();\n        void Method();\n};\nSingleton* Singleton::m_instance = NULL;\nSingleton::Singleton()\n{ }\nSingleton* Singleton::GetInstance()\n{\n    if (m_instance == NULL)\n        m_instance = new Singleton();\n    return m_instance;\n}\nvoid Singleton::Method()\n{\n    cout << \"Singleton Pattern\";\n}\nint main()\n{\n    Singleton *ptr = Singleton::GetInstance();\n    ptr->Method();\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "1. Constructor `Singleton()` là `private`, nhưng hàm thành viên tĩnh `GetInstance()` nằm trong phạm vi lớp `Singleton` nên có quyền gọi `new Singleton()`.",
-        "2. `m_instance` đã được định nghĩa và khởi tạo bằng `NULL` ngoài lớp ở dòng 11.",
-        "3. Trong `main()`, `Singleton::GetInstance()` khởi tạo thể hiện duy nhất và trả về con trỏ hợp lệ; `ptr->Method()` in ra `\"Singleton Pattern\"`."
-      ],
-      "takeaway": "Các hàm `static` trong lớp có quyền truy cập vào constructor `private` và biến thành viên `static` của chính lớp đó (mẫu thiết kế Singleton).",
-      "verdict": "Đáp án đúng là `Singleton Pattern`: `GetInstance()` truy cập hợp lệ constructor `private` để tạo đối tượng và `ptr->Method()` in chuỗi.",
-      "whyOthersWrong": [
-        "`Compile Error` sai vì `GetInstance()` là thành viên của `Singleton` nên gọi được `Singleton()` dù `private`, và biến `static` `m_instance` đã được cấp phát ngoài lớp.",
-        "`Empty Output` và `Runtime Error` sai vì `m_instance` được cấp phát bằng `new Singleton()` khi `== NULL` nên `ptr` khác `NULL`."
-      ]
-    },
-    "highlightLines": [
-      14,
-      16,
-      17,
-      26,
-      27
-    ],
-    "options": [
-      "Singleton Pattern",
-      "Empty Output",
-      "Another Answer",
-      "Runtime Error",
-      "Compile Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "Singleton Pattern",
-    "sourceId": "c1-p247",
-    "sourceOrder": 194,
-    "synthesizedOptions": false,
-    "topics": [
-      "class-object",
-      "const-static",
-      "constructor-destructor"
-    ],
-    "type": "code-output",
-    "id": "c1-188",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "Singleton Pattern",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
     "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int var_x = 10;\n    if (var_x < 10)\n        for (int i = 0; i < 10; i++)\n            cout << i;\n    else\n        cout << i;\n    return 0;\n}",
     "correctIndex": 4,
     "difficulty": 1,
@@ -8957,54 +7114,6 @@
     "compilerCheck": {
       "status": "compile-error",
       "output": "D:\\OOP Final\\.staging\\c1\\bin\\q_189.cpp:10:17: error: 'i' was not declared in this scope",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include \"iostream\"\nusing namespace std;\nclass Complex\n{\n        double R, I;\n    public:\n        Complex(double = 1.0, double = 2.0);\n        Complex operator+(Complex);\n        friend ostream& operator<<(ostream &, Complex);\n};\nComplex::Complex(double R, double I) : R(R)\n{\n    this->I = I;\n}\nComplex Complex::operator+(Complex obj)\n{\n    return Complex(this->R + obj.R, this->I + obj.I);\n}\nostream & operator<<(ostream &o, Complex obj)\n{\n    o << obj.R << \",\" << obj.I;\n    return o;\n}\nint main()\n{\n    Complex obj1;\n    Complex obj2(2.0, 3.0);\n    obj2.operator+(obj1);\n    cout << obj2;\n    system(\"pause\");\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `Complex obj1;` dùng giá trị mặc định nên `obj1 = (1.0, 2.0)`; `Complex obj2(2.0, 3.0);` tạo `obj2 = (2.0, 3.0)`.",
-        "2. `obj2.operator+(obj1);` trả về một đối tượng tạm `Complex(3.0, 5.0)` mà không thay đổi `this->R`, `this->I` của `obj2` và cũng không gán lại vào `obj2`.",
-        "3. `cout << obj2;` gọi `operator<<` trên `obj2` vẫn giữ nguyên giá trị `(2, 3)`, in ra `2,3`."
-      ],
-      "takeaway": "Toán tử `+` trả về đối tượng mới không làm thay đổi toán hạng ban đầu nếu không gán lại kết quả (`obj2 = obj2 + obj1`).",
-      "verdict": "Đáp án đúng là `2,3` vì `obj2.operator+(obj1)` chỉ tạo đối tượng tạm và không làm thay đổi `obj2`.",
-      "whyOthersWrong": [
-        "`3,5` sai vì phép cộng `obj2.operator+(obj1)` không gán kết quả lại cho `obj2`.",
-        "`1,2` sai vì đây là giá trị của `obj1`, trong khi `cout` in `obj2`.",
-        "`Compile Error` và `Runtime Error` sai vì `#include \"iostream\"` vẫn tìm được header chuẩn và toàn bộ cú pháp đều hợp lệ."
-      ]
-    },
-    "highlightLines": [
-      28,
-      29
-    ],
-    "options": [
-      "2,3",
-      "Another Answer",
-      "1,2",
-      "Compile Error",
-      "3,5",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "2,3 → cau nay gap qua nhieu",
-    "sourceId": "c1-p249",
-    "sourceOrder": 196,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c1-190",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "2,3",
       "verified": true
     }
   },
@@ -9145,104 +7254,6 @@
     "compilerCheck": {
       "status": "compiled-ok",
       "output": "23",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nnamespace ExamA\n{\n    int var_x = 5;\n    int var_y = 10;\n}\nnamespace ExamB\n{\n    double var_x = 3.1416;\n    double var_y = 2.7183;\n}\nint main()\n{\n    using ExamA::var_x;\n    using ExamB::var_y;\n    bool var_z, var_t;\n    var_z = var_x > var_y;\n    var_t = ExamA::var_y < ExamB::var_x;\n    cout << var_z << var_t;\n    return 0;\n}",
-    "correctIndex": 2,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `using ExamA::var_x;` và `using ExamB::var_y;` đưa đúng `var_x` từ `ExamA` (`5`) và `var_y` từ `ExamB` (`2.7183`) vào phạm vi `main()`, không gây xung đột tên.",
-        "2. `var_z = var_x > var_y;` tương đương `5 > 2.7183`, cho giá trị `true` (`1`).",
-        "3. `var_t = ExamA::var_y < ExamB::var_x;` tương đương `10 < 3.1416`, cho giá trị `false` (`0`). Vậy `cout << var_z << var_t;` in `10`."
-      ],
-      "takeaway": "Dùng `using Namespace::member;` chỉ định rõ từng biến từ các `namespace` khác nhau sẽ không gây nhập nhằng miễn tên không trùng nhau.",
-      "verdict": "Đáp án đúng là `10` vì `using` khai báo tường minh từng biến riêng biệt nên không lỗi biên dịch, `var_z = 1` và `var_t = 0`.",
-      "whyOthersWrong": [
-        "`Compile Error` sai vì hai lệnh `using` chỉ lấy `ExamA::var_x` và `ExamB::var_y` (khác tên nhau) nên không có xung đột định danh.",
-        "`11`, `01`, `00` sai vì `5 > 2.7183` là đúng (`1`) còn `10 < 3.1416` là sai (`0`)."
-      ]
-    },
-    "highlightLines": [
-      15,
-      16,
-      18,
-      19
-    ],
-    "options": [
-      "Compile Error",
-      "11",
-      "10",
-      "01",
-      "00",
-      "Another Answer",
-      "Runtime Error"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
-    "rawNote": "10 → de nham vi loi",
-    "sourceId": "c1-p254",
-    "sourceOrder": 200,
-    "synthesizedOptions": false,
-    "topics": [
-      "namespace-scope"
-    ],
-    "type": "code-output",
-    "id": "c1-194",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "10",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass Exam\n{\npublic:\n    int prop;\n    Exam* operator->();\n    friend ostream& operator<<(ostream&, const Exam&);\n};\nExam* Exam::operator->()\n{\n    return this;\n}\nostream& operator<<(ostream& o, const Exam& obj)\n{\n    o << obj.prop;\n    return o;\n}\nint main()\n{\n    Exam obj;\n    obj->prop = 10;\n    cout << obj << obj->prop;\n    return 0;\n}",
-    "correctIndex": 4,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "1. `obj->prop = 10;` gọi `obj.operator->()`, hàm trả về con trỏ `this` (`Exam*`), sau đó trình biên dịch tiếp tục truy cập `->prop` để gán `obj.prop = 10`.",
-        "2. `cout << obj` gọi hàm bạn `operator<<(ostream&, const Exam&)`, in ra `obj.prop` tức `10` và trả về `cout`.",
-        "3. Tiếp theo `<< obj->prop` gọi lại `operator->()` để lấy giá trị `10` và in liền kề ngay sau đó, tạo thành chuỗi `1010`."
-      ],
-      "takeaway": "Nạp chồng `operator->()` không đối số trả về con trỏ đối tượng cho phép dùng toán tử `->` trực tiếp trên biến đối tượng.",
-      "verdict": "Đáp án đúng là E (`1010`) vì `obj->prop` gán và truy xuất được `10`, đồng thời `operator<<` cũng in ra `10`.",
-      "whyOthersWrong": [
-        "`Compile Error` sai vì `Exam::operator->()` trả về `Exam*` hợp lệ theo quy tắc C++ và `operator<<` là `friend` có quyền truy cập `Exam`.",
-        "`Runtime Error` sai vì `this` trỏ đến đối tượng `obj` hợp lệ trên stack.",
-        "`1111` sai vì `prop` được gán giá trị `10`, không phải `11`."
-      ]
-    },
-    "highlightLines": [
-      10,
-      12,
-      22,
-      23
-    ],
-    "options": [
-      "Runtime Error",
-      "1111",
-      "Another Answer",
-      "Compile Error",
-      "1010"
-    ],
-    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì ?",
-    "rawNote": "1010",
-    "sourceId": "c1-p255",
-    "sourceOrder": 201,
-    "synthesizedOptions": false,
-    "topics": [
-      "operator-overloading",
-      "friend-access"
-    ],
-    "type": "code-output",
-    "id": "c1-195",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "1010",
       "verified": true
     }
   },
@@ -9477,54 +7488,6 @@
     "compilerCheck": {
       "status": "timeout",
       "output": "Execution timed out (2s)",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C1",
-    "code": "#include <iostream>\nusing namespace std;\nclass ExamA\n{\n    int prop;\npublic:\n    ExamA();\n    ~ExamA();\n};\nExamA::ExamA()\n{\n    cout << \"ITF\";\n}\nExamA::~ExamA()\n{\n}\nclass ExamB\n{\n    static ExamA prop;\npublic:\n    ExamB();\n    ~ExamB();\n    static ExamA getProp();\n};\nExamA ExamB::prop;\nExamB::ExamB()\n{\n    cout << \"DUT\";\n}\nExamB::~ExamB()\n{\n}\nExamA ExamB::getProp()\n{\n    return ExamB::prop;\n}\nint main()\n{\n    ExamB obj_b;\n    ExamA obj_x = obj_b.getProp();\n    ExamA obj_y = obj_b.getProp();\n    ExamA obj_z = obj_b.getProp();\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 3,
-    "explanation": {
-      "steps": [
-        "1. Định nghĩa thành viên tĩnh `ExamA ExamB::prop;` khởi tạo một lần duy nhất trước `main()`, gọi `ExamA::ExamA()` và in ra `\"ITF\"` (1 lần).",
-        "2. Trong `main()`, `ExamB obj_b;` gọi `ExamB::ExamB()` và in ra `\"DUT\"`.",
-        "3. Ba lần gọi `obj_b.getProp()` trả về bản sao của `ExamB::prop` bằng copy constructor mặc định do trình biên dịch tự sinh, không gọi lại default constructor `ExamA::ExamA()`. Tổng kết quả màn hình là `\"ITFDUT\"`, nên `\"ITF\"` chỉ xuất hiện 1 lần."
-      ],
-      "takeaway": "Thành viên `static` chỉ được khởi tạo một lần duy nhất, và hàm trả về giá trị dùng copy constructor chứ không gọi lại default constructor.",
-      "verdict": "Đáp án đúng là `1` vì chuỗi `\"ITF\"` chỉ được in một lần khi khởi tạo biến tĩnh `ExamB::prop`.",
-      "whyOthersWrong": [
-        "`4` và `3` sai vì `getProp()` dùng copy constructor mặc định của `ExamA` (không in `\"ITF\"`), không gọi `ExamA()`.",
-        "`0` sai vì biến tĩnh `ExamB::prop` vẫn được khởi tạo trước khi `main()` chạy."
-      ]
-    },
-    "highlightLines": [
-      12,
-      19,
-      25,
-      35
-    ],
-    "options": [
-      "1",
-      "4",
-      "3",
-      "0"
-    ],
-    "prompt": "Bao nhiêu lần chuỗi \"ITF\" được in ra khi đoạn chương trình sau thực hiện ?",
-    "rawNote": "ITFDUT → no tao ra static prop dung tu dau den cuoi vi vay ma → getProp no dung prop →Khi ExamB obj_b; được gọi, hàm tạo của Exam được gọi một lần để khởi tạo prop, in ra \"ITF\". Sau đó, hàm tạo của ExamB được gọi và in ra \"DUT\".Khi gọi obj_b.getProp() ba lần, hàm getProp() chỉ trả về bản sao của prop mà không gọi lại hàm tạo của Exam. Vì prop là tĩnh và đã được khởi tạo, không cần tạo lại.",
-    "sourceId": "c1-p261",
-    "sourceOrder": 207,
-    "synthesizedOptions": true,
-    "topics": [
-      "const-static",
-      "constructor-destructor",
-      "class-object"
-    ],
-    "type": "code-output",
-    "id": "c1-201",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "ITFDUT",
       "verified": true
     }
   },

@@ -1,7 +1,8 @@
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, Calendar, ChevronRight } from 'lucide-react';
 import { useMemo } from 'react';
 import { CHAPTERS_META } from '../../data/chapters';
 import { useArena } from '../../context/ArenaContext';
+import { computeStudyPlan, formatShortDateVi } from '../../lib/schedule';
 import { getLocalDateKey } from '../../lib/storage';
 
 export function DashboardView() {
@@ -14,6 +15,7 @@ export function DashboardView() {
     rankInfo,
     launchPractice,
     setActiveTab,
+    setExamDate,
   } = useArena();
 
   const todayStats = profile.activityByDate[getLocalDateKey()] ?? {
@@ -21,6 +23,19 @@ export function DashboardView() {
     correct: 0,
     xp: 0,
   };
+
+  const studyPlan = useMemo(
+    () => computeStudyPlan(profile, questions),
+    [profile, questions]
+  );
+
+  const examDateShort = formatShortDateVi(studyPlan.examDateKey);
+  const countdownText =
+    studyPlan.daysUntilExam > 0
+      ? `Còn ${studyPlan.daysUntilExam} ngày tới kỳ thi (${examDateShort})`
+      : studyPlan.daysUntilExam === 0
+      ? `Hôm nay là ngày thi (${examDateShort})`
+      : `Kỳ thi đã qua (${examDateShort})`;
 
   const unseenCount = Math.max(0, diagnostics.totalQuestions - diagnostics.attemptedCount);
 
@@ -108,11 +123,37 @@ export function DashboardView() {
           </div>
 
           <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-[28px]">
-            Lộ trình 10 ngày · C++ OOP
+            Lộ trình {studyPlan.hasCustomExamDate ? 'ôn thi cuối kỳ' : '10 ngày'} · C++ OOP
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             Chặng 1 (N1–N3): hoàn tất Chương 1 · Chặng 2 (N4–N7): Chương 2–3 · Chặng 3 (N8–N10): Chương 4–6 &amp; đề thi thật 45 câu / 60 phút.
           </p>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)]">
+              <Calendar className="h-3.5 w-3.5" />
+              <span>{countdownText}</span>
+            </span>
+            <label className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
+              <span>Đổi ngày thi:</span>
+              <input
+                type="date"
+                aria-label="Đặt ngày thi"
+                value={studyPlan.examDateKey}
+                onChange={(e) => setExamDate(e.target.value || null)}
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--text-primary)]"
+              />
+            </label>
+            {studyPlan.hasCustomExamDate && (
+              <button
+                type="button"
+                onClick={() => setExamDate(null)}
+                className="text-[11px] text-[var(--text-muted)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline"
+              >
+                Mặc định 10 ngày
+              </button>
+            )}
+          </div>
 
           <div className="pt-1">
             <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
@@ -141,22 +182,34 @@ export function DashboardView() {
             <ArrowRight className="h-4 w-4" />
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('exam')}
-            className="text-xs font-medium text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
-          >
-            Thi thật 45 câu · 60 phút
-          </button>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setActiveTab('exam')}
+              className="text-xs font-medium text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
+            >
+              Thi thật 45 câu · 60 phút
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('cheatsheet')}
+              className="text-xs font-medium text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
+            >
+              Mở Sổ mẹo nhớ
+            </button>
+          </div>
         </div>
       </section>
 
       {/* Open 4-column Telemetry Strip (no boxed cards) */}
       <section className="grid grid-cols-2 gap-y-6 border-b border-[var(--border-subtle)] pb-8 sm:grid-cols-4 sm:gap-x-6">
         <div className="sm:border-r sm:border-[var(--border-subtle)] sm:pr-4">
-          <p className="text-xs text-[var(--text-muted)]">Hôm nay</p>
+          <p className="text-xs text-[var(--text-muted)]">Hôm nay · Chỉ tiêu</p>
           <p className="mt-1 tabular-nums text-2xl font-semibold text-[var(--text-primary)]">
             {todayStats.answered}
+            <span className="text-base font-normal text-[var(--text-muted)]">
+              /{studyPlan.dynamicDailyTarget}
+            </span>
             <span className="ml-1 text-sm font-normal text-[var(--text-muted)]">câu</span>
           </p>
         </div>
