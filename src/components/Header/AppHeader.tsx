@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useArena } from '../../context/ArenaContext';
 import type { AppTab } from '../../types/quiz';
+import { BrandLogo } from '../BrandLogo';
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
@@ -33,19 +34,21 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Minimal Brand Wordmark */}
+        {/* Geometric Hex Crest Brand Lockup */}
         <button
           type="button"
           onClick={() => setActiveTab('dashboard')}
           className="pressable flex items-center gap-2.5 rounded-md py-1 pr-2 text-left"
         >
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 rounded-xs bg-[var(--accent-primary)]"
-          />
-          <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-            OOP Final Arena
-          </span>
+          <BrandLogo className="h-8 w-8 shrink-0" />
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[15px] font-bold tracking-tight text-[var(--text-primary)]">
+              OOP Final
+            </span>
+            <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--accent-primary)]">
+              ARENA
+            </span>
+          </div>
         </button>
 
         {/* Desktop Underline Navigation */}
