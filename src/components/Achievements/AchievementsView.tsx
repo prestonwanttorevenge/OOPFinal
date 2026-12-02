@@ -36,6 +36,8 @@ const RARITY_STYLES: Record<AchievementRarity, { label: string; color: string }>
 export function AchievementsView() {
   const {
     profile,
+    questions,
+    diagnostics,
     achievementStates,
     rankInfo,
     replaceProfile,
@@ -60,8 +62,11 @@ export function AchievementsView() {
     return [...list].sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || b.percent - a.percent);
   }, [achievementStates, categoryFilter]);
 
-  // 10-day exam sprint tracker (anchors at earliest active date, or rolling last 10 days if > 10 days elapsed)
-  const DAILY_GOAL = 30;
+  // 10-day exam sprint tracker: Stage 1 (N1-N3) finishes C1 in 3 days; Stage 2 (N4-N10) covers C2-C6 & Mock Exams
+  const stage1Total = Math.max(1, questions.length);
+  const STAGE1_DAILY_GOAL = Math.ceil(stage1Total / 3);
+  const STAGE2_DAILY_GOAL = 65;
+
   const sprintDays = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -89,12 +94,17 @@ export function AchievementsView() {
       shortDate: string;
       isToday: boolean;
       isFuture: boolean;
+      isStage1: boolean;
+      goal: number;
       count: number;
       correct: number;
       pct: number;
     }[] = [];
 
     for (let i = 0; i < 10; i++) {
+      const dayNum = i + 1;
+      const isStage1 = dayNum <= 3;
+      const goal = isStage1 ? STAGE1_DAILY_GOAL : STAGE2_DAILY_GOAL;
       const dt = new Date(startDate);
       dt.setDate(startDate.getDate() + i);
       const key = getLocalDateKey(dt.getTime());
@@ -105,20 +115,22 @@ export function AchievementsView() {
         dt.getMonth() + 1
       ).padStart(2, '0')}`;
       cells.push({
-        dayNum: i + 1,
+        dayNum,
         key,
         shortDate,
         isToday: key === todayKey,
         isFuture: dt.getTime() > today.getTime(),
+        isStage1,
+        goal,
         count,
         correct,
-        pct: Math.min(100, Math.round((count / DAILY_GOAL) * 100)),
+        pct: Math.min(100, Math.round((count / goal) * 100)),
       });
     }
     return cells;
-  }, [profile.activityByDate]);
+  }, [STAGE1_DAILY_GOAL, profile.activityByDate]);
 
-  const sprintGoalHitDays = sprintDays.filter((d) => d.count >= DAILY_GOAL).length;
+  const sprintGoalHitDays = sprintDays.filter((d) => d.count >= d.goal).length;
 
   const accuracyPct =
     profile.totalAnswered > 0
@@ -217,18 +229,28 @@ export function AchievementsView() {
 
       {/* 10-Day Exam Sprint Tracker */}
       <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Lộ trình nước rút 10 ngày
-            </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              Mục tiêu mỗi ngày: <strong className="font-mono text-[var(--text-secondary)]">{DAILY_GOAL} câu</strong> · Đạt chỉ tiêu{' '}
-              <strong className="font-mono text-[var(--semantic-pass)]">{sprintGoalHitDays}/10</strong> ngày
-            </p>
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Lộ trình nước rút 10 ngày
+              </h2>
+              <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--semantic-pass)]">
+                Đạt chỉ tiêu {sprintGoalHitDays}/10 ngày
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded border border-[var(--accent-gold)]/40 bg-[var(--accent-gold-soft)] px-2 py-0.5 text-[var(--accent-gold)]">
+                Chặng 1 (N1–N3): xong C1 trong 3 ngày ({diagnostics.attemptedCount}/{stage1Total} câu ·{' '}
+                <strong className="font-mono">{STAGE1_DAILY_GOAL}</strong> câu/ngày)
+              </span>
+              <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[var(--text-secondary)]">
+                Chặng 2 (N4–N10): C2–C6 &amp; Thi thử ({STAGE2_DAILY_GOAL} câu/ngày)
+              </span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid shrink-0 grid-cols-3 gap-2">
             <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5">
               <p className="text-[10px] text-[var(--text-muted)]">Tổng lượt làm</p>
               <p className="font-mono text-sm font-bold text-[var(--text-primary)]">
@@ -252,19 +274,22 @@ export function AchievementsView() {
 
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-10">
           {sprintDays.map((day) => {
-            const doneGoal = day.count >= DAILY_GOAL;
+            const doneGoal = day.count >= day.goal;
             const acc = day.count > 0 ? Math.round((day.correct / day.count) * 100) : 0;
 
             return (
               <div
                 key={day.key}
+                title={`${day.shortDate}: ${day.count}/${day.goal} câu`}
                 className={`flex flex-col justify-between rounded-md border p-2.5 transition-colors ${
                   day.isToday
                     ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
                     : doneGoal
                     ? 'border-[var(--semantic-pass)]/50 bg-[var(--semantic-pass-soft)]'
+                    : day.isStage1
+                    ? 'border-[var(--accent-gold)]/35 bg-[var(--bg-elevated)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
-                } ${day.isFuture ? 'opacity-60' : ''}`}
+                } ${day.isFuture ? 'opacity-65' : ''}`}
               >
                 <div className="flex items-center justify-between gap-1">
                   <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">
@@ -275,14 +300,22 @@ export function AchievementsView() {
                   </span>
                 </div>
 
-                <div className="my-2">
+                {day.isStage1 ? (
+                  <span className="mt-1 inline-block w-fit rounded bg-[var(--accent-gold-soft)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[var(--accent-gold)]">
+                    Chặng 1
+                  </span>
+                ) : (
+                  <span className="mt-1 inline-block w-fit rounded bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--text-muted)]">
+                    Chặng 2
+                  </span>
+                )}
+
+                <div className="my-1.5">
                   <p className="font-mono text-sm font-bold text-[var(--text-primary)]">
-                    {day.count > 0 ? `${day.count}` : '—'}
-                    {day.count > 0 && (
-                      <span className="ml-1 text-[10px] font-normal text-[var(--text-secondary)]">
-                        câu
-                      </span>
-                    )}
+                    {day.count > 0 ? `${day.count}` : '0'}
+                    <span className="text-[10px] font-normal text-[var(--text-muted)]">
+                      /{day.goal}
+                    </span>
                   </p>
                   <p className="text-[10px] text-[var(--text-muted)]">
                     {day.count > 0 ? `${acc}% đúng` : day.isFuture ? 'Sắp tới' : 'Chưa học'}
@@ -296,6 +329,8 @@ export function AchievementsView() {
                       width: `${day.pct}%`,
                       backgroundColor: doneGoal
                         ? 'var(--semantic-pass)'
+                        : day.isStage1
+                        ? 'var(--accent-gold)'
                         : 'var(--accent-primary)',
                     }}
                   />

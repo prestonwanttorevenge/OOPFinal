@@ -6,6 +6,7 @@
 node_modules/
 dist/
 .vite/
+*.tsbuildinfo
 
 # Compiled binaries & Python cache
 *.exe

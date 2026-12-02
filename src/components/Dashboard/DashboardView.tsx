@@ -208,7 +208,7 @@ export function DashboardView() {
             <div className="mt-4 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[var(--text-secondary)]">
-                  Tiến độ làm chủ chương
+                  Chặng 1 (3 ngày xong C1 · mục tiêu ~{Math.ceil(Math.max(1, diagnostics.totalQuestions) / 3)} câu/ngày · còn {unseenCount} câu)
                 </span>
                 <span className="font-mono font-semibold text-[var(--text-primary)]">
                   {diagnostics.totalQuestions > 0
