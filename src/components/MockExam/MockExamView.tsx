@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -20,12 +21,6 @@ import { ExplanationPanel } from '../ExplanationPanel/ExplanationPanel';
 
 type ExamPhase = 'setup' | 'active' | 'results';
 type ExamSource = 'balanced-all' | 'weak-unseen';
-
-const EXAM_PRESETS = [
-  { id: 'real', label: 'Đề thi thật', count: 45, minutes: 60, note: 'Chuẩn đề cuối kỳ · 45 câu / 60 phút' },
-  { id: 'mid', label: 'Luyện nhanh 30', count: 30, minutes: 40, note: 'Kiểm tra tốc độ trung bình' },
-  { id: 'sprint', label: 'Test nhanh 15', count: 15, minutes: 20, note: 'Ôn gọn trước giờ ngủ' },
-];
 
 function formatSeconds(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -69,28 +64,32 @@ export function MockExamView() {
       : questions.filter((q) => q.chapter === chapterScope);
   }, [chapterScope, questions]);
 
-  const startExam = () => {
+  const startExam = (overrideCount?: number, overrideMinutes?: number) => {
+    const targetCount = overrideCount ?? questionCount;
+    const targetMinutes = overrideMinutes ?? durationMin;
+    if (overrideCount) setQuestionCount(overrideCount);
+    if (overrideMinutes) setDurationMin(overrideMinutes);
+
     let pool = [...scopedPool];
     if (sourceMode === 'weak-unseen') {
       const priority = pool.filter((q) => {
         const p = profile.questionProgress[q.id];
         return !p || p.attempts === 0 || isWeakQuestion(p);
       });
-      if (priority.length >= Math.min(10, questionCount)) {
+      if (priority.length >= Math.min(10, targetCount)) {
         pool = priority;
       }
     }
 
     let chosen: Question[] = [];
     if (chapterScope === 'ALL' && sourceMode === 'balanced-all') {
-      // Proportional stratified sampling across C1..C6
       const byChapter = new Map<string, Question[]>();
       for (const q of pool) {
         const arr = byChapter.get(q.chapter) ?? [];
         arr.push(q);
         byChapter.set(q.chapter, arr);
       }
-      const targetTotal = Math.min(questionCount, pool.length);
+      const targetTotal = Math.min(targetCount, pool.length);
       const pickedIds = new Set<string>();
       for (const [, list] of byChapter) {
         const shuffled = shuffleArray(list);
@@ -112,14 +111,14 @@ export function MockExamView() {
       }
       chosen = shuffleArray(chosen);
     } else {
-      chosen = shuffleArray(pool).slice(0, Math.min(questionCount, pool.length));
+      chosen = shuffleArray(pool).slice(0, Math.min(targetCount, pool.length));
     }
 
     setExamQuestions(chosen);
     setExamOptionSeed(Date.now());
     setAnswers({});
     setCurrentIdx(0);
-    setSecondsLeft(durationMin * 60);
+    setSecondsLeft(targetMinutes * 60);
     setStartedAt(Date.now());
     setConfirmSubmit(false);
     setLastAttempt(null);
@@ -218,138 +217,265 @@ export function MockExamView() {
 
   if (phase === 'setup') {
     return (
-      <div className="mx-auto max-w-4xl space-y-10">
-        <section className="border-b border-[var(--border-subtle)] pb-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-                Thi thử cuối kỳ
-              </h1>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                Không hiện đáp án giữa chừng. Đáp án A–D tự động đảo vị trí để tránh học vẹt chữ cái, chấm điểm hệ 10 sau khi nộp bài.
-              </p>
+      <div className="space-y-12 pt-2">
+        {/* Notion Pricing Hero (sub_pricing_top.png) */}
+        <section className="max-w-3xl space-y-4">
+          <h1 className="text-4xl leading-[1.06] font-semibold tracking-[-0.035em] text-[var(--text-primary)] sm:text-[52px]">
+            Một phòng thi chuẩn để kiểm chứng năng lực.
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)] sm:text-base">
+            Không hiện đáp án giữa chừng. Tự động đảo vị trí A–D chống học vẹt và chấm điểm hệ 10 kèm phân tích điểm yếu theo chương.
+          </p>
+        </section>
+
+        {/* Top Segmented Timer Toggle Bar (sub_pricing_top.png billing toggle pattern) */}
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex rounded-full bg-[var(--bg-callout)] p-1">
+                <button
+                  type="button"
+                  onClick={() => setStrictTimer(true)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                    strictTimer
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  Bấm giờ chuẩn
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStrictTimer(false)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                    !strictTimer
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  Luyện tự do
+                </button>
+              </div>
+              <span className="text-xs text-[var(--text-muted)]">
+                {strictTimer
+                  ? 'Tự động nộp bài khi hết đồng hồ đếm ngược'
+                  : 'Không giới hạn thời gian — phù hợp luyện tốc độ đọc'}
+              </span>
             </div>
+
             <span className="tabular-nums font-mono text-xs text-[var(--text-muted)]">
               Nguồn hiện có: {scopedPool.length} câu
             </span>
           </div>
 
-          {/* Preset selector */}
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {EXAM_PRESETS.map((preset) => {
-              const selected =
-                questionCount === preset.count && durationMin === preset.minutes;
-              return (
+          {/* 2 Side-by-Side Notion Pricing Containers */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Left White Container: Quick & Mid Tiers */}
+            <div className="flex flex-col justify-between rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                  Ôn nhanh &amp; củng cố tốc độ.
+                </h2>
+
+                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  {/* Tier 1: 15q */}
+                  <div className="flex flex-col justify-between space-y-5">
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
+                        Khởi động nhanh
+                      </p>
+                      <div className="mt-2 flex items-baseline gap-1.5">
+                        <span className="tabular-nums text-3xl font-bold text-[var(--text-primary)]">
+                          15 câu
+                        </span>
+                        <span className="text-xs text-[var(--text-muted)]">
+                          {strictTimer ? '/ 15 phút' : '/ tự do'}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        Kiểm tra phản xạ nhanh trước giờ học hoặc trước khi ngủ.
+                      </p>
+
+                      <ul className="mt-4 space-y-2 text-xs text-[var(--text-secondary)]">
+                        <li className="flex items-center gap-2">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--semantic-pass)]" />
+                          <span>Đảo thứ tự A–D tự động</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--semantic-pass)]" />
+                          <span>Chấm hệ 10 &amp; chữa câu sai</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={scopedPool.length === 0}
+                      onClick={() => startExam(15, 15)}
+                      className="notion-pill-secondary pressable w-full py-2.5 text-xs disabled:opacity-45"
+                    >
+                      Làm đề 15 câu
+                    </button>
+                  </div>
+
+                  {/* Tier 2: 30q */}
+                  <div className="flex flex-col justify-between space-y-5 border-t border-[var(--border-subtle)] pt-5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
+                        Luyện chuyên sâu
+                      </p>
+                      <div className="mt-2 flex items-baseline gap-1.5">
+                        <span className="tabular-nums text-3xl font-bold text-[var(--text-primary)]">
+                          30 câu
+                        </span>
+                        <span className="text-xs text-[var(--text-muted)]">
+                          {strictTimer ? '/ 35 phút' : '/ tự do'}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        Tăng sức bền đọc code dài và luyện nhịp 60 giây mỗi câu.
+                      </p>
+
+                      <ul className="mt-4 space-y-2 text-xs text-[var(--text-secondary)]">
+                        <li className="flex items-center gap-2">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--semantic-pass)]" />
+                          <span>Rà đều các bẫy hay nhầm</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--semantic-pass)]" />
+                          <span>Thống kê chính xác từng chương</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={scopedPool.length === 0}
+                      onClick={() => startExam(30, 35)}
+                      className="notion-pill-secondary pressable w-full py-2.5 text-xs disabled:opacity-45"
+                    >
+                      Làm đề 30 câu
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Featured Warm-Stone Container: Real 45q Exam + Scope Controls */}
+            <div className="flex flex-col justify-between space-y-6 rounded-[24px] bg-[var(--bg-callout)] p-6 sm:p-8">
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                  Mô phỏng phòng thi thật.
+                </h2>
+
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">
+                      Đề thật cuối kỳ
+                    </span>
+                    <span className="rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-on-primary)]">
+                      Được đề xuất
+                    </span>
+                  </div>
+
+                  <div className="mt-2 flex items-baseline gap-1.5">
+                    <span className="tabular-nums text-3xl font-bold text-[var(--text-primary)]">
+                      45 câu
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)]">
+                      {strictTimer ? '/ 60 phút' : '/ không giới hạn'}
+                    </span>
+                  </div>
+                </div>
+
+                <ul className="grid grid-cols-1 gap-2 text-xs text-[var(--text-secondary)] sm:grid-cols-2">
+                  <li className="flex items-center gap-2">
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[var(--semantic-pass)]" />
+                    <span>Phân bổ tỷ lệ chuẩn C1–C6</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[var(--semantic-pass)]" />
+                    <span>Đảo đáp án A–D mọi câu</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[var(--semantic-pass)]" />
+                    <span>Mở khóa huy hiệu Đề thật 8.0+</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[var(--semantic-pass)]" />
+                    <span>Chữa chi tiết kèm g++17 log</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Clean White Config Box inside Featured Panel */}
+              <div className="space-y-4 rounded-2xl bg-[var(--bg-surface)] p-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="exam-scope"
+                      className="block text-[11.5px] font-medium text-[var(--text-secondary)]"
+                    >
+                      Phạm vi đề thi
+                    </label>
+                    <select
+                      id="exam-scope"
+                      value={chapterScope}
+                      onChange={(e) => setChapterScope(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="ALL">Tổng hợp toàn bộ (C1–C6)</option>
+                      {CHAPTERS_META.map((ch) => (
+                        <option key={ch.id} value={ch.id}>
+                          Chỉ {ch.id}: {ch.title.replace(/^Chương \d+( & Đề tổng hợp)?:\s*/i, '')}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="exam-source"
+                      className="block text-[11.5px] font-medium text-[var(--text-secondary)]"
+                    >
+                      Cách bốc câu hỏi
+                    </label>
+                    <select
+                      id="exam-source"
+                      value={sourceMode}
+                      onChange={(e) => setSourceMode(e.target.value as ExamSource)}
+                      className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="balanced-all">Cân bằng ngẫu nhiên theo chương</option>
+                      <option value="weak-unseen">Ưu tiên câu chưa làm &amp; hay sai</option>
+                    </select>
+                  </div>
+                </div>
+
                 <button
-                  key={preset.id}
                   type="button"
-                  onClick={() => {
-                    setQuestionCount(preset.count);
-                    setDurationMin(preset.minutes);
-                  }}
-                  className={`pressable rounded-lg border p-4 text-left ${
-                    selected
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
-                  }`}
+                  disabled={scopedPool.length === 0}
+                  onClick={() => startExam(45, 60)}
+                  className="notion-pill-primary pressable flex w-full items-center justify-center gap-2 py-2.5 text-sm disabled:opacity-45"
                 >
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">
-                    {preset.label}
-                  </p>
-                  <p className="mt-1 tabular-nums font-mono text-xs font-medium text-[var(--accent-primary)]">
-                    {preset.count} câu · {preset.minutes} phút
-                  </p>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">{preset.note}</p>
+                  <Play className="h-4 w-4" />
+                  <span>
+                    Bắt đầu làm đề thật ({Math.min(45, scopedPool.length)} câu
+                    {strictTimer ? ' · 60 phút' : ''})
+                  </span>
                 </button>
-              );
-            })}
-          </div>
-
-          {/* Scope & options */}
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <label
-                htmlFor="exam-scope"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                Phạm vi đề thi
-              </label>
-              <select
-                id="exam-scope"
-                value={chapterScope}
-                onChange={(e) => setChapterScope(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="ALL">Tổng hợp toàn bộ (C1–C6)</option>
-                {CHAPTERS_META.map((ch) => (
-                  <option key={ch.id} value={ch.id}>
-                    Chỉ {ch.id}: {ch.title.replace(/^Chương \d+( & Đề tổng hợp)?:\s*/i, '')}
-                  </option>
-                ))}
-              </select>
+              </div>
             </div>
-
-            <div>
-              <label
-                htmlFor="exam-source"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                Cách bốc câu hỏi
-              </label>
-              <select
-                id="exam-source"
-                value={sourceMode}
-                onChange={(e) => setSourceMode(e.target.value as ExamSource)}
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="balanced-all">Cân bằng ngẫu nhiên theo chương</option>
-                <option value="weak-unseen">Ưu tiên câu chưa làm &amp; hay sai</option>
-              </select>
-            </div>
-
-            <div>
-              <span className="block text-xs font-medium text-[var(--text-secondary)]">
-                Đồng hồ đếm ngược
-              </span>
-              <button
-                type="button"
-                onClick={() => setStrictTimer((v) => !v)}
-                className={`pressable mt-1.5 w-full rounded-lg border px-3 py-2 text-left text-xs font-medium ${
-                  strictTimer
-                    ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
-                    : 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                }`}
-              >
-                {strictTimer
-                  ? `Bấm giờ chuẩn (${durationMin} phút — tự nộp khi hết)`
-                  : 'Không giới hạn giờ (tự do)'}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-6 flex justify-end">
-            <button
-              type="button"
-              disabled={scopedPool.length === 0}
-              onClick={startExam}
-              className="pressable inline-flex items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-on-primary)] hover:opacity-92 disabled:opacity-45"
-            >
-              <Play className="h-4 w-4" />
-              <span>
-                Bắt đầu làm đề ({Math.min(questionCount, scopedPool.length)} câu
-                {strictTimer ? ` · ${durationMin} phút` : ''})
-              </span>
-            </button>
           </div>
         </section>
 
         {/* Recent History */}
         {profile.examHistory.length > 0 && (
-          <section>
-            <h2 className="mb-3 text-base font-semibold text-[var(--text-primary)]">
+          <section className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h2 className="mb-4 text-base font-semibold text-[var(--text-primary)]">
               Lịch sử thi thử gần đây
             </h2>
-            <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
+            <div className="divide-y divide-[var(--border-subtle)]">
               {profile.examHistory.slice(0, 8).map((ex) => {
                 const grade10 = ((ex.correctCount / Math.max(1, ex.totalQuestions)) * 10).toFixed(1);
                 return (
@@ -363,7 +489,7 @@ export function MockExamView() {
                           ex.scorePercent >= 80
                             ? 'text-[var(--semantic-pass)]'
                             : ex.scorePercent >= 50
-                            ? 'text-[var(--accent-primary)]'
+                            ? 'text-[var(--accent-ink)]'
                             : 'text-[var(--semantic-fail)]'
                         }`}
                       >
@@ -376,7 +502,7 @@ export function MockExamView() {
                     </div>
                     <div className="flex items-center gap-4 tabular-nums font-mono text-[var(--text-muted)]">
                       <span>{formatSeconds(ex.durationSec)}</span>
-                      <span className="text-[var(--accent-primary)]">+{ex.xpEarned} XP</span>
+                      <span className="text-[var(--accent-ink)]">+{ex.xpEarned} XP</span>
                       <span>{new Date(ex.timestamp).toLocaleDateString('vi-VN')}</span>
                     </div>
                   </div>
@@ -392,9 +518,8 @@ export function MockExamView() {
   if (phase === 'active' && activeQuestion) {
     const timeDanger = strictTimer && secondsLeft <= 180;
     return (
-      <div className="mx-auto max-w-6xl space-y-5">
-        {/* Top bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3.5">
+      <div className="space-y-6 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--bg-callout)] px-4 py-3">
           <div className="flex items-center gap-4 text-sm">
             <span className="tabular-nums font-mono font-semibold text-[var(--text-primary)]">
               Câu {currentIdx + 1}/{examQuestions.length}
@@ -407,7 +532,7 @@ export function MockExamView() {
           <div className="flex items-center gap-3">
             {strictTimer && (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 tabular-nums font-mono text-sm font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 tabular-nums font-mono text-sm font-semibold ${
                   timeDanger
                     ? 'bg-[var(--semantic-fail-soft)] text-[var(--semantic-fail)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
@@ -421,7 +546,7 @@ export function MockExamView() {
             <button
               type="button"
               onClick={() => setConfirmSubmit(true)}
-              className="pressable inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)]"
+              className="notion-pill-primary pressable inline-flex items-center gap-1.5 px-4 py-1.5 text-xs"
             >
               <Send className="h-3.5 w-3.5" />
               <span>Nộp bài</span>
@@ -433,10 +558,10 @@ export function MockExamView() {
           <div
             role="alertdialog"
             aria-label="Xác nhận nộp bài"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] px-4 py-3"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--tint-blue)] px-5 py-3.5"
           >
             <div className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
-              <AlertCircle className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" />
               <span>
                 Bạn đã chọn <strong>{answeredCount}/{examQuestions.length}</strong> câu. Nộp bài ngay để chấm điểm?
               </span>
@@ -445,14 +570,14 @@ export function MockExamView() {
               <button
                 type="button"
                 onClick={() => setConfirmSubmit(false)}
-                className="rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="notion-pill-secondary px-3.5 py-1.5 text-xs"
               >
                 Làm tiếp
               </button>
               <button
                 type="button"
                 onClick={submitExam}
-                className="pressable rounded-md bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)]"
+                className="notion-pill-primary pressable px-4 py-1.5 text-xs"
               >
                 Xác nhận nộp bài
               </button>
@@ -460,7 +585,6 @@ export function MockExamView() {
           </div>
         )}
 
-        {/* Question palette */}
         <div className="flex flex-wrap gap-1.5">
           {examQuestions.map((q, idx) => {
             const answered = typeof answers[q.id] === 'number';
@@ -470,11 +594,11 @@ export function MockExamView() {
                 key={q.id}
                 type="button"
                 onClick={() => setCurrentIdx(idx)}
-                className={`h-7 min-w-8 rounded border px-1.5 tabular-nums font-mono text-xs font-medium transition-colors ${
+                className={`h-7 min-w-8 rounded-lg border px-1.5 tabular-nums font-mono text-xs font-medium transition-colors ${
                   answered
-                    ? 'border-[var(--accent-primary)]/50 bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                    ? 'border-[var(--accent-ink)]/40 bg-[var(--tint-blue)] text-[var(--accent-ink)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                } ${isCurrent ? 'ring-2 ring-[var(--accent-primary)]' : ''}`}
+                } ${isCurrent ? 'ring-2 ring-[var(--accent-ink)]' : ''}`}
               >
                 {idx + 1}
               </button>
@@ -501,7 +625,7 @@ export function MockExamView() {
 
           <div className={activeQuestion.code ? 'lg:col-span-5' : ''}>
             <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-              <span className="font-mono font-semibold text-[var(--accent-primary)]">
+              <span className="font-mono font-semibold text-[var(--accent-ink)]">
                 {activeQuestion.id.toUpperCase()}
               </span>
               <span>{TOPIC_LABELS[activeQuestion.topics[0]]}</span>
@@ -521,17 +645,17 @@ export function MockExamView() {
                     onClick={() =>
                       setAnswers((prev) => ({ ...prev, [activeQuestion.id]: originalIdx }))
                     }
-                    className={`pressable flex w-full items-center gap-3 rounded-lg border px-3.5 py-3 text-left ${
+                    className={`pressable flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left ${
                       chosen
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--text-primary)]'
+                        ? 'border-[var(--accent-ink)] bg-[var(--tint-blue)] text-[var(--text-primary)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded font-mono text-xs font-semibold ${
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-semibold ${
                         chosen
                           ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
-                          : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
+                          : 'bg-[var(--bg-callout)] text-[var(--text-muted)]'
                       }`}
                     >
                       {OPTION_LETTERS[displayIdx] ?? displayIdx + 1}
@@ -547,7 +671,7 @@ export function MockExamView() {
                 type="button"
                 disabled={currentIdx === 0}
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="pressable inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] disabled:opacity-35"
+                className="notion-pill-secondary pressable inline-flex items-center gap-1 px-4 py-1.5 text-xs disabled:opacity-35"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Trước</span>
@@ -558,7 +682,7 @@ export function MockExamView() {
                 onClick={() =>
                   setCurrentIdx((i) => Math.min(examQuestions.length - 1, i + 1))
                 }
-                className="pressable inline-flex items-center gap-1 rounded-md bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)] disabled:opacity-35"
+                className="notion-pill-primary pressable inline-flex items-center gap-1 px-4 py-1.5 text-xs disabled:opacity-35"
               >
                 <span>Câu tiếp</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -575,15 +699,15 @@ export function MockExamView() {
     : '0.0';
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="space-y-8 pt-2">
       {lastAttempt && (
-        <section className="flex flex-col justify-between gap-6 border-b border-[var(--border-subtle)] pb-8 sm:flex-row sm:items-end">
+        <section className="flex flex-col justify-between gap-6 rounded-[24px] bg-[var(--bg-callout)] p-6 sm:flex-row sm:items-end sm:p-8">
           <div>
             <p className="text-xs font-medium text-[var(--text-secondary)]">
               Kết quả bài thi thử
             </p>
             <div className="mt-1 flex items-baseline gap-3">
-              <h1 className="tabular-nums text-3xl font-bold text-[var(--text-primary)]">
+              <h1 className="tabular-nums text-4xl font-bold tracking-tight text-[var(--text-primary)]">
                 {grade10} / 10
               </h1>
               <span className="tabular-nums font-mono text-sm text-[var(--text-secondary)]">
@@ -593,7 +717,7 @@ export function MockExamView() {
             </div>
             <p className="mt-1.5 text-xs text-[var(--text-muted)]">
               Thời gian làm bài: <strong className="tabular-nums font-mono text-[var(--text-secondary)]">{formatSeconds(lastAttempt.durationSec)}</strong> · Nhận{' '}
-              <strong className="tabular-nums font-mono text-[var(--accent-primary)]">
+              <strong className="tabular-nums font-mono text-[var(--accent-ink)]">
                 +{lastAttempt.xpEarned} XP
               </strong>
             </p>
@@ -603,7 +727,7 @@ export function MockExamView() {
             <button
               type="button"
               onClick={() => setPhase('setup')}
-              className="pressable inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              className="notion-pill-secondary pressable inline-flex items-center gap-1.5 bg-[var(--bg-surface)] px-4 py-2 text-xs"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Thi đề mới</span>
@@ -612,7 +736,7 @@ export function MockExamView() {
               <button
                 type="button"
                 onClick={() => launchPractice({ chapterId: 'ALL', filterMode: 'wrong' })}
-                className="pressable inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-on-primary)]"
+                className="notion-pill-primary pressable inline-flex items-center gap-1.5 px-4 py-2 text-xs"
               >
                 <span>Luyện lại câu sai</span>
               </button>
@@ -626,9 +750,9 @@ export function MockExamView() {
           {chapterBreakdown.map(([ch, stat]) => (
             <div
               key={ch}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5"
+              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3"
             >
-              <p className="font-mono text-xs font-semibold text-[var(--accent-primary)]">{ch}</p>
+              <p className="font-mono text-xs font-semibold text-[var(--accent-ink)]">{ch}</p>
               <p className="mt-0.5 tabular-nums font-mono text-sm font-semibold text-[var(--text-primary)]">
                 {stat.correct}/{stat.total}
               </p>
@@ -638,18 +762,18 @@ export function MockExamView() {
       )}
 
       {/* Review Filter */}
-      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+        <h2 className="text-lg font-semibold text-[var(--text-primary)]">
           Chữa bài chi tiết ({reviewQuestions.length} câu)
         </h2>
-        <div className="flex gap-4 text-xs">
+        <div className="inline-flex rounded-full bg-[var(--bg-callout)] p-1 text-xs">
           <button
             type="button"
             onClick={() => setReviewFilter('wrong')}
-            className={`border-b-2 pb-1 font-medium ${
+            className={`rounded-full px-3 py-1 font-medium ${
               reviewFilter === 'wrong'
-                ? 'border-[var(--semantic-fail)] text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-secondary)]'
+                ? 'bg-[var(--bg-surface)] text-[var(--semantic-fail)] shadow-2xs'
+                : 'text-[var(--text-secondary)]'
             }`}
           >
             Câu sai ({examQuestions.length - (lastAttempt?.correctCount ?? 0)})
@@ -657,10 +781,10 @@ export function MockExamView() {
           <button
             type="button"
             onClick={() => setReviewFilter('all')}
-            className={`border-b-2 pb-1 font-medium ${
+            className={`rounded-full px-3 py-1 font-medium ${
               reviewFilter === 'all'
-                ? 'border-[var(--accent-primary)] text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-secondary)]'
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
+                : 'text-[var(--text-secondary)]'
             }`}
           >
             Tất cả ({examQuestions.length})
@@ -688,7 +812,7 @@ export function MockExamView() {
               className="border-b border-[var(--border-subtle)] pb-8 last:border-b-0"
             >
               <div className="mb-3 flex flex-wrap items-center gap-3 text-xs">
-                <span className="font-mono font-semibold text-[var(--accent-primary)]">
+                <span className="font-mono font-semibold text-[var(--accent-ink)]">
                   {q.id.toUpperCase()}
                 </span>
                 {ok ? (

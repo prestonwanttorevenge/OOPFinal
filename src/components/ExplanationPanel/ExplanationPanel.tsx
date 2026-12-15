@@ -40,8 +40,8 @@ export function ExplanationPanel({ question, isCorrect, xpEarned }: ExplanationP
       aria-label="Giải thích đáp án"
       className="mt-6 space-y-5 border-t border-[var(--border-subtle)] pt-5"
     >
-      {/* Clean verdict header */}
-      <div className="flex items-start justify-between gap-3">
+      {/* Clean Notion Callout verdict */}
+      <div className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-callout)] p-4">
         <div className="flex items-start gap-2.5">
           {isCorrect ? (
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-pass)]" />
@@ -63,7 +63,7 @@ export function ExplanationPanel({ question, isCorrect, xpEarned }: ExplanationP
         </div>
 
         {typeof xpEarned === 'number' && xpEarned > 0 && (
-          <span className="shrink-0 tabular-nums font-mono text-xs font-semibold text-[var(--accent-primary)]">
+          <span className="shrink-0 tabular-nums font-mono text-xs font-semibold text-[var(--accent-ink)]">
             +{xpEarned} XP
           </span>
         )}
@@ -112,11 +112,11 @@ export function ExplanationPanel({ question, isCorrect, xpEarned }: ExplanationP
         </div>
       )}
 
-      {/* Subtle warm tint takeaway without side-bar slop */}
-      <div className="flex items-start gap-2.5 rounded-lg bg-[var(--accent-primary-soft)] px-3.5 py-3">
-        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+      {/* Subtle callout takeaway */}
+      <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--tint-blue)] px-4 py-3.5">
+        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-ink)]" />
         <p className="text-sm leading-relaxed text-[var(--text-primary)]">
-          <span className="font-semibold text-[var(--accent-primary)]">Mẹo nhớ: </span>
+          <span className="font-semibold text-[var(--accent-ink)]">Mẹo nhớ: </span>
           <InlineCodeText text={explanation.takeaway} />
         </p>
       </div>

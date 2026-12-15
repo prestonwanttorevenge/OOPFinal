@@ -74,7 +74,7 @@ export function CodeSpecimen({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-code)]">
+    <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-code)]">
       {/* Quiet file header */}
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-2.5">
         <div className="flex items-center gap-2.5">
@@ -105,7 +105,7 @@ export function CodeSpecimen({
                 onClick={() => setFontSize(sz)}
                 className={`rounded px-1.5 py-0.5 font-mono text-[11px] uppercase transition-colors ${
                   fontSize === sz
-                    ? 'text-[var(--accent-primary)] font-semibold'
+                    ? 'text-[var(--accent-ink)] font-semibold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -149,7 +149,7 @@ export function CodeSpecimen({
                   <td
                     className={`w-11 select-none pr-3.5 pl-3 text-right align-top font-mono text-xs ${
                       isHighlighted
-                        ? 'font-semibold text-[var(--accent-primary)]'
+                        ? 'font-semibold text-[var(--accent-ink)]'
                         : 'text-[var(--code-line-gutter)]'
                     }`}
                   >
@@ -172,7 +172,7 @@ export function CodeSpecimen({
       {revealHighlights && highlightLines.length > 0 && (
         <div className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--text-secondary)]">
           Dòng trọng tâm:{' '}
-          <span className="font-mono font-medium text-[var(--accent-primary)]">
+          <span className="font-mono font-medium text-[var(--accent-ink)]">
             {highlightLines.map((n) => `L${n}`).join(', ')}
           </span>
         </div>

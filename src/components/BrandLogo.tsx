@@ -11,38 +11,35 @@ export function BrandLogo({ className = 'h-8 w-8' }: BrandLogoProps) {
       aria-hidden="true"
       className={className}
     >
-      {/* Outer hexagonal shield */}
-      <polygon
-        points="18,1.5 32.3,9.75 32.3,26.25 18,34.5 3.7,26.25 3.7,9.75"
-        fill="var(--bg-code)"
-        stroke="var(--accent-primary)"
-        strokeWidth="1.6"
-        strokeLinejoin="miter"
-      />
-      {/* Subtle right-half geometric facet */}
-      <polygon
-        points="18,4.2 29.9,11.1 29.9,24.9 18,31.8"
-        fill="var(--accent-primary-soft)"
-      />
-      {/* Inner chamfer frame */}
-      <polygon
-        points="18,4.2 29.9,11.1 29.9,24.9 18,31.8 6.1,24.9 6.1,11.1"
-        stroke="var(--border-strong)"
-        strokeWidth="0.9"
-      />
-      {/* Angular C */}
+      {/* Notion-inspired crisp 3D-offset monochrome cube mark */}
       <path
-        d="M15.8 12.6H11.6L9.4 14.8V21.2L11.6 23.4H15.8"
+        d="M6.5 6.5L10.5 3.5H29.5L32.5 6.5V28.5L28.5 32.5H7.5L4.5 29.5V9.5L6.5 6.5Z"
+        fill="var(--bg-surface)"
         stroke="var(--text-primary)"
-        strokeWidth="2.3"
+        strokeWidth="2.1"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5 9L28 9L32 6"
+        stroke="var(--text-primary)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity="0.35"
+      />
+      {/* Clean geometric C */}
+      <path
+        d="M15.4 15.2H11.5L9.8 16.9V22.1L11.5 23.8H15.4"
+        stroke="var(--text-primary)"
+        strokeWidth="2.2"
         strokeLinecap="square"
         strokeLinejoin="miter"
       />
-      {/* Dual ++ marks */}
+      {/* Clean ++ */}
       <path
-        d="M20.2 15.6V20.4M17.8 18H22.6M25.8 15.6V20.4M23.4 18H28.2"
-        stroke="var(--accent-primary)"
-        strokeWidth="2.1"
+        d="M19.8 17.3V21.7M17.6 19.5H22M25.4 17.3V21.7M23.2 19.5H27.6"
+        stroke="var(--text-primary)"
+        strokeWidth="2.0"
         strokeLinecap="square"
       />
     </svg>

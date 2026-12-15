@@ -1,86 +1,105 @@
 @import "tailwindcss";
 
 :root,
-html.dark {
-  color-scheme: dark;
-  --bg-canvas: #0F1012;
-  --bg-surface: #16171B;
-  --bg-elevated: #1E1F25;
-  --bg-code: #0B0C0E;
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.15);
-  --text-primary: #EDEDEF;
-  --text-secondary: #9A9CA5;
-  --text-muted: #676A75;
-
-  --accent-primary: #E5A93C;
-  --accent-on-primary: #14110A;
-  --accent-primary-soft: rgba(229, 169, 60, 0.12);
-  --accent-ink: #93C5FD;
-
-  --semantic-pass: #4ADE80;
-  --semantic-pass-soft: rgba(74, 222, 128, 0.10);
-  --semantic-fail: #F87171;
-  --semantic-fail-soft: rgba(248, 113, 113, 0.10);
-
-  --code-line-highlight: rgba(229, 169, 60, 0.11);
-  --code-line-gutter: #555863;
-
-  /* Calm Obsidian Ink C++ syntax palette */
-  --hl-keyword: #E5A93C;
-  --hl-type: #93C5FD;
-  --hl-string: #86EFAC;
-  --hl-number: #FDBA74;
-  --hl-comment: #636670;
-  --hl-func: #C4B5FD;
-  --hl-meta: #FDBA74;
-  --hl-built-in: #93C5FD;
-
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.45);
-}
-
 html.light {
   color-scheme: light;
-  --bg-canvas: #FAF9F6;
+  --bg-canvas: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F2F0EB;
-  --bg-code: #F4F2ED;
-  --border-subtle: rgba(24, 24, 27, 0.08);
-  --border-strong: rgba(24, 24, 27, 0.16);
-  --text-primary: #18181B;
-  --text-secondary: #52525B;
-  --text-muted: #8B8B95;
+  --bg-callout: #F6F5F4;
+  --bg-elevated: #ECEAE7;
+  --bg-hover: rgba(0, 0, 0, 0.045);
+  --bg-code: #F6F5F4;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --text-primary: rgba(0, 0, 0, 0.95);
+  --text-secondary: rgba(0, 0, 0, 0.62);
+  --text-muted: rgba(0, 0, 0, 0.44);
 
-  --accent-primary: #B45309;
+  /* Signature notion.com/vi black full-pill primary CTA */
+  --accent-primary: #000000;
   --accent-on-primary: #FFFFFF;
-  --accent-primary-soft: rgba(180, 83, 9, 0.09);
-  --accent-ink: #1D4ED8;
+  --accent-primary-soft: #F6F5F4;
+  --accent-ink: #097FE8;
 
-  --semantic-pass: #15803D;
-  --semantic-pass-soft: rgba(21, 128, 61, 0.09);
+  --semantic-pass: #0F7B6C;
+  --semantic-pass-soft: #EDF7F4;
   --semantic-fail: #DC2626;
-  --semantic-fail-soft: rgba(220, 38, 38, 0.09);
+  --semantic-fail-soft: #FEF2F2;
+  --semantic-warn: #D9730D;
+  --semantic-warn-soft: #FFF5ED;
+  --semantic-on: #FFFFFF;
 
-  --code-line-highlight: rgba(180, 83, 9, 0.10);
-  --code-line-gutter: #9CA3AF;
+  --tint-blue: #F2F9FF;
+  --tint-peach: #FFF5ED;
+  --tint-pink: #FBEBF4;
+  --tint-mint: #F2FAFA;
 
-  /* Alabaster Paper C++ syntax palette */
-  --hl-keyword: #B45309;
-  --hl-type: #1D4ED8;
-  --hl-string: #15803D;
-  --hl-number: #9A3412;
-  --hl-comment: #71717A;
-  --hl-func: #6D28D9;
-  --hl-meta: #9A3412;
-  --hl-built-in: #1D4ED8;
+  --code-line-highlight: rgba(9, 127, 232, 0.09);
+  --code-line-gutter: rgba(0, 0, 0, 0.35);
 
-  --shadow-toast: 0 10px 28px rgba(24, 24, 27, 0.12);
+  --hl-keyword: #CF222E;
+  --hl-type: #0550AE;
+  --hl-string: #116329;
+  --hl-number: #953800;
+  --hl-comment: #6E7781;
+  --hl-func: #6639BA;
+  --hl-meta: #953800;
+  --hl-built-in: #0550AE;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-canvas: #0F0F0F;
+  --bg-surface: #171717;
+  --bg-callout: #1E1E1E;
+  --bg-elevated: #2A2A2A;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-code: #171717;
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: rgba(255, 255, 255, 0.94);
+  --text-secondary: rgba(255, 255, 255, 0.64);
+  --text-muted: rgba(255, 255, 255, 0.44);
+
+  --accent-primary: #FFFFFF;
+  --accent-on-primary: #000000;
+  --accent-primary-soft: #262626;
+  --accent-ink: #60A5FA;
+
+  --semantic-pass: #4ADE80;
+  --semantic-pass-soft: rgba(74, 222, 128, 0.14);
+  --semantic-fail: #F87171;
+  --semantic-fail-soft: rgba(248, 113, 113, 0.14);
+  --semantic-warn: #FFA344;
+  --semantic-warn-soft: rgba(255, 163, 68, 0.14);
+  --semantic-on: #0F0F0F;
+
+  --tint-blue: #152232;
+  --tint-peach: #281B14;
+  --tint-pink: #291823;
+  --tint-mint: #142524;
+
+  --code-line-highlight: rgba(96, 165, 250, 0.14);
+  --code-line-gutter: rgba(255, 255, 255, 0.30);
+
+  --hl-keyword: #FF7B72;
+  --hl-type: #79C0FF;
+  --hl-string: #7EE787;
+  --hl-number: #FFA657;
+  --hl-comment: #8B949E;
+  --hl-func: #D2A8FF;
+  --hl-meta: #FFA657;
+  --hl-built-in: #79C0FF;
+
+  --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
   html {
-    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
@@ -93,11 +112,11 @@ html.light {
     min-height: 100vh;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    caret-color: var(--accent-primary);
+    caret-color: var(--accent-ink);
   }
 
   ::selection {
-    background-color: var(--accent-primary-soft);
+    background-color: rgba(9, 127, 232, 0.16);
     color: var(--text-primary);
   }
 
@@ -110,13 +129,39 @@ html.light {
   }
 
   *:focus-visible {
-    outline: 2px solid var(--accent-primary);
+    outline: 2px solid var(--accent-ink);
     outline-offset: 2px;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.notion-shadow {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+.notion-pill-primary {
+  border-radius: 9999px;
+  background-color: var(--accent-primary);
+  color: var(--accent-on-primary);
+  font-weight: 500;
+  transition: transform 140ms var(--ease-out), opacity 150ms ease;
+}
+.notion-pill-primary:hover:not(:disabled) {
+  opacity: 0.86;
+}
+
+.notion-pill-secondary {
+  border-radius: 9999px;
+  background-color: var(--bg-callout);
+  color: var(--text-primary);
+  font-weight: 500;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease;
+}
+.notion-pill-secondary:hover:not(:disabled) {
+  background-color: var(--bg-elevated);
 }
 
 .pressable {
@@ -131,7 +176,7 @@ html.light {
     transition: background-color 150ms ease;
   }
   .hover-row:hover {
-    background-color: var(--bg-surface);
+    background-color: var(--bg-hover);
   }
 }
 

@@ -329,15 +329,51 @@ export function PracticeView() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* Calm minimal toolbar (no pill spam) */}
+      {/* Notion Marketplace Sub-bar Toolbar */}
       <div className="space-y-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-4">
+        {/* Row 1: Inline Filter Links + Search */}
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+          <div className="flex flex-wrap items-center gap-1">
+            {FILTER_LABELS.map((f) => {
+              const active = filterMode === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilterMode(f.id)}
+                  className={`rounded-lg px-3 py-1.5 text-[13.5px] transition-colors ${
+                    active
+                      ? 'bg-[var(--bg-callout)] font-semibold text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative md:w-80">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm từ khóa C++, lớp, hoặc mã câu..."
+              aria-label="Tìm kiếm câu hỏi"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1.5 pr-3 pl-9 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+            />
+          </div>
+        </div>
+
+        {/* Row 2: Chapter & Topic Selects + Utility Pills */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Chọn chương"
               value={chapterFilter}
               onChange={(e) => setChapterFilter(e.target.value)}
-              className="w-full max-w-full truncate rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:w-auto"
+              className="max-w-full truncate rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
             >
               <option value="ALL">Tất cả chương (C1–C6)</option>
               {CHAPTERS_META.map((c) => (
@@ -347,30 +383,24 @@ export function PracticeView() {
               ))}
             </select>
 
-            <div className="flex flex-wrap items-center gap-3">
-              {FILTER_LABELS.map((f) => {
-                const active = filterMode === f.id;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setFilterMode(f.id)}
-                    className={`border-b-2 py-1 text-xs font-medium transition-colors duration-150 ${
-                      active
-                        ? 'border-[var(--accent-primary)] text-[var(--text-primary)]'
-                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                );
-              })}
-            </div>
+            <select
+              aria-label="Lọc theo chủ đề"
+              value={topicFilter}
+              onChange={(e) => setTopicFilter(e.target.value as TopicId | 'all')}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-primary)] sm:w-52"
+            >
+              <option value="all">Tất cả chủ đề OOP</option>
+              {availableTopics.map((tid) => (
+                <option key={tid} value={tid}>
+                  {TOPIC_LABELS[tid] ?? tid}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {profile.currentCombo >= 2 && (
-              <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[var(--accent-primary)]">
+              <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[var(--accent-ink)]">
                 <Zap className="h-3.5 w-3.5" />
                 x{profile.currentCombo}
               </span>
@@ -388,10 +418,10 @@ export function PracticeView() {
                 }
               }}
               title={shuffled ? 'Đang trộn ngẫu nhiên — bấm để về thứ tự' : 'Trộn ngẫu nhiên câu hỏi'}
-              className={`pressable inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
+              className={`pressable inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                 shuffled
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                  : 'bg-[var(--bg-callout)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Shuffle className="h-3.5 w-3.5" />
@@ -414,10 +444,10 @@ export function PracticeView() {
                   ? 'Đang đảo vị trí đáp án A–D để tránh học vẹt'
                   : 'Giữ nguyên thứ tự đáp án gốc'
               }
-              className={`pressable inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
+              className={`pressable inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                 shuffleOptions
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                  : 'bg-[var(--bg-callout)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <ArrowUpDown className="h-3.5 w-3.5" />
@@ -427,42 +457,13 @@ export function PracticeView() {
             <button
               type="button"
               onClick={() => setShowNavigator((v) => !v)}
-              className="pressable inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] px-2.5 py-1 tabular-nums font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              className="pressable inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-callout)] px-3 py-1.5 tabular-nums font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               <Grid3X3 className="h-3.5 w-3.5" />
               <span>
                 {activeList.length > 0 ? `${currentIndex + 1}/${activeList.length}` : '0/0'}
               </span>
             </button>
-          </div>
-        </div>
-
-        {/* Topic + Search */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <select
-            aria-label="Lọc theo chủ đề"
-            value={topicFilter}
-            onChange={(e) => setTopicFilter(e.target.value as TopicId | 'all')}
-            className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] sm:w-56"
-          >
-            <option value="all">Tất cả chủ đề OOP</option>
-            {availableTopics.map((tid) => (
-              <option key={tid} value={tid}>
-                {TOPIC_LABELS[tid] ?? tid}
-              </option>
-            ))}
-          </select>
-
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm từ khóa C++, tên lớp, hoặc mã câu (vd: virtual, friend, c3-012)..."
-              aria-label="Tìm kiếm câu hỏi"
-              className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1.5 pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-            />
           </div>
         </div>
 
@@ -553,7 +554,7 @@ export function PracticeView() {
             {/* Metadata + utility icons */}
             <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono font-semibold text-[var(--accent-primary)]">
+                <span className="font-mono font-semibold text-[var(--accent-ink)]">
                   {currentQuestion.id.toUpperCase()}
                 </span>
                 <span>·</span>
@@ -658,18 +659,18 @@ export function PracticeView() {
                 const isAnswer = originalIdx === currentQuestion.correctIndex;
 
                 let containerCls =
-                  'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--text-primary)]';
+                  'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)]';
                 let keyCls = 'text-[var(--text-muted)] bg-[var(--bg-elevated)]';
 
                 if (isAnswered) {
                   if (isAnswer) {
                     containerCls =
                       'border-[var(--semantic-pass)] bg-[var(--semantic-pass-soft)] text-[var(--text-primary)]';
-                    keyCls = 'bg-[var(--semantic-pass)] text-[#0F1012]';
+                    keyCls = 'bg-[var(--semantic-pass)] text-[var(--semantic-on)]';
                   } else if (isSelected && !isAnswer) {
                     containerCls =
                       'border-[var(--semantic-fail)] bg-[var(--semantic-fail-soft)] text-[var(--text-primary)]';
-                    keyCls = 'bg-[var(--semantic-fail)] text-[#0F1012]';
+                    keyCls = 'bg-[var(--semantic-fail)] text-[var(--semantic-on)]';
                   } else {
                     containerCls =
                       'border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] opacity-65';
@@ -705,13 +706,13 @@ export function PracticeView() {
             </div>
 
             {/* Footer Navigation */}
-            <div className="mt-5 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   disabled={currentIndex === 0}
                   onClick={() => handleNavigate(currentIndex - 1)}
-                  className="pressable inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-35"
+                  className="notion-pill-secondary pressable inline-flex items-center gap-1 px-4 py-1.5 text-xs whitespace-nowrap disabled:opacity-35"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>Trước</span>
@@ -720,14 +721,14 @@ export function PracticeView() {
                   type="button"
                   disabled={currentIndex >= activeList.length - 1}
                   onClick={() => handleNavigate(currentIndex + 1)}
-                  className="pressable inline-flex items-center gap-1 rounded-md bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)] hover:opacity-92 disabled:opacity-35"
+                  className="notion-pill-primary pressable inline-flex items-center gap-1 px-4 py-1.5 text-xs whitespace-nowrap disabled:opacity-35"
                 >
                   <span>Câu tiếp</span>
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
 
-              <span className="hidden font-mono text-[11px] text-[var(--text-muted)] sm:inline">
+              <span className="hidden font-mono text-[11px] whitespace-nowrap text-[var(--text-muted)] xl:inline">
                 1–{currentQuestion.options.length} Chọn · Enter Tiếp · F Gắn cờ
               </span>
             </div>

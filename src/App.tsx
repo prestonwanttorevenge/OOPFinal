@@ -17,18 +17,15 @@ function ArenaShell() {
   }, [activeTab]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <AppHeader />
+    <AppHeader>
       <AchievementToastContainer />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        {activeTab === 'dashboard' && <DashboardView />}
-        {activeTab === 'practice' && <PracticeView />}
-        {activeTab === 'exam' && <MockExamView />}
-        {activeTab === 'guide' && <StudyGuideView />}
-        {activeTab === 'cheatsheet' && <CheatSheetView />}
-        {activeTab === 'achievements' && <AchievementsView />}
-      </main>
-    </div>
+      {activeTab === 'dashboard' && <DashboardView />}
+      {activeTab === 'practice' && <PracticeView />}
+      {activeTab === 'exam' && <MockExamView />}
+      {activeTab === 'guide' && <StudyGuideView />}
+      {activeTab === 'cheatsheet' && <CheatSheetView />}
+      {activeTab === 'achievements' && <AchievementsView />}
+    </AppHeader>
   );
 }
 

@@ -105,9 +105,9 @@ export function CheatSheetView() {
 
   if (isLoadingQuestions) {
     return (
-      <div className="mx-auto max-w-5xl space-y-5 py-6">
-        <div className="h-16 animate-pulse rounded-lg bg-[var(--bg-surface)]" />
-        <div className="h-72 animate-pulse rounded-lg bg-[var(--bg-surface)]" />
+      <div className="space-y-5 py-6">
+        <div className="h-16 animate-pulse rounded-2xl bg-[var(--bg-callout)]" />
+        <div className="h-72 animate-pulse rounded-2xl bg-[var(--bg-callout)]" />
       </div>
     );
   }
@@ -120,33 +120,10 @@ export function CheatSheetView() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      {/* Open Header */}
-      <section className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Sổ mẹo nhớ
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Rà nhanh toàn bộ mẹo trọng tâm và ghi chú cá nhân từ câu hay sai &amp; đánh dấu trước giờ thi.
-          </p>
-        </div>
-
-        <div className="flex items-baseline gap-2 text-xs text-[var(--text-muted)]">
-          <span className="tabular-nums font-mono text-base font-semibold text-[var(--accent-primary)]">
-            {counts.personal}
-          </span>
-          <span>cần nhớ</span>
-          <span>/</span>
-          <span className="tabular-nums font-mono text-[var(--text-secondary)]">
-            {counts.all} mẹo
-          </span>
-        </div>
-      </section>
-
-      {/* Filter Bar */}
-      <div className="space-y-4 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex flex-wrap items-center gap-5">
+    <div className="space-y-8 pt-1">
+      {/* Notion Marketplace Sub-Bar (sub_templates_top.png archetype) */}
+      <div className="flex flex-col justify-between gap-3 border-b border-[var(--border-subtle)] pb-4 md:flex-row md:items-center">
+        <div className="flex flex-wrap items-center gap-1">
           {SCOPE_TABS.map((tab) => {
             const active = scope === tab.id;
             return (
@@ -154,14 +131,14 @@ export function CheatSheetView() {
                 key={tab.id}
                 type="button"
                 onClick={() => setScope(tab.id)}
-                className={`flex items-center gap-1.5 border-b-2 pb-1.5 text-xs font-medium transition-colors ${
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13.5px] transition-colors ${
                   active
-                    ? 'border-[var(--accent-primary)] text-[var(--text-primary)]'
-                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--bg-callout)] font-semibold text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span>{tab.label}</span>
-                <span className="tabular-nums font-mono text-[11px] text-[var(--text-muted)]">
+                <span className="tabular-nums font-mono text-xs text-[var(--text-muted)]">
                   {tab.count}
                 </span>
               </button>
@@ -174,7 +151,7 @@ export function CheatSheetView() {
             aria-label="Lọc sổ mẹo theo chủ đề"
             value={topicFilter}
             onChange={(e) => setTopicFilter(e.target.value as TopicId | 'all')}
-            className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] sm:w-56"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-primary)] sm:w-48"
           >
             <option value="all">Tất cả chủ đề OOP</option>
             {availableTopics.map((tid) => (
@@ -184,25 +161,74 @@ export function CheatSheetView() {
             ))}
           </select>
 
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+          <div className="relative sm:w-72">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm mẹo nhớ, ghi chú riêng, hoặc mã câu (vd: virtual, const, c3-012)..."
+              placeholder={`Tìm trong ${counts.all} mẹo nhớ...`}
               aria-label="Tìm kiếm trong sổ mẹo"
-              className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1.5 pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1.5 pr-3 pl-9 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
         </div>
       </div>
 
-      {/* Empty State or Topic-Grouped List */}
+      {/* Editorial Heading */}
+      <section className="space-y-2">
+        <h1 className="text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[48px]">
+          Khám phá Sổ mẹo nhớ
+        </h1>
+        <p className="max-w-2xl text-sm text-[var(--text-secondary)] sm:text-base">
+          Gom toàn bộ mẹo trọng tâm và ghi chú cá nhân từ những câu bạn từng làm sai hoặc đánh dấu trước giờ thi.
+        </p>
+      </section>
+
+      {/* Featured 2-Card Bento Strip (sub_templates_top.png) */}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => setScope('personal')}
+          className="pressable flex items-center justify-between gap-4 rounded-[20px] bg-[var(--bg-callout)] p-6 text-left transition-colors hover:bg-[var(--bg-elevated)]"
+        >
+          <div>
+            <p className="text-lg font-semibold text-[var(--text-primary)]">
+              {counts.personal} mẹo cần ôn gấp
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              Tự động gom từ các câu sai, câu gắn cờ (F) và câu có ghi chú (N).
+            </p>
+          </div>
+          <span className="shrink-0 tabular-nums font-mono text-2xl font-bold text-[var(--text-primary)]">
+            {counts.personal}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setScope('all')}
+          className="pressable flex items-center justify-between gap-4 rounded-[20px] bg-[var(--tint-blue)] p-6 text-left transition-opacity hover:opacity-90"
+        >
+          <div>
+            <p className="text-lg font-semibold text-[var(--text-primary)]">
+              Kho {counts.all} mẹo toàn ngân hàng
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              Mỗi câu hỏi đều có 1 câu chốt quy tắc C++ để rà nhanh trong 10 phút trước phòng thi.
+            </p>
+          </div>
+          <span className="shrink-0 tabular-nums font-mono text-2xl font-bold text-[var(--accent-ink)]">
+            {counts.all}
+          </span>
+        </button>
+      </section>
+
+      {/* Empty State or Marketplace Card Grid (sub_templates_mid.png) */}
       {groupedByTopic.length === 0 ? (
-        <div className="py-14 text-center">
-          <Lightbulb className="mx-auto h-6 w-6 text-[var(--accent-primary)]" />
-          <p className="mt-3 text-base font-medium text-[var(--text-primary)]">
+        <div className="rounded-[24px] bg-[var(--bg-callout)] px-6 py-14 text-center">
+          <Lightbulb className="mx-auto h-6 w-6 text-[var(--accent-ink)]" />
+          <p className="mt-3 text-base font-semibold text-[var(--text-primary)]">
             {searchQuery.trim() || topicFilter !== 'all'
               ? 'Không tìm thấy mẹo nhớ nào khớp bộ lọc.'
               : 'Chưa có câu hay sai, đánh dấu hay ghi chú riêng nào.'}
@@ -220,14 +246,14 @@ export function CheatSheetView() {
                 setTopicFilter('all');
                 setSearchQuery('');
               }}
-              className="pressable rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)]"
+              className="notion-pill-primary pressable px-5 py-2 text-xs"
             >
-              Xem tất cả mẹo nhớ
+              Xem tất cả {counts.all} mẹo nhớ
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('practice')}
-              className="pressable inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              className="notion-pill-secondary pressable inline-flex items-center gap-1.5 bg-[var(--bg-surface)] px-5 py-2 text-xs"
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>Bắt đầu luyện tập</span>
@@ -235,11 +261,11 @@ export function CheatSheetView() {
           </div>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-10">
           {groupedByTopic.map((group) => (
-            <section key={group.topicId}>
-              <div className="mb-2.5 flex items-baseline justify-between">
-                <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            <section key={group.topicId} className="space-y-4">
+              <div className="flex items-baseline justify-between">
+                <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
                   {group.label}
                 </h2>
                 <span className="tabular-nums font-mono text-xs text-[var(--text-muted)]">
@@ -247,7 +273,7 @@ export function CheatSheetView() {
                 </span>
               </div>
 
-              <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {group.items.map((q) => {
                   const p = profile.questionProgress[q.id];
                   const wrongCount = p?.wrongCount ?? 0;
@@ -255,67 +281,72 @@ export function CheatSheetView() {
                   const note = p?.personalNote?.trim() ?? '';
 
                   return (
-                    <article key={q.id} className="py-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="font-mono font-semibold text-[var(--accent-primary)]">
+                    <article
+                      key={q.id}
+                      className="flex flex-col justify-between rounded-[20px] bg-[var(--bg-callout)] p-5"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono font-semibold text-[var(--accent-ink)]">
                             {q.id.toUpperCase()}
                           </span>
-                          {wrongCount > 0 && (
-                            <span className="tabular-nums font-medium text-[var(--semantic-fail)]">
-                              Sai {wrongCount} lần
-                            </span>
-                          )}
-                          {isFlagged && (
-                            <span className="font-medium text-[var(--accent-primary)]">
-                              Đánh dấu
-                            </span>
-                          )}
+                          <div className="flex items-center gap-1.5">
+                            {wrongCount > 0 && (
+                              <span className="rounded-full bg-[var(--semantic-fail-soft)] px-2 py-0.5 tabular-nums font-medium text-[var(--semantic-fail)]">
+                                Sai {wrongCount}
+                              </span>
+                            )}
+                            {isFlagged && (
+                              <span className="rounded-full bg-[var(--tint-blue)] px-2 py-0.5 font-medium text-[var(--accent-ink)]">
+                                Đánh dấu
+                              </span>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleFlag(q.id)}
-                            aria-label={isFlagged ? 'Bỏ đánh dấu' : 'Đánh dấu câu này'}
-                            title={isFlagged ? 'Bỏ đánh dấu' : 'Đánh dấu'}
-                            className={`pressable rounded p-1 transition-colors ${
-                              isFlagged
-                                ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                                : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
-                            }`}
-                          >
-                            <Bookmark className="h-3.5 w-3.5" />
-                          </button>
+                        <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--text-primary)]">
+                          <InlineCodeText text={q.explanation.takeaway} />
+                        </p>
 
-                          <button
-                            type="button"
-                            onClick={() =>
-                              launchPractice({
-                                chapterId: 'ALL',
-                                filterMode: 'all',
-                                topicFilter: 'all',
-                                questionId: q.id,
-                              })
-                            }
-                            className="pressable inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-                          >
-                            <span>Mở câu</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                          </button>
-                        </div>
+                        {note && (
+                          <div className="mt-3 flex items-start gap-2 rounded-xl bg-[var(--bg-surface)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                            <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-ink)]" />
+                            <span>{note}</span>
+                          </div>
+                        )}
                       </div>
 
-                      <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--text-primary)]">
-                        <InlineCodeText text={q.explanation.takeaway} />
-                      </p>
+                      <div className="mt-4 flex items-center gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleFlag(q.id)}
+                          aria-label={isFlagged ? 'Bỏ đánh dấu' : 'Đánh dấu câu này'}
+                          className={`pressable inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                            isFlagged
+                              ? 'bg-[var(--tint-blue)] text-[var(--accent-ink)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          <Bookmark className="h-3.5 w-3.5" />
+                          <span>{isFlagged ? 'Đã lưu' : 'Đánh dấu'}</span>
+                        </button>
 
-                      {note && (
-                        <div className="mt-2.5 flex items-start gap-2 rounded-md bg-[var(--accent-primary-soft)] px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)]">
-                          <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
-                          <span>{note}</span>
-                        </div>
-                      )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            launchPractice({
+                              chapterId: 'ALL',
+                              filterMode: 'all',
+                              topicFilter: 'all',
+                              questionId: q.id,
+                            })
+                          }
+                          className="notion-pill-primary pressable ml-auto inline-flex items-center gap-1 px-3.5 py-1.5 text-xs"
+                        >
+                          <span>Mở câu</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </article>
                   );
                 })}
