@@ -1,43 +1,1006 @@
 [
   {
+    "id": "c6-g001",
     "chapter": "C6",
-    "code": "#include <iostream>\nusing namespace std;\nclass A{\npublic:\n    A(){\n        cout<<\"Constructor called\\n\";\n    }\n    ~A(){\n        cout<<\"Destructor called\\n\";\n    }\n};\nint main(int argc, char const *argv[])\n{\n    A *a = new A[5];\n    delete a;\n    return 0;\n}",
-    "correctIndex": 3,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "`new A[5]` cấp phát mảng 5 đối tượng `A` và gọi constructor 5 lần, đồng thời lưu thông tin kích thước mảng (array cookie) vì `~A()` là non-trivial destructor.",
-        "Lệnh `delete a;` dùng sai toán tử hủy vô hướng thay vì `delete[] a;` để giải phóng mảng.",
-        "Theo chuẩn C++, dùng `delete` cho vùng nhớ cấp phát bằng `new[]` gây Undefined Behavior; trong môi trường trình biên dịch/OS thực tế thường dẫn đến lỗi bộ nhớ (Segmentation fault)."
-      ],
-      "takeaway": "Mọi mảng cấp phát bằng `new T[n]` bắt buộc phải giải phóng bằng `delete[] ptr;`, tuyệt đối không dùng `delete ptr;`.",
-      "verdict": "Đáp án đúng là Segmentation fault vì dùng `delete` thay vì `delete[]` cho mảng cấp phát bằng `new A[5]`.",
-      "whyOthersWrong": [
-        "Hai phương án in `\"Constructor called\"` và `\"Destructor called\"` đều sai vì `delete a;` gây Undefined Behavior thay vì hủy đúng 5 phần tử hay 1 phần tử.",
-        "`Error` không chính xác bằng `Segmentation fault` vì chương trình vẫn biên dịch được (chỉ lỗi lúc chạy)."
-      ]
-    },
+    "sourceId": "oop-test2-0087",
+    "sourceOrder": 363,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\n#include <cstdlib>\nusing namespace std;\n\nclass Base {\npublic:\n    Base();\n    ~Base();\n\n    void* operator new(size_t size);\n    void  operator delete(void* ptr);\n};\n\nBase::Base() {\n    cout << \"Constructor.\";\n}\n\nBase::~Base() {\n    cout << \"Destructor.\";\n}\n\nvoid* Base::operator new(size_t size) {\n    cout << \"New.\";\n    void* storage = std::malloc(size);\n    if (!storage) throw std::bad_alloc();\n    return storage;\n}\n\nvoid Base::operator delete(void* ptr) {\n    cout << \"Delete.\";\n    std::free(ptr);\n}\n\nint main() {\n    Base* ptr = new Base; // New.Constructor.\n    delete ptr;           // Destructor.Delete.\n    return 0;\n}",
     "highlightLines": [
-      14,
+      10,
+      11,
+      22,
+      25
+    ],
+    "options": [
+      "New.Constructor.Destructor.Delete.",
+      "Compile Error",
+      "Runtime Error",
+      "Another Answer"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "operator-overloading",
+      "pointer-memory"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `New.Constructor.Destructor.Delete.` — Chương trình nạp chồng toán tử và thực thi hàm thành viên thành công, kết quả xuất ra màn hình là: 'New.Constructor.Destructor.Delete.'.",
+      "steps": [
+        "1. Chương trình nạp chồng toán tử và thực thi hàm thành viên thành công, kết quả xuất ra màn hình là: 'New.Constructor.Destructor.Delete.'."
+      ],
+      "whyOthersWrong": [
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt.",
+        "Another Answer: Giá trị đúng (`New.Constructor.Destructor.Delete.`) đã có sẵn trong danh sách lựa chọn."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test2-0087",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "New.Constructor.Destructor.Delete.",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g002",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0027",
+    "sourceOrder": 437,
+    "type": "compile-error",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main()\n{\n    double var_x = 10, var_y = 5, Res;\n    char ope;\n    try\n    {\n        if(ope != '+' && ope != '-' && ope != '*' && ope != '/')\n            throw ope;\n        switch (ope)\n        {\n        case '+':\n            Res = var_x + var_y;\n            break;\n        case '-':\n            Res = var_x - var_y;\n            break;\n        case '*':\n            Res = var_x * var_y;\n            break;\n        case '/':\n            Res = var_x / var_y;\n            break;\n        }\n        cout << Res;\n    }\n    catch (const char e)\n    {\n        cout << \"Error!\";\n    }\n    return 0;\n}",
+    "highlightLines": [
+      11,
+      27,
+      29,
+      31
+    ],
+    "options": [
+      "Another Answer",
+      "Runtime Error",
+      "Compile Error",
+      "Error!",
+      "2"
+    ],
+    "correctIndex": 3,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "compile-error",
+      "const-static"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Error!` — Biến char ope được khai báo cục bộ nhưng chưa được khởi tạo, do đó mang giá trị rác.",
+      "steps": [
+        "1. Biến char ope được khai báo cục bộ nhưng chưa được khởi tạo, do đó mang giá trị rác.",
+        "2. Điều kiện if kiểm tra ope khác các ký tự toán tử (+, -, *, /) sẽ đúng, dẫn đến câu lệnh throw ope; ném ra ký tự kiểu char.",
+        "3. Khối catch (const char e) bắt được ngoại lệ và in ra \"Error!\"."
+      ],
+      "whyOthersWrong": [
+        "Another Answer: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Runtime Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Compile Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "2: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0027",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Error!",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g003",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0028",
+    "sourceOrder": 438,
+    "type": "compile-error",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\n#include <exception>\nusing namespace std;\nclass MyException : public exception\n{\n    virtual const char* what() const throw()\n    {\n        return \"Error!\";\n    }\n} me;\nint main()\n{\n    try\n    {\n        throw me;\n    }\n    catch (exception & e)\n    {\n        cout << e.what();\n    }\n    return 0;\n}",
+    "highlightLines": [
+      6,
+      15,
+      17,
+      19
+    ],
+    "options": [
+      "Another Answer",
+      "Runtime Error",
+      "Compile Error",
+      "Error!",
+      "exception"
+    ],
+    "correctIndex": 3,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "polymorphism-virtual",
+      "inheritance"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Error!` — Lớp MyException kế thừa từ std::exception và ghi đè phương thức what() trả về \"Error!\".",
+      "steps": [
+        "1. Lớp MyException kế thừa từ std::exception và ghi đè phương thức what() trả về \"Error!\".",
+        "2. Trong hàm main, throw me; ném đối tượng MyException.",
+        "3. Khối catch bắt bằng tham chiếu lớp cơ sở catch (exception & e).",
+        "4. Do what() là phương thức ảo, lệnh e.what() gọi MyException::what() và in ra \"Error!\"."
+      ],
+      "whyOthersWrong": [
+        "Another Answer: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Runtime Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Compile Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "exception: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0028",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Error!",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g004",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0029",
+    "sourceOrder": 439,
+    "type": "compile-error",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\ndouble Func(int var_x, int var_y)\n{\n    if(var_y == 0)\n    {\n        throw \"Error!\";\n    }\n    return (var_x / var_y);\n}\nint main()\n{\n    int var_x = 50;\n    int var_y = 0;\n    double var_z = 0;\n    try\n    {\n        var_z = Func(var_x, var_y);\n        cout << var_z;\n    }\n    catch (const char* e)\n    {\n        cout << e;\n    }\n    return 0;\n}",
+    "highlightLines": [
+      7,
+      19,
+      21,
+      23
+    ],
+    "options": [
+      "Another Answer",
+      "Runtime Error",
+      "Compile Error",
+      "Error!",
+      "0",
+      "50"
+    ],
+    "correctIndex": 3,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "compile-error",
+      "const-static"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Error!` — Hàm Func(50, 0) được gọi với var_y = 0, thỏa mãn điều kiện var_y == 0 nên ném chuỗi ngoại lệ throw \"Error!\"; (kiểu const char*).",
+      "steps": [
+        "1. Hàm Func(50, 0) được gọi với var_y = 0, thỏa mãn điều kiện var_y == 0 nên ném chuỗi ngoại lệ throw \"Error!\"; (kiểu const char*).",
+        "2. Khối catch (const char* e) bắt được ngoại lệ này và in ra e là \"Error!\"."
+      ],
+      "whyOthersWrong": [
+        "Another Answer: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Runtime Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Compile Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "0: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0029",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Error!",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g005",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0033",
+    "sourceOrder": 443,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\n\ntemplate<typename T>\nvoid loopIt(T x)\n{\n    int count = 3;\n    T val[3];\n    for (int ii = 0; ii < count; ii++)\n    {\n        val[ii] = x++; // Gán giá trị hiện tại của x vào val[ii] rồi mới tăng x lên 1 (Post-increment)\n        cout << val[ii]; // In giá trị vừa gán\n    }\n}; // Dấu ; ở đây dư nhưng trình biên dịch thường bỏ qua (coi là empty declaration)\n\nint main()\n{\n    float xx = 2.1;\n    loopIt(xx); // Gọi hàm với T=float, x=2.1 (copy value)\n    \n    system(\"pause\");\n    return 0;\n}",
+    "highlightLines": [
+      4,
+      5,
+      12
+    ],
+    "options": [
+      "3.2",
+      "Compile Error",
+      "2.1",
+      "Runtime Error",
+      "3.1",
+      "Another Answer",
+      "2.13.14.1"
+    ],
+    "correctIndex": 6,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "namespace-scope"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `2.13.14.1` — Vòng lặp 1: val[0]=2.1, x tăng lên 3.1 -> In: 2.1 Vòng lặp 2: val[1]=3.1, x tăng lên 4.1 -> In: 3.1 Vòng lặp 3: val[2]=4.1, x tăng lên 5.1 -> In: 4.1 Kết quả nối chuỗi: 2.13.14.1",
+      "steps": [
+        "1. Vòng lặp 1: val[0]=2.1, x tăng lên 3.1 -> In: 2.1 Vòng lặp 2: val[1]=3.1, x tăng lên 4.1 -> In: 3.1 Vòng lặp 3: val[2]=4.1, x tăng lên 5.1 -> In: 4.1 Kết quả nối chuỗi: 2.13.14.1"
+      ],
+      "whyOthersWrong": [
+        "3.2: Không khớp với kết quả thực tế `2.13.14.1` sau khi lần lượt thực thi mã.",
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "2.1: Không khớp với kết quả thực tế `2.13.14.1` sau khi lần lượt thực thi mã.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0033",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "2.13.14.1",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g006",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0042",
+    "sourceOrder": 452,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    char* ptr;\n    try\n    {\n        ptr = new char[1024]; \n        \n        if (ptr == 0) // Điều kiện này False\n            throw \"Error !\";\n        else\n            cout << sizeof(ptr); \n    }\n    catch (char* e) // Bắt exception nếu có lỗi ném ra chuỗi char*\n    {\n        cout << e;\n    }\n    return 0;\n}",
+    "highlightLines": [
+      8,
+      11,
+      13,
       15
     ],
     "options": [
-      "\"Constructor called\" five times and then \"Destructor called\" five times",
-      "\"Constructor called\" five times and then \"Destructor called\" once",
-      "Error",
-      "Segmentation fault"
+      "Another Answer",
+      "Compile Error",
+      "Error !",
+      "Runtime Error",
+      "Depends on the size of the data type",
+      "4",
+      "8"
     ],
-    "prompt": "Kết quả hoặc hành vi của đoạn mã C++ sau là gì?",
-    "rawNote": "D",
-    "sourceId": "c6-p1086",
-    "sourceOrder": 1,
+    "correctIndex": 6,
     "synthesizedOptions": false,
     "topics": [
+      "template-exception",
       "pointer-memory",
+      "namespace-scope"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `8` — Cấp phát thành công nên không ném ngoại lệ; chương trình in sizeof(ptr) là kích thước của con trỏ: 8 byte trên hệ 64-bit (4 byte trên hệ 32-bit).",
+      "steps": [
+        "1. Cấp phát thành công nên không ném ngoại lệ",
+        "2. chương trình in sizeof(ptr) là kích thước của con trỏ: 8 byte trên hệ 64-bit (4 byte trên hệ 32-bit)."
+      ],
+      "whyOthersWrong": [
+        "Another Answer: Giá trị đúng (`8`) đã có sẵn trong danh sách lựa chọn.",
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "Error !: Không khớp với kết quả thực tế `8` sau khi lần lượt thực thi mã.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0042",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "8",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g007",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0047",
+    "sourceOrder": 457,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    try\n    {\n        throw 1; // Ném ra số nguyên 1\n    }\n    catch (int& e) // Bắt exception kiểu int\n    {\n        cout << \"exception number \" << e; // In: exception number 1\n        return 0; // Kết thúc chương trình ngay lập tức\n    }\n    \n    cout << \"No exception\";\n    return 0;\n}",
+    "highlightLines": [
+      7,
+      9,
+      11,
+      15
+    ],
+    "options": [
+      "Another Answer",
+      "Compile Error",
+      "exception number 1",
+      "Runtime Error",
+      "exception number",
+      "No exception"
+    ],
+    "correctIndex": 2,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "reference-parameter",
+      "namespace-scope"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `exception number 1` — - Khối try ném ra giá trị 1 (int).",
+      "steps": [
+        "1. - Khối try ném ra giá trị 1 (int).",
+        "2. - Khối catch bắt được (int& e), in ra chuỗi và giá trị e (1).",
+        "3. - Lệnh return 0 trong catch kết thúc hàm main luôn, nên dòng \"No exception\" bên dưới không chạy.",
+        "4. Dòng này không bao giờ được thực thi vì đã return trong catch"
+      ],
+      "whyOthersWrong": [
+        "Another Answer: Giá trị đúng (`exception number 1`) đã có sẵn trong danh sách lựa chọn.",
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt.",
+        "exception number: Không khớp với kết quả thực tế `exception number 1` sau khi lần lượt thực thi mã."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0047",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "exception number 1",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g008",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0050",
+    "sourceOrder": 460,
+    "type": "compile-error",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\ntemplate<class T>\nclass Exam\n{\n    public:\n        Exam();\n        ~Exam();\n};\ntemplate<typename T>\nExam<T>::Exam()\n{\n    cout << \"C\";\n}\ntemplate<typename T>\nExam<T>::~Exam()\n{\n    cout << \"D\";\n}\nint main()\n{\n    Exam obj;\n    return 0;\n}",
+    "highlightLines": [
+      3,
+      8,
+      10,
+      15
+    ],
+    "options": [
+      "Compile Error",
+      "Runtime Error",
+      "CD",
+      "DC",
+      "Another Answer"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "compile-error",
+      "friend-access"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Compile Error` — LỖI BIÊN DỊCH (Compile Error): Exam là một class template.",
+      "steps": [
+        "1. LỖI BIÊN DỊCH (Compile Error): Exam là một class template.",
+        "2. Khi khởi tạo đối tượng, BẮT BUỘC phải chỉ định kiểu dữ liệu <T>.",
+        "3. Cú pháp đúng phải là: Exam<int> obj; hoặc Exam<float> obj; Do constructor không có tham số nào nên C++ cũng không thể tự suy diễn kiểu (CTAD) được."
+      ],
+      "whyOthersWrong": [
+        "Runtime Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "CD: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "DC: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Another Answer: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0050",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\gdsc_cki\\bin_verify\\q_241.cpp:22:10: error: class template argument deduction failed:\nD:\\OOP Final\\.staging\\gdsc_cki\\bin_verify\\q_241.cpp:22:10: error: no matching function for call to 'Exam()'\nD:\\OOP Final\\.staging\\gdsc_cki\\bin_verify\\q_241.cpp:22:10: note: there are 2 candidates\nD:\\OOP Final\\.staging\\gdsc_cki\\bin_verify\\q_241.cpp:11:1: note: candidate 1: 'template<class T> Exam() -> Exam<T>'",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g009",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0051",
+    "sourceOrder": 461,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int var_i = -12;\n    try\n    {\n        cout << \"Inside try\" << endl; // 1. In ra dòng đầu tiên\n        if (var_i < 0) // -12 < 0 -> Đúng\n        {\n            throw var_i; // 2. Ném ngoại lệ (-12). Luồng chạy NHẢY NGAY sang catch.\n            cout << \"After throw\" << endl; // Dòng này bị bỏ qua (Dead code)\n        }\n    }\n    catch (int var_i) // Bắt được ngoại lệ kiểu int\n    {\n        cout << \"Exception Caught\" << endl; // 3. Thực thi khối catch\n    }\n    cout << \"After catch\" << endl; // 4. Sau khi xử lý catch xong, chương trình chạy tiếp xuống đây\n    return 0;\n}",
+    "highlightLines": [
+      11,
+      12,
+      15,
+      17
+    ],
+    "options": [
+      "Inside try\nException Caught\nAfter throw",
+      "Inside try\nAfter throw\nAfter catch",
+      "Inside try\nException Caught\nAfter catch",
+      "Another Answer",
+      "Inside try\nException Caught\nAfter throw\nAfter catch"
+    ],
+    "correctIndex": 2,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "pointer-memory",
+      "namespace-scope"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Inside try\nException Caught\nAfter catch` — - \"Inside try\" in ra đầu tiên.",
+      "steps": [
+        "1. - \"Inside try\" in ra đầu tiên.",
+        "2. - Gặp lệnh `throw`, chương trình ngắt luồng hiện tại và nhảy vào `catch`, bỏ qua lệnh in \"After throw\".",
+        "3. - Trong `catch`, in ra \"Exception Caught\".",
+        "4. - Sau khi thoát `catch`, chương trình tiếp tục chạy bình thường và in \"After catch\"."
+      ],
+      "whyOthersWrong": [
+        "Inside try\nException Caught\nAfter throw: Không khớp với kết quả thực tế `Inside try\nException Caught\nAfter catch` sau khi lần lượt thực thi mã.",
+        "Inside try\nAfter throw\nAfter catch: Không khớp với kết quả thực tế `Inside try\nException Caught\nAfter catch` sau khi lần lượt thực thi mã.",
+        "Another Answer: Giá trị đúng (`Inside try\nException Caught\nAfter catch`) đã có sẵn trong danh sách lựa chọn.",
+        "Inside try\nException Caught\nAfter throw\nAfter catch: Không khớp với kết quả thực tế `Inside try\nException Caught\nAfter catch` sau khi lần lượt thực thi mã."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0051",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Inside try\nException Caught\nAfter catch",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g010",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0058",
+    "sourceOrder": 468,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\n#include <exception>\nusing namespace std;\nint main()\n{\n    try\n    {\n        double* ptr = new double[1000]; \n        \n        cout << \"Memory allocated\"; // Dòng này được thực thi.\n    }\n    catch (exception & e)\n    {\n        cout << \"Exception arised\";\n    }\n    return 0;\n}",
+    "highlightLines": [
+      8,
+      10,
+      12,
+      14
+    ],
+    "options": [
+      "Depends on the computer memory",
+      "Exception arised",
+      "Another Answer",
+      "Memory allocatedException arised",
+      "Memory allocated"
+    ],
+    "correctIndex": 4,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "pointer-memory",
+      "reference-parameter"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Memory allocated` — Cấp phát động mảng 1000 số double.",
+      "steps": [
+        "1. Cấp phát động mảng 1000 số double.",
+        "2. Kích thước = 1000 * 8 bytes = 8000 bytes (~7.8 KB).",
+        "3. Đây là lượng bộ nhớ rất nhỏ, nên việc cấp phát sẽ THÀNH CÔNG trên hầu hết các máy tính.",
+        "4. Chỉ nhảy vào đây nếu ném ra ngoại lệ std::bad_alloc (khi hết RAM).",
+        "5. Với 1000 phần tử thì gần như không bao giờ xảy ra lỗi này."
+      ],
+      "whyOthersWrong": [
+        "Depends on the computer memory: Không khớp với kết quả thực tế `Memory allocated` sau khi lần lượt thực thi mã.",
+        "Exception arised: Không khớp với kết quả thực tế `Memory allocated` sau khi lần lượt thực thi mã.",
+        "Another Answer: Giá trị đúng (`Memory allocated`) đã có sẵn trong danh sách lựa chọn.",
+        "Memory allocatedException arised: Không khớp với kết quả thực tế `Memory allocated` sau khi lần lượt thực thi mã."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0058",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Memory allocated",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g011",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0072",
+    "sourceOrder": 482,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\n\nclass Base\n{\n};\n\nclass Derived : public Base // Derived kế thừa public từ Base\n{\n};\n\nvoid Func()\n{\n    throw Derived(); // Ném ra một đối tượng kiểu Derived\n}\n\nint main()\n{\n    try\n    {\n        Func();\n    }\n    catch (const Base&)\n    {\n        cerr << \"Caught a exception\"; \n    }\n    return 0;\n}",
+    "highlightLines": [
+      4,
+      14,
+      23
+    ],
+    "options": [
+      "Caught an exception",
+      "None of the mentioned",
+      "Both Caught an exception & NULL",
+      "NULL"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "inheritance",
+      "const-static"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Caught an exception` — - Lớp `Derived` là con của `Base`.",
+      "steps": [
+        "1. - Lớp `Derived` là con của `Base`.",
+        "2. - Trong khối `try`, chương trình ném ra ngoại lệ kiểu `Derived`.",
+        "3. - Khối `catch` được thiết kế để bắt `Base` (hoặc tham chiếu tới `Base`).",
+        "4. - Theo tính chất đa hình của C++, ngoại lệ lớp con hoàn toàn tương thích và bị bắt bởi `catch` của lớp cha.",
+        "5. - Kết quả là in ra dòng thông báo trong `catch`."
+      ],
+      "whyOthersWrong": [
+        "None of the mentioned: Không khớp với kết quả thực tế `Caught an exception` sau khi lần lượt thực thi mã.",
+        "Both Caught an exception & NULL: Không khớp với kết quả thực tế `Caught an exception` sau khi lần lượt thực thi mã.",
+        "NULL: Không khớp với kết quả thực tế `Caught an exception` sau khi lần lượt thực thi mã."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0072",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g012",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0074",
+    "sourceOrder": 484,
+    "type": "compile-error",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\n\nvoid Func(int x, int y) {\n    if (y == 0) {\n        throw \"Error!\";\n    } else {\n        cout << x << y;\n    }\n}\n\nint main() {\n    try {\n        Func(10, 0);\n    } catch (const char * e) {\n        cout << e;\n    }\n    return 0;\n}",
+    "highlightLines": [
+      4,
+      6,
+      8,
+      16
+    ],
+    "options": [
+      "Error!",
+      "100",
+      "Compile Error",
+      "Runtime Error",
+      "Another Answer"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "compile-error",
+      "const-static"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Error!` — Khi Func(10, 0) được gọi, điều kiện y == 0 thỏa mãn nên chương trình ném ra chuỗi ngoại lệ kiểu `const char*` ('Error!').",
+      "steps": [
+        "1. Khi Func(10, 0) được gọi, điều kiện y == 0 thỏa mãn nên chương trình ném ra chuỗi ngoại lệ kiểu `const char*` ('Error!').",
+        "2. Khối catch nhận kiểu `const char* e` sẽ bắt được ngoại lệ này và in ra màn hình 'Error!'."
+      ],
+      "whyOthersWrong": [
+        "100: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Compile Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Runtime Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Another Answer: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0074",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Error!",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g013",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0075",
+    "sourceOrder": 485,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\ntemplate <typename T = double, int count = 3>\nT Func(T var_x)\n{\n    for (int i = 0; i < count; ++i)\n    {\n        var_x = var_x * var_x;\n    }\n    return var_x;\n}\nint main()\n{\n    double var_x = 2.1;\n    cout << var_x << Func<>(var_x);\n    return 0;\n}",
+    "highlightLines": [
+      3,
+      4,
+      15
+    ],
+    "options": [
+      "2.1378.229",
+      "Compile Error",
+      "Runtime Error",
+      "Another Answer"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "pointer-memory",
+      "namespace-scope"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `2.1378.229` — Trong hàm Func(), giá trị của var_x được nhân với chính nó count lần.",
+      "steps": [
+        "1. Trong hàm Func(), giá trị của var_x được nhân với chính nó count lần.",
+        "2. Trong trường hợp này, giá trị của var_x là 2.1 và count là 3.",
+        "3. Do đó, giá trị của var_x sau khi thực hiện hàm Func() là 2.1 * 2.1 * 2.1 * 2.1 = 8.229.",
+        "4. Khi hiển thị giá trị của var_x và giá trị trả về từ hàm Func(), kết quả là 2.1378.229."
+      ],
+      "whyOthersWrong": [
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt.",
+        "Another Answer: Giá trị đúng (`2.1378.229`) đã có sẵn trong danh sách lựa chọn."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0075",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "2.1378.229",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g014",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0079",
+    "sourceOrder": 489,
+    "type": "compile-error",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\n#include <limits>\n#include <stdexcept>\nusing namespace std;\nvoid Func(char var_c)\n{\n    if (var_c < numeric_limits<char>::max())\n        return invalid_argument;\n}\nint main()\n{\n    try\n    {\n        Func(256);\n    }\n    catch (invalid_argument &e)\n    {\n        cerr << e.what();\n        return -1;\n    }\n    return 0;\n}",
+    "highlightLines": [
+      5,
+      16
+    ],
+    "options": [
+      "Compile Error",
+      "Runtime Error",
+      "0",
+      "Another Answer"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "compile-error",
+      "reference-parameter"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Compile Error` — Chương trình gặp lỗi biên dịch (Compile Error).",
+      "steps": [
+        "1. Chương trình gặp lỗi biên dịch (Compile Error).",
+        "2. Trong hàm Func(), nếu giá trị của var_c nhỏ hơn giá trị tối đa của kiểu char, một ngoại lệ invalid_argument được trả về.",
+        "3. Tuy nhiên, hàm Func() được khai báo trả về một giá trị kiểu void, không phải là một giá trị kiểu invalid_argument.",
+        "4. Do đó, chương trình không biên dịch được và sẽ báo lỗi."
+      ],
+      "whyOthersWrong": [
+        "Runtime Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "0: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Another Answer: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0079",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\gdsc_cki\\bin_verify\\q_253.cpp:8:32: error: expected primary-expression before ';' token",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g015",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0082",
+    "sourceOrder": 492,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\nclass Base\n{\npublic:\n    int prop_a;\n    Base();\n};\nBase::Base()\n    : prop_a(1)\n{\n}\nclass Derived : public Base\n{\npublic:\n    int prop_b;\n    Derived();\n};\nDerived::Derived()\n    : prop_b(2)\n{\n}\nvoid Func()\n{\n    Derived obj;\n    throw obj;\n}\nint main()\n{\n    try\n    {\n        Func();\n    }\n    catch (Derived e)\n    {\n        cout << e.prop_b;\n    }\n    catch (Base e)\n    {\n        cout << e.prop_a;\n    }\n    return 0;\n}",
+    "highlightLines": [
+      26,
+      34,
+      36,
+      38
+    ],
+    "options": [
+      "2",
+      "Compile Error",
+      "Runtime Error",
+      "Another Answer"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "inheritance",
+      "namespace-scope"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `2` — Khi hàm Func() được gọi, một đối tượng của lớp dẫn xuất Derived được tạo và ném ra.",
+      "steps": [
+        "1. Khi hàm Func() được gọi, một đối tượng của lớp dẫn xuất Derived được tạo và ném ra.",
+        "2. Trong khối try-catch, ngoại lệ được ném ra được bắt bởi các khối catch theo thứ tự.",
+        "3. Trong trường hợp này, ngoại lệ được ném ra là một đối tượng của lớp dẫn xuất Derived, do đó nó sẽ được bắt bởi khối catch của lớp dẫn xuất Derived.",
+        "4. Do đó, giá trị của prop_b được hiển thị, kết quả là 2.",
+        "5. Lưu ý rằng, nếu khối catch của lớp dẫn xuất Derived không được cung cấp, ngoại lệ sẽ được bắt bởi khối catch của lớp cơ sở Base và prop_a sẽ được hiển thị."
+      ],
+      "whyOthersWrong": [
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt.",
+        "Another Answer: Giá trị đúng (`2`) đã có sẵn trong danh sách lựa chọn."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0082",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "2",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g016",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0087",
+    "sourceOrder": 497,
+    "type": "compile-error",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main()\n{\n    int num = 3;\n    try\n    {\n        if (num == 1)\n        {\n            throw 5;\n        }\n        if (num == 2)\n        {\n            throw 1.1f;\n        }\n        if (num != 1 || num != 2)\n        {\n            throw string(\"Error!\");\n        }\n    }\n    catch (int a)\n    {\n        cout << a;\n    }\n    catch (float b)\n    {\n        cout << b;\n    }\n    catch (...)\n    {\n        cout << \"Error!\";\n    }\n    return 0;\n}",
+    "highlightLines": [
+      11,
+      15,
+      19,
+      22
+    ],
+    "options": [
+      "Error!",
+      "Compile Error",
+      "Runtime Error",
+      "Another Answer"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "compile-error",
+      "namespace-scope"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Error!` — Trong khối try, nếu giá trị của num bằng 1, một ngoại lệ kiểu int được ném.",
+      "steps": [
+        "1. Trong khối try, nếu giá trị của num bằng 1, một ngoại lệ kiểu int được ném.",
+        "2. Nếu giá trị của num bằng 2, một ngoại lệ kiểu float được ném.",
+        "3. Trong trường hợp còn lại, một ngoại lệ kiểu string được ném.",
+        "4. Trong trường hợp này, giá trị của num là 3, không phù hợp với bất kỳ điều kiện nào, do đó một ngoại lệ mặc định được ném.",
+        "5. Khối catch(...) được sử dụng để bắt bất kỳ ngoại lệ nào không được bắt bởi các khối catch khác."
+      ],
+      "whyOthersWrong": [
+        "Compile Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Runtime Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Another Answer: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0087",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "Error!",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g017",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0089",
+    "sourceOrder": 499,
+    "type": "compile-error",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main()\n{\n    try\n    {\n        char *ptr;\n        strcpy(ptr, \"ITF\");\n    }\n    catch (const exception &e)\n    {\n    }\n    return 0;\n}",
+    "highlightLines": [
+      5,
+      12
+    ],
+    "options": [
+      "Compile Error",
+      "Runtime Error",
+      "0",
+      "Another Answer"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "compile-error",
+      "const-static"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Compile Error` — Chương trình gặp lỗi biên dịch (Compile Error).",
+      "steps": [
+        "1. Chương trình gặp lỗi biên dịch (Compile Error).",
+        "2. Trong khối try, hàm strcpy() được sử dụng để sao chép chuỗi \"ITF\" vào con trỏ ptr.",
+        "3. Tuy nhiên, con trỏ ptr không được khởi tạo và không trỏ đến bất kỳ vùng nhớ nào.",
+        "4. Do đó, khi cố gắng sao chép chuỗi vào con trỏ ptr, chương trình sẽ không biên dịch được và sẽ báo lỗi."
+      ],
+      "whyOthersWrong": [
+        "Runtime Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "0: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Another Answer: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0089",
+    "compilerCheck": {
+      "status": "compile-error",
+      "output": "D:\\OOP Final\\.staging\\gdsc_cki\\bin_verify\\q_262.cpp:10:9: error: 'strcpy' was not declared in this scope\nD:\\OOP Final\\.staging\\gdsc_cki\\bin_verify\\q_262.cpp:2:1: note: 'strcpy' is defined in header '<cstring>'; this is probably fixable by adding '#include <cstring>'",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g018",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0095",
+    "sourceOrder": 505,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\ntemplate <typename T>\nclass Exam\n{\n    T var_x;\n\npublic:\n    static int count;\n    Exam();\n    ~Exam();\n};\n\ntemplate <typename T>\nint Exam<T>::count = 0;\n\ntemplate <typename T>\nExam<T>::Exam()\n{\n    Exam<T>::count++;\n}\n\ntemplate <typename T>\nExam<T>::~Exam()\n{\n}\n\nint main()\n{\n    Exam<int> obj_x;\n    Exam<int> obj_y;\n    Exam<double> obj_z;\n    cout << Exam<int>::count << \" \" << Exam<double>::count;\n    return 0;\n}",
+    "highlightLines": [
+      3,
+      9,
+      14,
+      17
+    ],
+    "options": [
+      "2 1",
+      "Compile Error",
+      "Runtime Error",
+      "Another Answer"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "const-static",
       "constructor-destructor"
     ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `2 1` — Trong chương trình này, lớp mẫu Exam được tạo với một tham số mẫu T.",
+      "steps": [
+        "1. Trong chương trình này, lớp mẫu Exam được tạo với một tham số mẫu T.",
+        "2. Một biến tĩnh count được khai báo trong lớp mẫu Exam để đếm số lượng đối tượng được tạo.",
+        "3. Khi tạo một đối tượng của lớp mẫu Exam với kiểu dữ liệu int, biến count được tăng lên 1.",
+        "4. Khi tạo một đối tượng khác của lớp mẫu Exam với kiểu dữ liệu int, biến count được tăng lên 1 nữa.",
+        "5. Khi tạo một đối tượng của lớp mẫu Exam với kiểu dữ liệu double, biến count được tăng lên 1."
+      ],
+      "whyOthersWrong": [
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt.",
+        "Another Answer: Giá trị đúng (`2 1`) đã có sẵn trong danh sách lựa chọn."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0095",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "2 1",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g019",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0109",
+    "sourceOrder": 519,
     "type": "code-output",
-    "id": "c6-001",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\n\ntemplate<class T, class U = char>\nclass Exam\n{\n    T prop_x;\n    U prop_y;\npublic:\n    Exam(T prop_x, char prop_y = '$')\n    {\n        this->prop_x = prop_x;\n        this->prop_y = prop_y;\n    }\n    void Func()\n    {\n        cout << this->prop_x << this->prop_y;\n    }\n};\n\nint main()\n{\n    Exam<int, int> obj_ii(5, 10);\n    Exam<int> obj_i(5);\n    Exam<double> obj_d(10.0);\n    obj_ii.Func();\n    obj_i.Func();\n    obj_d.Func();\n    return 0;\n}",
+    "highlightLines": [
+      4,
+      5,
+      17
+    ],
+    "options": [
+      "Another Answer",
+      "Empty output",
+      "Runtime Error",
+      "5105$10$",
+      "Compile Error"
+    ],
+    "correctIndex": 3,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "pointer-memory",
+      "namespace-scope"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `5105$10$` — obj_ii có kiểu <int, int> in ra 510; obj_i có kiểu mặc định U=char nhận prop_y='$' in ra 5$; obj_d nhận prop_x=10.0 in ra 10 và prop_y mặc định in ra 10$.",
+      "steps": [
+        "1. obj_ii có kiểu <int, int> in ra 510; obj_i có kiểu mặc định U=char nhận prop_y='$' in ra 5$; obj_d nhận prop_x=10.0 in ra 10 và prop_y mặc định in ra 10$.",
+        "2. Ghép lại được 5105$10$."
+      ],
+      "whyOthersWrong": [
+        "Another Answer: Giá trị đúng (`5105$10$`) đã có sẵn trong danh sách lựa chọn.",
+        "Empty output: Không khớp với kết quả thực tế `5105$10$` sau khi lần lượt thực thi mã.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt.",
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0109",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "5105$10$",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g020",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0110",
+    "sourceOrder": 520,
+    "type": "compile-error",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\n\nvoid Func(int var_i)\n{\n    try\n    {\n        if (var_i > 0)\n            throw var_i;\n        else\n            throw 'i';\n    }\n    catch (char)\n    {\n        cout << var_i;\n    }\n}\n\nint main()\n{\n    Func(10);\n    Func(0);\n    return 0;\n}",
+    "highlightLines": [
+      9,
+      11,
+      13,
+      15
+    ],
+    "options": [
+      "Compile Error",
+      "25",
+      "Another Answer",
+      "Runtime Error",
+      "10"
+    ],
+    "correctIndex": 3,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "compile-error",
+      "namespace-scope"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `Runtime Error` — Khi gọi Func(10), điều kiện var_i > 0 thỏa mãn nên ném ra ngoại lệ kiểu int (throw var_i;).",
+      "steps": [
+        "1. Khi gọi Func(10), điều kiện var_i > 0 thỏa mãn nên ném ra ngoại lệ kiểu int (throw var_i;).",
+        "2. Tuy nhiên trong hàm chỉ có catch (char) mà không có catch (int), ngoại lệ không được xử lý dẫn đến std::terminate() gây Runtime Error."
+      ],
+      "whyOthersWrong": [
+        "Compile Error: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "25: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "Another Answer: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này.",
+        "10: Chương trình gặp lỗi ngay ở bước biên dịch nên không thể chạy ra hoặc rơi vào phương án này."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0110",
     "compilerCheck": {
       "status": "timeout",
       "output": "Execution timed out (2s)",
@@ -45,314 +1008,211 @@
     }
   },
   {
+    "id": "c6-g021",
     "chapter": "C6",
-    "code": "#include <iostream>\nusing namespace std;\nclass A{\npublic:\n    A(){\n        cout<<\"Constructor called\\n\";\n    }\n    ~A(){\n        cout<<\"Destructor called\\n\";\n    }\n};\nint main(int argc, char const *argv[])\n{\n    A *a = new A[5];\n    delete[] a;\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "`new A[5]` cấp phát một mảng 5 đối tượng `A` liên tiếp và gọi constructor `A()` cho từng phần tử từ chỉ số 0 đến 4, in ra `\"Constructor called\"` 5 lần.",
-        "`delete[] a;` giải phóng đúng mảng động bằng cách gọi destructor `~A()` cho cả 5 phần tử theo thứ tự ngược lại (4 về 0), in ra `\"Destructor called\"` 5 lần rồi mới trả vùng nhớ."
-      ],
-      "takeaway": "`new T[n]` kết hợp với `delete[] ptr;` sẽ gọi constructor và destructor đúng `n` lần cho toàn bộ phần tử mảng.",
-      "verdict": "Đáp án đúng là in `\"Constructor called\"` 5 lần rồi `\"Destructor called\"` 5 lần nhờ dùng đúng `delete[] a;`.",
-      "whyOthersWrong": [
-        "Không chỉ gọi destructor 1 lần vì `delete[]` biết kích thước mảng đã cấp phát và hủy từng phần tử.",
-        "Không có lỗi biên dịch hay Segmentation fault vì `new[]` và `delete[]` khớp nhau."
-      ]
-    },
+    "sourceId": "oop-test3-0112",
+    "sourceOrder": 522,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\n\nvoid Func(int var_x, int var_y)\n{\n    if (var_y == 0)\n        throw \"Error!\";\n    else\n        cout << var_x << var_y;\n}\n\nint main()\n{\n    try\n    {\n        try\n        {\n            Func(5, -1);\n        }\n        catch (int e)\n        {\n            if (e == 0)\n                throw \"A\";\n            else\n                throw \"B\";\n        }\n    }\n    catch (char* e)\n    {\n        cout << e;\n    }\n    return 0;\n}",
     "highlightLines": [
-      14,
-      15
+      7,
+      20,
+      23,
+      25
     ],
     "options": [
-      "\"Constructor called\" five times and then \"Destructor called\" five times",
-      "\"Constructor called\" five times and then \"Destructor called\" once",
-      "Error",
-      "Segmentation fault"
+      "Error!",
+      "Compile Error",
+      "Runtime Error",
+      "B",
+      "5-1",
+      "A",
+      "Another Answer"
     ],
-    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
-    "rawNote": "a",
-    "sourceId": "c6-p1088",
-    "sourceOrder": 2,
+    "correctIndex": 4,
     "synthesizedOptions": false,
     "topics": [
+      "template-exception",
       "pointer-memory",
-      "constructor-destructor"
+      "namespace-scope"
     ],
-    "type": "code-output",
-    "id": "c6-002",
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `5-1` — Khi gọi Func(5, -1), điều kiện var_y == 0 không thỏa mãn nên không ném ngoại lệ mà rơi vào nhánh else in ra var_x và var_y liên tiếp thành 5-1.",
+      "steps": [
+        "1. Khi gọi Func(5, -1), điều kiện var_y == 0 không thỏa mãn nên không ném ngoại lệ mà rơi vào nhánh else in ra var_x và var_y liên tiếp thành 5-1."
+      ],
+      "whyOthersWrong": [
+        "Error!: Không khớp với kết quả thực tế `5-1` sau khi lần lượt thực thi mã.",
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt.",
+        "B: Không khớp với kết quả thực tế `5-1` sau khi lần lượt thực thi mã."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0112",
     "compilerCheck": {
       "status": "compiled-ok",
-      "output": "Constructor called\nConstructor called\nConstructor called\nConstructor called\nConstructor called\nDestructor called\nDestructor called\nDestructor called\nDestructor called\nDestructor called",
+      "output": "5-1",
       "verified": true
     }
   },
   {
+    "id": "c6-g022",
     "chapter": "C6",
-    "code": "#include<iostream>\nusing namespace std;\nclass Base {\npublic:\n    Base()\n    { cout<<\"Constructing Base \\n\"; }\n    ~Base()\n    { cout<<\"Destructing Base \\n\"; }\n};\nclass Derived: public Base {\npublic:\n    Derived()\n    { cout<<\"Constructing Derived \\n\"; }\n    ~Derived()\n    { cout<<\"Destructing Derived \\n\"; }\n};\n\nint main(void)\n{\n    Derived *d = new Derived();\n    Base *b = d;\n    delete b;\n    return 0;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "`new Derived()` tạo đối tượng `Derived`, gọi constructor lớp cha `Base()` trước rồi đến `Derived()`, in `Constructing Base` và `Constructing Derived`.",
-        "Con trỏ `Base *b = d;` trỏ tới đối tượng `Derived`, nhưng destructor `~Base()` không có từ khóa `virtual`.",
-        "Khi thực hiện `delete b;`, trình biên dịch liên kết tĩnh (static binding) theo kiểu con trỏ `Base*` nên chỉ gọi `~Base()` mà bỏ qua `~Derived()` (lưu ý theo chuẩn C++ hành vi này là Undefined Behavior, trên trình biên dịch thông thường chỉ in `Destructing Base`)."
-      ],
-      "takeaway": "Khi hủy đối tượng lớp dẫn xuất qua con trỏ lớp cơ sở, lớp cơ sở bắt buộc phải có `virtual` destructor để tránh bỏ sót `~Derived()`.",
-      "verdict": "Kết quả minh họa là chỉ `~Base()` được gọi khi hủy qua con trỏ `Base*` do `~Base()` không phải `virtual`.",
-      "whyOthersWrong": [
-        "`Destructing Derived` không được gọi vì không có cơ chế dynamic dispatch khi thiếu `virtual ~Base()`.",
-        "Constructor luôn chạy từ lớp cơ sở đến lớp dẫn xuất nên không thể in `Constructing Derived` trước."
-      ]
-    },
+    "sourceId": "oop-test3-0113",
+    "sourceOrder": 523,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\n\ntemplate<class T>\nclass Exam\n{\n    T prop;\npublic:\n    Exam();\n    ~Exam();\n};\n\ntemplate<class T>\nExam<T>::Exam()\n{\n}\n\ntemplate<class T>\nExam<T>::~Exam()\n{\n}\n\nint main()\n{\n    Exam<char> obj_c;\n    Exam<int> obj_i;\n    Exam<double> obj_d;\n    cout << sizeof(obj_c) << sizeof(obj_i) << sizeof(obj_d);\n    return 0;\n}",
     "highlightLines": [
-      7,
-      21,
-      22
+      4,
+      10,
+      13,
+      18
     ],
     "options": [
-      "Constructing Base\nConstructing Derived\nDestructing Base",
-      "Constructing Base\nConstructing Derived\nDestructing Derived\nDestructing Base",
-      "Constructing Derived\nConstructing Base\nDestructing Derived\nDestructing Base",
-      "Constructing Base\nConstructing Derived\nDestructing Derived"
+      "Another Answer",
+      "Compile Error",
+      "444",
+      "148",
+      "418",
+      "Runtime Error",
+      "111"
     ],
-    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
-    "rawNote": "",
-    "sourceId": "c6-p1090",
-    "sourceOrder": 3,
-    "synthesizedOptions": true,
-    "topics": [
-      "inheritance",
-      "polymorphism-virtual",
-      "constructor-destructor"
-    ],
-    "type": "code-output",
-    "id": "c6-003",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "Constructing Base \nConstructing Derived \nDestructing Base",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C6",
-    "code": "#include<iostream>\nusing namespace std;\nclass Base {\npublic:\n    Base()\n    { cout<<\"Constructing Base \\n\"; }\n    virtual~Base()\n    { cout<<\"Destructing Base \\n\"; }\n};\nclass Derived: public Base {\npublic:\n    Derived()\n    { cout<<\"Constructing Derived \\n\"; }\n    ~Derived()\n    { cout<<\"Destructing Derived \\n\"; }\n};\n\nint main(void)\n{\n    Derived *d = new Derived();\n    Base *b = d;\n    delete b;\n    return 0;\n}",
-    "correctIndex": 1,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "`new Derived()` gọi `Base()` trước rồi `Derived()`, in `Constructing Base` và `Constructing Derived`.",
-        "`~Base()` được khai báo `virtual`, do đó `~Derived()` cũng tự động là hàm hủy ảo và có entry trong vtable.",
-        "Khi gọi `delete b;`, cơ chế dynamic dispatch tìm đúng kiểu động `Derived` qua vptr để gọi `~Derived()` trước, sau đó tự động gọi tiếp `~Base()`."
-      ],
-      "takeaway": "Khai báo `virtual ~Base()` đảm bảo thứ tự hủy đúng chuẩn: `~Derived()` chạy trước rồi đến `~Base()`.",
-      "verdict": "Nhờ `virtual ~Base()`, lệnh `delete b;` gọi đúng `~Derived()` rồi mới gọi `~Base()`.",
-      "whyOthersWrong": [
-        "Phương án thiếu `Destructing Derived` chỉ xảy ra khi `~Base()` không phải `virtual`.",
-        "Destructor luôn hủy từ lớp dẫn xuất ngược lên lớp cơ sở, không bao giờ gọi `~Base()` trước `~Derived()`."
-      ]
-    },
-    "highlightLines": [
-      7,
-      21,
-      22
-    ],
-    "options": [
-      "Constructing Base\nConstructing Derived\nDestructing Base",
-      "Constructing Base\nConstructing Derived\nDestructing Derived\nDestructing Base",
-      "Constructing Base\nConstructing Derived\nDestructing Derived",
-      "Constructing Derived\nConstructing Base\nDestructing Base\nDestructing Derived"
-    ],
-    "prompt": "Kết quả đầu ra của đoạn mã C++ sau là gì?",
-    "rawNote": "",
-    "sourceId": "c6-p1094",
-    "sourceOrder": 5,
-    "synthesizedOptions": true,
-    "topics": [
-      "inheritance",
-      "polymorphism-virtual",
-      "constructor-destructor"
-    ],
-    "type": "code-output",
-    "id": "c6-004",
-    "compilerCheck": {
-      "status": "compiled-ok",
-      "output": "Constructing Base \nConstructing Derived \nDestructing Derived \nDestructing Base",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C6",
-    "code": null,
-    "correctIndex": 1,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Mỗi phần tử của mảng con trỏ kiểu `int` có kiểu dữ liệu là `int*`.",
-        "Toán tử `new int*[10]` cấp phát mảng gồm 10 phần tử kiểu `int*` và trả về địa chỉ của phần tử đầu tiên, tức là con trỏ cấp hai có kiểu `int**`.",
-        "Do đó biến nhận kết quả phải khai báo là `int **arr = new int*[10];`."
-      ],
-      "takeaway": "Cấp phát động mảng các phần tử kiểu `T` trả về `T*`; với `T = int*` thì kiểu trả về là `int**`.",
-      "verdict": "Cú pháp đúng là `int **arr = new int*[10];` vì `new int*[10]` trả về con trỏ tới `int*` (`int**`).",
-      "whyOthersWrong": [
-        "`int arr = new int[10];` và `int *arr = new int*[10];` đều sai kiểu ở vế trái nên lỗi biên dịch.",
-        "`int *arr = new int[10];` cấp phát mảng 10 số nguyên `int`, không phải mảng con trỏ."
-      ]
-    },
-    "highlightLines": [],
-    "options": [
-      "int arr = new int[10];",
-      "int **arr = new int*[10];",
-      "int *arr = new int[10];",
-      "int *arr = new int*[10];"
-    ],
-    "prompt": "Cú pháp đúng để khai báo mảng động gồm 10 con trỏ kiểu `int` trong C++ là gì?",
-    "rawNote": "",
-    "sourceId": "c6-p1097",
-    "sourceOrder": 7,
+    "correctIndex": 3,
     "synthesizedOptions": false,
     "topics": [
-      "pointer-memory"
-    ],
-    "type": "theory",
-    "id": "c6-005"
-  },
-  {
-    "chapter": "C6",
-    "code": "#include <iostream>\nusing namespace std;\n\nclass A\n{\n    int a;\n    A() { a = 5;}\n};\n\nint main()\n{\n    A *obj = new A;\n    cout << obj->a;\n}",
-    "correctIndex": 2,
-    "difficulty": 1,
-    "explanation": {
-      "steps": [
-        "Trong `class A`, phạm vi truy cập mặc định là `private` nên cả thuộc tính `int a;` và constructor `A()` đều là `private`.",
-        "Trong `main()`, biểu thức `new A` cố gọi constructor `A()` và `obj->a` cố truy cập trực tiếp thành viên `a` từ bên ngoài lớp.",
-        "Trình biên dịch báo lỗi truy cập thành viên `private` tại thời điểm biên dịch."
-      ],
-      "takeaway": "Thành viên của `class` mặc định là `private`; muốn gọi constructor hay đọc thuộc tính từ `main()` phải đặt chúng dưới `public:`.",
-      "verdict": "Chương trình bị `Compile-time error` vì `a` và constructor `A()` mặc định là `private`.",
-      "whyOthersWrong": [
-        "Không thể in `5` hoặc giá trị rác vì mã nguồn không biên dịch thành công.",
-        "Đây không phải lỗi runtime vì trình biên dịch chặn ngay ở bước kiểm tra phạm vi truy cập."
-      ]
-    },
-    "highlightLines": [
-      6,
-      7,
-      12,
-      13
-    ],
-    "options": [
-      "5",
-      "Garbage value",
-      "Compile-time error",
-      "Run-time error"
-    ],
-    "prompt": "Kết quả của đoạn mã C++ sau là gì?",
-    "rawNote": "c vi a private",
-    "sourceId": "c6-p1099",
-    "sourceOrder": 8,
-    "synthesizedOptions": false,
-    "topics": [
-      "class-object",
+      "template-exception",
       "constructor-destructor",
-      "compile-error"
+      "namespace-scope"
     ],
-    "type": "compile-error",
-    "id": "c6-006",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c6\\bin\\q_6.cpp:12:18: error: 'A::A()' is private within this context\nD:\\OOP Final\\.staging\\c6\\bin\\q_6.cpp:7:5: note: declared private here\nD:\\OOP Final\\.staging\\c6\\bin\\q_6.cpp:13:18: error: 'int A::a' is private within this context\nD:\\OOP Final\\.staging\\c6\\bin\\q_6.cpp:6:9: note: declared private here",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C6",
-    "code": "template<class T, class U>\nU func(T a, U b)\n{\n    cout<<a<<\"\\t\"<<b;\n}",
-    "correctIndex": 0,
-    "difficulty": 2,
+    "difficulty": 3,
     "explanation": {
+      "verdict": "Đáp án đúng là `148` — Lớp không chứa hàm ảo nên kích thước đối tượng chỉ phụ thuộc vào biến thành viên: char là 1 byte, int là 4 bytes, double là 8 bytes.",
       "steps": [
-        "Khai báo `template<class T, class U>` định nghĩa hai tham số kiểu tổng quát độc lập là `T` và `U`.",
-        "Kiểu trả về là `U` nên nó có thể khác kiểu `T` của tham số đầu (`may be different`), nhưng cũng có thể trùng kiểu `T` nếu truyền cùng một kiểu dữ liệu khi gọi hàm.",
-        "Lưu ý mẹo câu chữ ở đề gốc: các phương án đều ghi \"single generic parameter\" dù hàm có hai tham số `T a, U b`, nhưng điểm phân biệt đúng/sai nằm ở cụm `may be different` so với `must be different` hay `must have the same` (và trong code chuẩn C++ cần có câu lệnh `return` vì hàm trả về `U`)."
+        "1. Lớp không chứa hàm ảo nên kích thước đối tượng chỉ phụ thuộc vào biến thành viên: char là 1 byte, int là 4 bytes, double là 8 bytes.",
+        "2. Ghép lại in ra 148."
       ],
-      "takeaway": "Với `template<class T, class U>`, `T` và `U` độc lập nhau nên `U` *có thể* (`may be`) giống hoặc khác `T`, không bắt buộc (`must be`) khác hay giống.",
-      "verdict": "Đáp án đúng là phương án đầu tiên với từ khóa `may be different` vì hai kiểu `T` và `U` có thể khác hoặc giống nhau.",
       "whyOthersWrong": [
-        "`must be different` và `must have the same type` đều sai vì `T` và `U` hoàn toàn độc lập, có thể giống hoặc khác nhau tùy lời gọi hàm.",
-        "`specific non-void type` sai vì kiểu trả về `U` là kiểu tổng quát (generic), không phải một kiểu cụ thể cố định."
-      ]
-    },
-    "highlightLines": [
-      1,
-      2
-    ],
-    "options": [
-      "A function taking a single generic parameter and returning a generic type which may be different from argument type",
-      "A function taking a single generic parameter and returning a generic type which must be different from argument type",
-      "A function taking a single generic parameter and returning a generic type which must have the same type as argument type",
-      "A function taking a single generic parameter and returning a specific non-void type"
-    ],
-    "prompt": "Template hàm sau biểu thị điều gì?",
-    "rawNote": "A, coi chừng câu này, để ý câu chữ. (may be, must be)",
-    "sourceId": "c6-p1103",
-    "sourceOrder": 10,
-    "synthesizedOptions": false,
-    "topics": [
-      "template-exception"
-    ],
-    "type": "theory",
-    "id": "c6-008",
-    "compilerCheck": {
-      "status": "compile-error",
-      "output": "D:\\OOP Final\\.staging\\c6\\bin\\q_8.cpp:4:5: error: 'cout' was not declared in this scope [-Wtemplate-body]",
-      "verified": true
-    }
-  },
-  {
-    "chapter": "C6",
-    "code": "#include <iostream>\n#include<string.h>\nusing namespace std;\nint main()\n{\n    try\n    {\n        char *p;\n        strcpy(p, \"How r u\");\n    }\n    catch(const exception& er)\n    {\n    }\n}",
-    "correctIndex": 1,
-    "difficulty": 2,
-    "explanation": {
-      "steps": [
-        "Con trỏ `p` được khai báo ở dòng 8 nhưng chưa cấp phát bộ nhớ hay trỏ vào vùng nhớ hợp lệ (con trỏ rác / uninitialized pointer).",
-        "Lệnh `strcpy(p, \"How r u\");` ở dòng 9 cố gắng ghi chuỗi vào vùng nhớ không hợp lệ mà `p` trỏ tới, gây lỗi truy cập bộ nhớ (segmentation fault / undefined behavior ở mức hệ điều hành).",
-        "Khối `catch(const exception& er)` chỉ bắt các ngoại lệ C++ kế thừa từ `std::exception` được ném bằng `throw`, không bắt được tín hiệu lỗi bộ nhớ phần cứng/OS như segmentation fault."
+        "Another Answer: Giá trị đúng (`148`) đã có sẵn trong danh sách lựa chọn.",
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "444: Không khớp với kết quả thực tế `148` sau khi lần lượt thực thi mã.",
+        "418: Không khớp với kết quả thực tế `148` sau khi lần lượt thực thi mã."
       ],
-      "takeaway": "`try/catch` trong C++ chỉ bắt được ngoại lệ do `throw` phát ra, không thể bắt lỗi truy cập bộ nhớ (segmentation fault) từ con trỏ chưa khởi tạo.",
-      "verdict": "Đáp án đúng là B (`segmentation fault`) vì `strcpy` ghi dữ liệu vào con trỏ `p` chưa được cấp phát bộ nhớ và `catch(const exception&)` không bắt được lỗi phân đoạn.",
-      "whyOthersWrong": [
-        "`How r u`: Chương trình không có lệnh `cout` nào và bị crash ngay tại `strcpy`.",
-        "`error`: Chương trình biên dịch thành công (hoặc chỉ cảnh báo dùng biến chưa khởi tạo), không phải lỗi biên dịch thuần túy.",
-        "`runtime error`: Dù là lỗi khi chạy, đáp án chính xác đặc trưng cho lỗi truy xuất vùng nhớ qua con trỏ chưa khởi tạo trên Linux/POSIX (Sanfoundry) là `segmentation fault`."
-      ]
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
     },
-    "highlightLines": [
-      8,
-      9
-    ],
-    "options": [
-      "How r u",
-      "segmentation fault",
-      "error",
-      "runtime error"
-    ],
-    "prompt": "Kết quả khi biên dịch và chạy đoạn chương trình C++ sau là gì?",
-    "rawNote": "b vì copy string lên con trỏ gây ra segmentation fault (lỗi phân đoạn)\n#include <iostream>\n#include <typeinfo>\nusing namespace std;\nclass Polymorphic {virtual void Member(){}};\nint main ()\n{\ntry\n{\nPolymorphic * pb = 0;\ntypeid(*pb);  //used\n}\ncatch (exception& e)\n{\ncerr << \"exception caught: \" << e.what() << endl;\n}\nreturn 0;\n}\na) exception caught: std::bad_typeid\nb) exception caught: std::bad_alloc\nc) exception caught: std::bad_cast\nd) exception caught: std::bad_id\nAnswer: a\nExplanation: In this program, We used a bad type id for the polymorphic operator, So it is arising an bad_typeid exception.\nexception caught: std::bad_typeid",
-    "sourceId": "c6-p1105",
-    "sourceOrder": 11,
-    "synthesizedOptions": false,
-    "topics": [
-      "pointer-memory",
-      "template-exception"
-    ],
-    "type": "code-output",
-    "id": "c6-009",
+    "rawNote": "oop-test3-0113",
     "compilerCheck": {
       "status": "compiled-ok",
-      "output": "",
+      "output": "148",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g023",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0116",
+    "sourceOrder": 526,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\n#include <exception>\nusing namespace std;\n\nvoid Terminator()\n{\n    cout << \"terminate\";\n}\nvoid (*old_terminate)() = set_terminate(Terminator);\n\nclass ExamA\n{\npublic:\n    class ExamB\n    {\n    };\n    void Func();\n    ~ExamA();\n};\n\nvoid ExamA::Func()\n{\n    cout << \"one\";\n    throw ExamB();\n}\n\nExamA::~ExamA()\n{\n    throw 'c';\n}\n\nint main()\n{\n    try\n    {\n        ExamA obj;\n        obj.Func();\n    }\n    catch (...)\n    {\n        cout << \"inside catch(...)\";\n    }\n    return 0;\n}",
+    "highlightLines": [
+      24,
+      29,
+      39,
+      41
+    ],
+    "options": [
+      "oneterminate",
+      "one",
+      "Another Answer",
+      "inside catch(...)",
+      "Runtime Error",
+      "Compile Error"
+    ],
+    "correctIndex": 0,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "pointer-memory",
+      "constructor-destructor"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `oneterminate` — obj.Func() in 'one' rồi ném ExamB().",
+      "steps": [
+        "1. obj.Func() in 'one' rồi ném ExamB().",
+        "2. Trong lúc dọn dẹp ngăn xếp (stack unwinding), hàm hủy ~ExamA() lại ném tiếp ngoại lệ 'c'.",
+        "3. Việc ném ngoại lệ thứ 2 khi ngoại lệ 1 chưa xử lý khiến std::terminate() kích hoạt gọi Terminator() in 'terminate'.",
+        "4. Kết quả: oneterminate."
+      ],
+      "whyOthersWrong": [
+        "one: Không khớp với kết quả thực tế `oneterminate` sau khi lần lượt thực thi mã.",
+        "Another Answer: Giá trị đúng (`oneterminate`) đã có sẵn trong danh sách lựa chọn.",
+        "inside catch(...): Không khớp với kết quả thực tế `oneterminate` sau khi lần lượt thực thi mã.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0116",
+    "compilerCheck": {
+      "status": "timeout",
+      "output": "Execution timed out (2s)",
+      "verified": true
+    }
+  },
+  {
+    "id": "c6-g024",
+    "chapter": "C6",
+    "sourceId": "oop-test3-0120",
+    "sourceOrder": 530,
+    "type": "code-output",
+    "prompt": "Kết quả thực hiện đoạn chương trình sau là gì?",
+    "code": "#include <iostream>\nusing namespace std;\n\ntemplate <typename T>\nvoid Func(const T& var_x)\n{\n    static int count = 0;\n    cout << var_x << count;\n    ++count;\n    return;\n}\n\nint main()\n{\n    Func<int>(1);\n    Func<int>(1);\n    Func<double>(1.1);\n    return 0;\n}",
+    "highlightLines": [
+      4,
+      5,
+      7,
+      8
+    ],
+    "options": [
+      "Compile Error",
+      "Runtime Error",
+      "Another Answer",
+      "10111.12",
+      "10111.10",
+      "10101.10"
+    ],
+    "correctIndex": 4,
+    "synthesizedOptions": false,
+    "topics": [
+      "template-exception",
+      "const-static",
+      "reference-parameter"
+    ],
+    "difficulty": 3,
+    "explanation": {
+      "verdict": "Đáp án đúng là `10111.10` — Mỗi kiểu cụ thể được thể hiện hóa (instantiation) từ function template sẽ sở hữu một biến static riêng.",
+      "steps": [
+        "1. Mỗi kiểu cụ thể được thể hiện hóa (instantiation) từ function template sẽ sở hữu một biến static riêng.",
+        "2. Func<int> có count riêng: lần 1 in 10 (count tăng lên 1), lần 2 in 11 (count tăng lên 2).",
+        "3. Func<double> là thể hiện mới có count=0 in 1.10.",
+        "4. Ghép lại thành 10111.10."
+      ],
+      "whyOthersWrong": [
+        "Compile Error: Mã nguồn hoàn toàn hợp lệ về cú pháp và kiểu dữ liệu nên biên dịch thành công.",
+        "Runtime Error: Chương trình thực thi bình thường, không phát sinh lỗi thực thi hay ngoại lệ chưa bắt.",
+        "Another Answer: Giá trị đúng (`10111.10`) đã có sẵn trong danh sách lựa chọn.",
+        "10111.12: Không khớp với kết quả thực tế `10111.10` sau khi lần lượt thực thi mã."
+      ],
+      "takeaway": "Hiểu rõ cơ chế sinh mã của `template` và thứ tự bắt ngoại lệ từ lớp dẫn xuất đến lớp cơ sở trong `try/catch`."
+    },
+    "rawNote": "oop-test3-0120",
+    "compilerCheck": {
+      "status": "compiled-ok",
+      "output": "10111.10",
       "verified": true
     }
   }

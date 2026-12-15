@@ -6,6 +6,7 @@ import { DashboardView } from './components/Dashboard/DashboardView';
 import { AppHeader } from './components/Header/AppHeader';
 import { MockExamView } from './components/MockExam/MockExamView';
 import { PracticeView } from './components/Practice/PracticeView';
+import { StudyGuideView } from './components/StudyGuide/StudyGuideView';
 import { ArenaProvider, useArena } from './context/ArenaContext';
 
 function ArenaShell() {
@@ -23,6 +24,7 @@ function ArenaShell() {
         {activeTab === 'dashboard' && <DashboardView />}
         {activeTab === 'practice' && <PracticeView />}
         {activeTab === 'exam' && <MockExamView />}
+        {activeTab === 'guide' && <StudyGuideView />}
         {activeTab === 'cheatsheet' && <CheatSheetView />}
         {activeTab === 'achievements' && <AchievementsView />}
       </main>

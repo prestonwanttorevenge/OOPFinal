@@ -89,11 +89,11 @@ export function computeStudyPlan(
       ? 45
       : Math.max(15, Math.ceil(remainingToMaster / studyDaysRemaining));
 
-  const c1Count = questions.filter((q) => q.chapter === 'C1').length || 168;
+  const c1Count = questions.filter((q) => q.chapter === 'C1').length || 225;
   const c23Count =
-    questions.filter((q) => q.chapter === 'C2' || q.chapter === 'C3').length || 215;
+    questions.filter((q) => q.chapter === 'C2' || q.chapter === 'C3').length || 232;
   const c46Count =
-    questions.filter((q) => ['C4', 'C5', 'C6'].includes(q.chapter)).length || 135;
+    questions.filter((q) => ['C4', 'C5', 'C6'].includes(q.chapter)).length || 126;
 
   const stage1Goal = Math.ceil(c1Count / 3);
   const stage2Goal = Math.ceil(c23Count / 4);
